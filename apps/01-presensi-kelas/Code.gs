@@ -1,5 +1,5 @@
 /**
- * Versi: 1.1.1 - Nama publik Aplikasi Guru Gratis.
+ * Versi: 1.2.0 - UI clean corporate/sekolah, responsif mobile.
  *
  * Presensi Kelas Tap Nama — Aplikasi Guru Gratis.
  *
@@ -15,7 +15,7 @@
 
 const CONFIG = Object.freeze({
   APP_NAME: 'Presensi Kelas Tap Nama',
-  APP_VERSION: '1.1.1',
+  APP_VERSION: '1.2.0',
   APP_DESCRIPTION: 'Presensi kelas cukup tap nama dari HP. Rekap per siswa dan per bulan tersusun sendiri di Spreadsheet milik Bapak/Ibu.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',

@@ -1,5 +1,5 @@
 /**
- * Versi: 0.2.1 - Nama publik Aplikasi Guru Gratis.
+ * Versi: 0.3.0 - UI clean corporate/sekolah, responsif mobile.
  *
  * Boilerplate Aplikasi Guru Gratis
  *
@@ -16,7 +16,7 @@
 
 const CONFIG = Object.freeze({
   APP_NAME: '{{APP_NAME}}',
-  APP_VERSION: '0.2.1',
+  APP_VERSION: '0.3.0',
   APP_DESCRIPTION: 'Aplikasi gratis untuk guru dan sekolah dengan database Spreadsheet milik pengguna.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',

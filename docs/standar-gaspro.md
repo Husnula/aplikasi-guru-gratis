@@ -17,14 +17,14 @@ prioritas tertinggi**, di atas tampilan dan kecepatan rilis.
 | Keamanan data & logika kode prioritas tertinggi | **Terapkan** | Fondasi proyek ini: data siswa tinggal di Spreadsheet guru sendiri. |
 | Revisi kode selalu utuh, tanpa placeholder, jangan menghapus blok yang jalan | **Terapkan** | Kode hidup sebagai berkas repo (`Code.gs`, `Index.html`); setiap revisi mengedit berkas utuh dan diuji ulang, bukan potongan tempel. |
 | Kode hanya di Canvas/artifact, chat hanya konsultasi | **Adaptasi** | Canvas diganti berkas repo + ringkasan chat. Guru tidak pernah melihat kode mentah di chat; pengembang bekerja di repo. |
-| UI Tailwind/Bootstrap CDN, terang modern, dark mode bila bisa | **Adaptasi** | CSS kustom neobrutalism (cream, border hitam, shadow offset, oranye/kuning) agar ringan, konsisten brand katalog, dan tidak bergantung CDN untuk tampilan. CDN hanya untuk pustaka fungsional (mis. SheetJS untuk Excel) dan **wajib ada fallback** (CSV/tempel nama). Dark mode opsional fase berikutnya, bukan syarat rilis. |
+| UI Tailwind/Bootstrap CDN, terang modern, dark mode bila bisa | **Adaptasi** | CSS kustom **clean corporate/sekolah** (latar putih/abu sangat muda, aksen biru navy, border tipis halus, shadow lembut, sudut membulat wajar) agar terasa resmi dan dipercaya guru/sekolah, ringan, dan tidak bergantung CDN untuk tampilan. Keputusan desain 15 Desember 2026 menggantikan neobrutalism. CDN hanya untuk pustaka fungsional (mis. SheetJS untuk Excel) dan **wajib ada fallback** (CSV/tempel nama). Dark mode opsional fase berikutnya, bukan syarat rilis. |
 | Dilarang `alert()`/`confirm()`/`prompt()` native; pakai SweetAlert2/toast kustom | **Terapkan** (tanpa dependensi baru) | Toast + modal konfirmasi/PIN kustom bawaan aplikasi. SweetAlert2 tidak ditambah agar tidak ada dependensi CDN baru hanya untuk dialog. |
 | Jelaskan rencana revisi dulu sebelum mengubah kode | **Adaptasi** | Untuk perubahan besar/berisiko, rencana disampaikan dulu; perbaikan kecil yang sudah disetujui langsung dikerjakan sampai selesai. |
 | `Code.gs` wajib punya `setupDatabase()` yang membuat tabel otomatis; tanpa data dummy statis setelah final | **Terapkan** | `setupDatabase()` adalah nama kanonis: membuat sheet + header + pengaturan awal secara **idempoten** (aman dijalankan berulang, tidak menimpa data pengguna, data contoh yang sudah dihapus tidak hidup lagi). Nama lama `setupSpreadsheet()` dipertahankan sebagai alias kompatibilitas. Data contoh fiktif hanya untuk mencoba dan bisa dihapus bersih; aplikasi selalu terhubung ke Spreadsheet sungguhan. |
 | `doGet` wajib `.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)` | **Terapkan** | Agar aplikasi bisa di-embed (Google Sites, pakhusnul.id) tanpa layar kosong. Catatan keamanan: ALLOWALL hanya aman karena deployment bawaan aksesnya "hanya saya" (MYSELF); aplikasi formulir publik harus dirancang per kasus. |
 | Diagnosis error: layar kosong → cek ALLOWALL; "Script error" → cek sheet/header, URL, otorisasi deploy | **Terapkan** | Masuk panduan pasang & troubleshooting tiap aplikasi dengan bahasa guru awam. |
 | Meta viewport, mobile-first, tabel dalam wrapper `overflow-x-auto` | **Terapkan** | Guru membuka dari HP di depan kelas. |
-| Desktop sidebar; mobile bottom navigation (≤5 menu) / hamburger (>5 menu) | **Adaptasi** | Menu aplikasi di proyek ini ≤5, jadi navigasi bawah tetap di HP. Sidebar desktop ditunda: aplikasi satu kolom maks. ±880px sudah terbaca baik; ditinjau lagi bila ada aplikasi ber-menu banyak. |
+| Desktop sidebar; mobile bottom navigation (≤5 menu) / hamburger (>5 menu) | **Adaptasi** | Menu aplikasi di proyek ini ≤5, jadi navigasi bawah tetap di HP. Sidebar desktop ditunda: aplikasi satu kolom maks. ±960px sudah terbaca baik; ditinjau lagi bila ada aplikasi ber-menu banyak. |
 | Daftar data wajib Search, Filter, Pagination | **Adaptasi** | Pencarian + filter **wajib** pada daftar yang bisa panjang. Pagination wajib bila data berpotensi >50 baris; daftar kelas ±36 siswa cukup pencarian + filter status — pagination justru mengganggu tap presensi. |
 | Dashboard admin wajib statistik/ringkasan | **Terapkan** | Ringkasan angka di layar utama (mis. hitungan H/I/S/A/Belum, total data per status). Visual kompleks tidak wajib; angka yang benar lebih penting. |
 | Data dua arah: input + tampil kembali (riwayat/dashboard) | **Terapkan** | Setiap aplikasi punya layar baca/rekap, bukan hanya formulir tulis. |
@@ -48,7 +48,7 @@ Sebelum aplikasi dinyatakan siap rilis, semua ini harus terpenuhi:
 - [ ] `doGet` memakai `.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)` + meta viewport.
 - [ ] Tidak ada `alert(`/`confirm(`/`prompt(` native — toast + modal kustom untuk konfirmasi dan input PIN.
 - [ ] Tidak ada emoji/simbol sebagai ikon UI — teks atau SVG saja.
-- [ ] Mobile-first; tabel dalam wrapper `overflow-x-auto`; navigasi bawah di HP untuk ≤5 menu.
+- [ ] Mobile-first dan terverifikasi responsif: satu kolom di HP, tanpa overflow horizontal pada 360/390px, target sentuh ≥44px, tabel dalam wrapper `overflow-x-auto`, navigasi bawah di HP untuk ≤5 menu.
 - [ ] Pencarian + filter pada daftar yang bisa panjang; pagination bila data berpotensi >50 baris.
 - [ ] Ringkasan/statistik di layar utama; data dua arah (input + tampil/rekap).
 - [ ] Validasi server-side, anti formula injection, `LockService`, escape HTML, PIN tidak dikirim ke browser, izin OAuth minimal.
@@ -60,7 +60,7 @@ Sebelum aplikasi dinyatakan siap rilis, semua ini harus terpenuhi:
 
 ## Yang sengaja ditunda
 
-- **Dark mode** — opsional fase berikutnya; kontras neobrutalism saat ini sudah tinggi dan terang.
+- **Dark mode** — opsional fase berikutnya; palet clean corporate saat ini sudah terang dan kontrasnya cukup.
 - **Sidebar desktop** — aplikasi satu kolom sudah cukup; ditinjau bila ada aplikasi ber-menu banyak.
 - **Login multi-role bawaan** — hanya untuk aplikasi yang benar-benar butuh peran berbeda.
 - **Pagination di daftar kelas** — pencarian + filter status lebih tepat untuk ±36 siswa.

@@ -2,7 +2,7 @@
 
 Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setupDatabase()` sudah dijalankan, berbagi Viewer untuk siapa saja yang memiliki link). Uji salin dari akun Google lain masih menunggu — perbarui bagian pengujian setelah dilakukan.
 
-- **Versi:** 1.1.1
+- **Versi:** 1.2.0
 - **Status:** Diterbitkan (menunggu uji salin dari akun Google lain)
 - **Tautan demo:** Belum tersedia
 - **Tautan salin Spreadsheet:** https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy

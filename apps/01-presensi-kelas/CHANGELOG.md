@@ -1,5 +1,16 @@
 # Changelog — Presensi Kelas Tap Nama
 
+## [1.2.0] - 15 Desember 2026
+
+### Diubah
+
+- UI diganti dari neobrutalism menjadi **clean corporate/sekolah**: latar terang bersih, aksen biru navy, border tipis, shadow lembut, header resmi, kartu statistik bersih, tombol status H/I/S/A hijau/biru/kuning/merah versi corporate dengan status terpilih terisi penuh.
+- Responsif mobile diperkuat: satu kolom di HP, navigasi bawah tetap, target sentuh minimal 44px, tombol status tetap lebar, tabel rekap dalam wrapper geser horizontal, tanpa overflow horizontal pada lebar 360/390px.
+
+### Catatan template
+
+- Template Spreadsheet yang sudah diterbitkan (v1.1.1) **perlu diperbarui kodenya** agar guru menerima UI baru: buka template induk, Ekstensi → Apps Script, ganti isi `Index.html` dengan versi 1.2.0 (dan `Code.gs` bila ingin nomor versi ikut naik), simpan. Salinan guru yang sudah terlanjur dibuat tidak berubah otomatis.
+
 ## [1.1.1] - Belum dirilis
 
 ### Diubah

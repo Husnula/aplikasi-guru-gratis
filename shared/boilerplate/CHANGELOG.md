@@ -1,5 +1,11 @@
 # Changelog — {{APP_NAME}}
 
+## [0.3.0] - 15 Desember 2026
+
+### Diubah
+
+- UI boilerplate diganti menjadi **clean corporate/sekolah** (latar terang bersih, aksen biru navy, border tipis, shadow lembut) dan responsif mobile diperkuat, selaras dengan Presensi Kelas v1.2.0. Aplikasi berikutnya mewarisi gaya ini.
+
 ## [0.2.1] - Belum dirilis
 
 ### Diubah
