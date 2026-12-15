@@ -4,12 +4,12 @@ Aplikasi gratis untuk guru dan sekolah berbasis **Google Apps Script** dengan da
 
 > Tinggal salin Spreadsheet-nya, data tersimpan di Google Drive Bapak/Ibu sendiri. Tidak perlu daftar akun baru dan tidak perlu membayar server.
 
-Repo ini adalah gudang kode **Aplikasi Guru Gratis** oleh [Pak Husnul](https://pakhusnul.id). Etalase untuk guru berada di folder [`katalog/`](katalog/) dan dapat diterbitkan dengan GitHub Pages.
+Repo ini adalah gudang kode **Aplikasi Guru Gratis** oleh [Pak Husnul](https://pakhusnul.id). **Kode setiap aplikasi ada di folder [`apps/`](apps/)** — satu folder per aplikasi, dan tautan folder itulah yang dibagikan per aplikasi (misalnya lewat [pakhusnul.id/github-repos](https://pakhusnul.id/github-repos)). Folder [`katalog/`](katalog/) hanya berisi halaman daftar aplikasi ([katalog online](https://husnula.github.io/aplikasi-guru-gratis/)), bukan kode aplikasinya.
 
 ## Cara memakai aplikasi
 
-1. Buka halaman katalog.
-2. Pilih aplikasi, lalu klik **Salin Spreadsheet**.
+1. Buka tautan aplikasi yang dibagikan (folder aplikasi di `apps/`, misalnya [Presensi Kelas Tap Nama](apps/01-presensi-kelas/)), atau pilih dari [katalog online](https://husnula.github.io/aplikasi-guru-gratis/).
+2. Klik **Salin Spreadsheet** pada aplikasi tersebut.
 3. Di salinan Spreadsheet, buka **Ekstensi → Apps Script**.
 4. Ikuti [Panduan Pasang](docs/panduan-pasang.md) untuk menerbitkan aplikasi web.
 5. Simpan tautan aplikasi web yang dihasilkan Google.
@@ -44,7 +44,7 @@ Perintah pertama mengunduh seluruh repo; folder tiap aplikasi ikut terbawa di da
 
 | No | Aplikasi | Kategori | Status |
 |---|---|---|---|
-| 1 | Presensi Kelas Tap Nama | Guru | Segera |
+| 1 | [Presensi Kelas Tap Nama](apps/01-presensi-kelas/) | Guru | Segera |
 | 2 | Buku Tamu & Izin Siswa | Sekolah | Segera |
 | 3 | Generator Sertifikat Massal | Guru | Segera |
 | 4 | Inventaris & Peminjaman Alat | Sekolah | Segera |
@@ -69,7 +69,7 @@ Status di tabel ini harus diperbarui bersamaan dengan data katalog di `katalog/i
 .
 ├── apps/                  # Satu folder untuk setiap aplikasi yang dirilis
 ├── docs/                  # Panduan pasang, update, privasi, dan rilis
-├── katalog/               # Etalase statis untuk dibagikan ke grup WA
+├── katalog/               # Halaman daftar aplikasi saja, bukan kode aplikasi
 ├── scripts/               # Generator aplikasi baru dan validator repo
 └── shared/
     └── boilerplate/       # Fondasi Apps Script yang disalin ke aplikasi baru

@@ -4,6 +4,8 @@ Aplikasi presensi kelas gratis untuk guru, bagian dari **Aplikasi Guru Gratis**.
 
 Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daftar akun baru, tidak ada server yang harus dibayar, dan data siswa tidak dikirim ke mana pun.
 
+> Folder ini (`apps/01-presensi-kelas`) adalah rumah kode aplikasi Presensi — tautan folder inilah yang dibagikan untuk aplikasi ini. Folder `katalog/` di repo hanya halaman daftar aplikasi, bukan kode Presensi.
+
 > **Satu salinan = satu kelas / satu mata pelajaran.** Mengajar beberapa kelas? Buat salinan template terpisah untuk setiap kelas atau mata pelajaran, supaya rekapnya tidak tercampur.
 
 ## Fitur

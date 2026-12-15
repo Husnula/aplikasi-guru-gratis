@@ -12,22 +12,21 @@ Panduan ini untuk guru dan petugas sekolah. Tidak perlu bisa coding.
 
 ## Langkah pemasangan
 
-1. Buka halaman katalog aplikasi.
-2. Pilih aplikasi yang dibutuhkan.
-3. Klik **Salin Spreadsheet**.
-4. Google akan meminta izin membuat salinan. Klik **Buat salinan**.
-5. Setelah Spreadsheet terbuka, klik menu **Ekstensi → Apps Script**.
-6. Di editor Apps Script, klik **Terapkan → Deployment baru**.
-7. Klik ikon roda gigi, lalu pilih **Aplikasi web**.
-8. Isi deskripsi, misalnya `Versi 1.0.0`.
-9. Pada **Jalankan sebagai**, pilih **Saya**.
-10. Pada **Siapa yang memiliki akses**, pilih akses paling terbatas yang sesuai kebutuhan:
+1. Buka tautan aplikasi yang dibagikan (folder aplikasi di repo, misalnya `apps/01-presensi-kelas`), atau pilih aplikasi dari katalog online.
+2. Klik **Salin Spreadsheet** pada aplikasi tersebut.
+3. Google akan meminta izin membuat salinan. Klik **Buat salinan**.
+4. Setelah Spreadsheet terbuka, klik menu **Ekstensi → Apps Script**.
+5. Di editor Apps Script, klik **Terapkan → Deployment baru**.
+6. Klik ikon roda gigi, lalu pilih **Aplikasi web**.
+7. Isi deskripsi, misalnya `Versi 1.0.0`.
+8. Pada **Jalankan sebagai**, pilih **Saya**.
+9. Pada **Siapa yang memiliki akses**, pilih akses paling terbatas yang sesuai kebutuhan:
     - **Hanya saya** untuk aplikasi pribadi guru.
     - **Siapa saja yang memiliki tautan** hanya untuk form atau halaman yang memang perlu dibuka orang lain.
-11. Klik **Terapkan**.
-12. Google mungkin menampilkan layar otorisasi. Pilih akun yang sama dengan pemilik Spreadsheet.
-13. Bila muncul peringatan aplikasi belum terverifikasi, klik **Lanjutan**, lalu lanjutkan hanya bila Spreadsheet ini memang berasal dari katalog resmi Aplikasi Guru Gratis.
-14. Salin URL aplikasi web yang diberikan Google dan simpan di tempat yang mudah ditemukan.
+10. Klik **Terapkan**.
+11. Google mungkin menampilkan layar otorisasi. Pilih akun yang sama dengan pemilik Spreadsheet.
+12. Bila muncul peringatan aplikasi belum terverifikasi, klik **Lanjutan**, lalu lanjutkan hanya bila Spreadsheet ini memang berasal dari katalog resmi Aplikasi Guru Gratis.
+13. Salin URL aplikasi web yang diberikan Google dan simpan di tempat yang mudah ditemukan.
 
 ## Setelah aplikasi terbuka
 
