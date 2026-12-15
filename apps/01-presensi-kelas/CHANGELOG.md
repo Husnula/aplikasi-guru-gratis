@@ -1,0 +1,13 @@
+# Changelog — Presensi Kelas Tap Nama
+
+## [1.0.0] - Belum dirilis
+
+### Ditambahkan
+
+- Pengaturan identitas sekolah, guru, kelas, mata pelajaran, dan tahun ajaran dengan PIN pengunci (bawaan `1234` + peringatan sampai diganti).
+- Import data siswa dari Excel/CSV: unduh template Excel dari dalam aplikasi, baca berkas `.xlsx`/`.xls`/`.csv` di browser, pratinjau dengan peringatan duplikat, mode *Tambahkan ke daftar* dan *Ganti seluruh daftar* (PIN), pemetaan header fleksibel (Nomor/No/Absen, Nama/Nama Siswa, Keterangan/Catatan).
+- Tempel daftar nama sekaligus sebagai jalur cadangan tanpa berkas.
+- Presensi tap nama per pertemuan: tombol besar H/I/S/A, tombol **Semua Hadir**, catatan per siswa, ringkasan hitungan, simpan upsert per tanggal + pertemuan + siswa (simpan ulang memperbarui, tidak menduplikasi), dan memuat presensi tersimpan saat tanggal/pertemuan dipilih.
+- Rekap bulanan per siswa (H/I/S/A, total, persentase hadir, total kelas) siap cetak dengan kop identitas.
+- Data contoh fiktif (8 siswa + 2 pertemuan) yang dapat dihapus dan tidak muncul lagi setelah dihapus.
+- Perlindungan formula injection, `LockService` untuk penulisan, escape HTML, izin OAuth minimal `spreadsheets.currentonly`, dan mode pratinjau lokal di luar Apps Script.

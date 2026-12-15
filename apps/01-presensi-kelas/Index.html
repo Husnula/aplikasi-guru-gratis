@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presensi Kelas Tap Nama</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --ink: #191917;
+      --muted: #5f5b52;
+      --orange: #d25421;
+      --yellow: #edb65c;
+      --green: #177245;
+      --green-bg: #dcf5e7;
+      --blue: #175cd3;
+      --blue-bg: #e3edff;
+      --purple: #6941c6;
+      --purple-bg: #ece5ff;
+      --red: #b42318;
+      --red-bg: #ffe4e0;
+      --border: 2px solid var(--ink);
+      --shadow: 4px 4px 0 var(--ink);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(237, 182, 92, .45), transparent 28rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(880px, calc(100% - 28px)); margin: 0 auto; padding: 20px 0 110px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .series { font-weight: 900; }
+    .series .mark {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin-right: 8px;
+      border: var(--border);
+      border-radius: 11px;
+      background: var(--yellow);
+      box-shadow: 3px 3px 0 var(--ink);
+      vertical-align: middle;
+    }
+    .hero {
+      padding: clamp(18px, 4vw, 30px);
+      border: var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 10px;
+      border: var(--border);
+      border-radius: 999px;
+      background: var(--yellow);
+      font-size: .78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    h1 { margin: 12px 0 6px; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.02; letter-spacing: -.04em; }
+    .description { max-width: 680px; margin: 0; color: var(--muted); }
+    .identity { margin-top: 14px; font-weight: 800; }
+    .identity span { color: var(--muted); font-weight: 600; }
+    .notice {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: var(--border);
+      border-radius: 13px;
+      background: #fff3d6;
+    }
+    .notice.show { display: block; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .tab {
+      min-height: 52px;
+      padding: 10px;
+      border: var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+    .panel {
+      padding: 18px;
+      border: var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .panel + .panel { margin-top: 18px; }
+    .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .panel .hint { margin: 0 0 16px; color: var(--muted); }
+    .hidden { display: none !important; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-weight: 800; font-size: .92rem; }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .textarea { min-height: 130px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-weight: 900;
+      text-decoration: none;
+      text-align: center;
+    }
+    .button.primary { background: var(--orange); color: #fff; }
+    .button.yellow { background: var(--yellow); }
+    .button.danger { background: #fff1f0; color: var(--red); }
+    .button.small { min-height: 40px; padding: 7px 12px; box-shadow: 2px 2px 0 var(--ink); font-size: .92rem; }
+    .button:disabled { opacity: .55; cursor: wait; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin: 14px 0;
+    }
+    .chip {
+      padding: 10px 6px;
+      border: var(--border);
+      border-radius: 13px;
+      background: #fff8e8;
+      text-align: center;
+    }
+    .chip strong { display: block; font-size: 1.45rem; line-height: 1.1; }
+    .chip span { font-size: .82rem; font-weight: 800; color: var(--muted); }
+    .chip.h { background: var(--green-bg); }
+    .chip.i { background: var(--blue-bg); }
+    .chip.s { background: var(--purple-bg); }
+    .chip.a { background: var(--red-bg); }
+    .save-state { font-weight: 800; color: var(--muted); }
+    .save-state.saved { color: var(--green); }
+    .student-list { display: grid; gap: 11px; margin-top: 14px; }
+    .student-card {
+      padding: 13px 14px;
+      border: var(--border);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .student-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .student-number {
+      flex: 0 0 auto;
+      display: inline-grid;
+      place-items: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 6px;
+      border: var(--border);
+      border-radius: 10px;
+      background: var(--yellow);
+      font-weight: 900;
+    }
+    .student-name { font-weight: 900; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .student-note { color: var(--muted); font-size: .9rem; }
+    .status-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .status-button {
+      min-height: 56px;
+      padding: 6px 2px;
+      border: var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    .status-button small { display: block; font-size: .74rem; font-weight: 800; color: var(--muted); }
+    .status-button[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+    .status-button[data-status="Hadir"][aria-pressed="true"] { background: var(--green); color: #fff; }
+    .status-button[data-status="Izin"][aria-pressed="true"] { background: var(--blue); color: #fff; }
+    .status-button[data-status="Sakit"][aria-pressed="true"] { background: var(--purple); color: #fff; }
+    .status-button[data-status="Alpa"][aria-pressed="true"] { background: var(--red); color: #fff; }
+    .status-button[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
+    .attendance-note { margin-top: 10px; }
+    .empty {
+      padding: 30px 18px;
+      border: 2px dashed var(--ink);
+      border-radius: 14px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .sticky-save {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 15;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(250, 249, 245, .96);
+      border-top: var(--border);
+    }
+    .sticky-save-inner {
+      width: min(880px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .sticky-save .button { min-height: 56px; padding: 12px 22px; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 8px; border: 2px solid var(--ink); text-align: left; }
+    th { background: var(--yellow); font-size: .9rem; }
+    td.number, th.number { text-align: center; }
+    tfoot td { font-weight: 900; background: #fff8e8; }
+    .table-scroll { overflow-x: auto; border-radius: 12px; }
+    .manage-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border: var(--border);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .manage-actions { display: flex; gap: 8px; }
+    .radio-card {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 13px 14px;
+      border: var(--border);
+      border-radius: 14px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .radio-card input { width: 22px; height: 22px; margin-top: 2px; flex: 0 0 auto; }
+    .radio-card strong { display: block; }
+    .radio-card span { color: var(--muted); font-size: .92rem; }
+    .import-warning {
+      padding: 12px 14px;
+      border: var(--border);
+      border-radius: 13px;
+      background: #fff3d6;
+      margin: 12px 0;
+    }
+    .preview-check { width: 24px; height: 24px; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    footer a { color: var(--ink); font-weight: 800; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 16px;
+      background: rgba(25, 25, 23, .58);
+      z-index: 20;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal {
+      width: min(560px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      padding: 22px;
+      border: var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .modal h2 { margin: 0 0 6px; }
+    .modal .hint { margin: 0 0 18px; color: var(--muted); }
+    .form-grid { display: grid; gap: 14px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 96px;
+      max-width: min(440px, calc(100% - 32px));
+      padding: 13px 16px;
+      border: var(--border);
+      border-radius: 13px;
+      background: var(--ink);
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 30;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--red); }
+    .loading { padding: 28px; text-align: center; color: var(--muted); font-weight: 700; }
+    .print-header { display: none; }
+    :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+      .chip strong { font-size: 1.2rem; }
+      .chip span { font-size: .72rem; }
+      .status-button { min-height: 60px; font-size: 1.05rem; }
+      .manage-row { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; }
+      .sticky-save-inner { grid-template-columns: 1fr; }
+      .sticky-save .save-state { text-align: center; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar, .hero, .tabs, .sticky-save, footer, .no-print, .toast { display: none !important; }
+      .wrap { width: 100%; padding: 0; }
+      .panel { border: none; box-shadow: none; padding: 0; }
+      .print-header { display: block; margin-bottom: 16px; text-align: center; }
+      .print-header h2 { margin: 0 0 4px; text-transform: uppercase; }
+      .print-header p { margin: 2px 0; }
+      th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <div class="series"><span class="mark" aria-hidden="true">2×</span><span id="seriesName">2 Aplikasi Guru Tiap Pekan</span></div>
+      <button class="button small" id="openSettings" type="button">Pengaturan</button>
+    </div>
+
+    <section class="hero">
+      <span class="eyebrow">Satu salinan = satu kelas/mapel</span>
+      <h1 id="appName">Presensi Kelas Tap Nama</h1>
+      <p class="description" id="appDescription">Memuat aplikasi...</p>
+      <div class="identity" id="identity"></div>
+      <div class="notice" id="pinNotice">
+        <strong>PIN masih bawaan.</strong> Buka Pengaturan dan ganti PIN 1234 sebelum memakai data siswa asli.
+      </div>
+      <div class="notice" id="localNotice">
+        <strong>Mode pratinjau lokal.</strong> Data contoh hanya tersimpan sementara di browser dan tidak masuk Spreadsheet.
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Menu aplikasi">
+      <button class="tab" id="tabPresensi" type="button" role="tab" aria-selected="true" data-tab="presensi">Presensi</button>
+      <button class="tab" id="tabRekap" type="button" role="tab" aria-selected="false" data-tab="rekap">Rekap</button>
+      <button class="tab" id="tabSiswa" type="button" role="tab" aria-selected="false" data-tab="siswa">Siswa</button>
+    </nav>
+
+    <div class="loading" id="loading">Memuat data dari Spreadsheet...</div>
+
+    <!-- ============================ PRESENSI ============================ -->
+    <section class="panel hidden" id="panelPresensi" role="tabpanel" aria-labelledby="tabPresensi">
+      <h2>Presensi pertemuan</h2>
+      <p class="hint">Pilih tanggal dan pertemuan, tap <strong>Semua Hadir</strong>, lalu ubah yang Izin, Sakit, atau Alpa. Jangan lupa Simpan.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="attendanceDate">Tanggal</label>
+          <input class="input" id="attendanceDate" type="date">
+        </div>
+        <div class="field">
+          <label for="attendanceMeeting">Pertemuan / mata pelajaran</label>
+          <input class="input" id="attendanceMeeting" maxlength="80" placeholder="Mis. Matematika">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="button yellow" id="allPresentButton" type="button">✓ Semua Hadir</button>
+        <button class="button" id="reloadAttendanceButton" type="button">Muat Ulang</button>
+      </div>
+
+      <div class="summary" aria-label="Ringkasan presensi pertemuan ini">
+        <div class="chip h"><strong id="countHadir">0</strong><span>Hadir</span></div>
+        <div class="chip i"><strong id="countIzin">0</strong><span>Izin</span></div>
+        <div class="chip s"><strong id="countSakit">0</strong><span>Sakit</span></div>
+        <div class="chip a"><strong id="countAlpa">0</strong><span>Alpa</span></div>
+        <div class="chip"><strong id="countBelum">0</strong><span>Belum</span></div>
+      </div>
+
+      <div class="student-list" id="attendanceList"></div>
+      <div class="empty hidden" id="attendanceEmpty">
+        <strong>Daftar siswa masih kosong.</strong><br>
+        Buka tab <strong>Siswa</strong> untuk import dari Excel/CSV atau menempel daftar nama.
+      </div>
+    </section>
+
+    <!-- ============================= REKAP ============================== -->
+    <section class="panel hidden" id="panelRekap" role="tabpanel" aria-labelledby="tabRekap">
+      <div class="print-header" id="printHeader"></div>
+      <h2 class="no-print">Rekap bulanan</h2>
+      <p class="hint no-print">Jumlah Hadir, Izin, Sakit, dan Alpa per siswa dalam satu bulan, siap dicetak untuk arsip atau laporan wali kelas.</p>
+
+      <div class="grid-2 no-print">
+        <div class="field">
+          <label for="recapMonth">Bulan</label>
+          <input class="input" id="recapMonth" type="month">
+        </div>
+        <div class="field">
+          <label aria-hidden="true">&nbsp;</label>
+          <div class="actions" style="margin:0">
+            <button class="button" id="loadRecapButton" type="button">Tampilkan Rekap</button>
+            <button class="button primary" id="printRecapButton" type="button">Cetak Rekap</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="save-state" id="recapInfo" style="margin:14px 0"></p>
+      <div class="table-scroll" id="recapTableWrap"></div>
+      <div class="empty hidden" id="recapEmpty">
+        <strong>Belum ada data untuk ditampilkan.</strong><br>
+        Isi presensi terlebih dahulu, lalu tampilkan rekap bulan ini.
+      </div>
+    </section>
+
+    <!-- ============================= SISWA ============================== -->
+    <section class="hidden" id="panelSiswa" role="tabpanel" aria-labelledby="tabSiswa">
+      <div class="panel">
+        <h2>Import data siswa dari Excel</h2>
+        <p class="hint">Sudah punya daftar hadir atau buku induk? Unduh template, isi dari data yang ada, lalu import kembali. Kolomnya hanya Nomor, Nama Siswa, dan Keterangan — tanpa NISN/NIK.</p>
+        <div class="actions">
+          <button class="button yellow" id="downloadTemplateButton" type="button">⬇ Unduh Template Excel</button>
+          <label class="button primary" for="importFile">⬆ Import dari Excel/CSV</label>
+          <input class="hidden" id="importFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt">
+        </div>
+        <p class="hint" style="margin-bottom:0">Berkas .xlsx, .xls, dan .csv dibaca langsung di browser Bapak/Ibu. Isi berkas tidak dikirim ke mana pun sebelum Bapak/Ibu menekan Simpan pada pratinjau.</p>
+
+        <div class="hidden" id="importPreview">
+          <h2 style="margin-top:22px">Pratinjau hasil import</h2>
+          <p class="hint" id="importSummary"></p>
+          <div class="import-warning hidden" id="importWarning"></div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th class="number">Ikut</th>
+                  <th class="number">Nomor</th>
+                  <th>Nama Siswa</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="importPreviewBody"></tbody>
+            </table>
+          </div>
+
+          <div class="form-grid" style="margin-top:16px">
+            <label class="radio-card">
+              <input type="radio" name="importMode" value="tambah" checked>
+              <span><strong>Tambahkan ke daftar</strong>
+              <span>Siswa yang namanya sudah ada dilewati. Aman untuk menambah siswa baru.</span></span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="importMode" value="ganti">
+              <span><strong>Ganti seluruh daftar</strong>
+              <span>Daftar siswa diganti isi berkas ini. Siswa yang tidak ada di berkas dihapus beserta presensinya. Siswa bernama sama riwayat presensinya tetap aman. Membutuhkan PIN.</span></span>
+            </label>
+            <div class="field hidden" id="importPinField">
+              <label for="importPin">PIN admin (untuk ganti seluruh daftar)</label>
+              <input class="input" id="importPin" type="password" inputmode="numeric" autocomplete="current-password">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="button primary" id="saveImportButton" type="button">Simpan Hasil Import</button>
+            <button class="button" id="cancelImportButton" type="button">Batal</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Tempel daftar nama</h2>
+        <p class="hint">Jalur cadangan tanpa berkas: tempel daftar nama dari WhatsApp atau dokumen, satu nama per baris. Boleh bernomor, misalnya “1. Alya Prameswari”.</p>
+        <div class="field">
+          <label for="bulkNames">Daftar nama siswa</label>
+          <textarea class="textarea" id="bulkNames" placeholder="1. Alya Prameswari&#10;2. Bima Aditya&#10;3. Citra Lestari"></textarea>
+        </div>
+        <div class="actions">
+          <button class="button primary" id="bulkAddButton" type="button">Tambahkan Semua Nama</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Daftar siswa <span id="studentCount"></span></h2>
+        <p class="hint">Satu salinan aplikasi ini untuk satu kelas/mapel. Mengajar kelas lain? Buat salinan template baru untuk kelas tersebut.</p>
+        <div class="actions">
+          <button class="button" id="addStudentButton" type="button">+ Tambah Satu Siswa</button>
+          <button class="button danger hidden" id="clearDemoButton" type="button">Hapus Data Contoh</button>
+        </div>
+        <div class="student-list" id="studentManageList"></div>
+        <div class="empty hidden" id="studentEmpty">
+          <strong>Belum ada siswa.</strong><br>
+          Import dari Excel/CSV atau tempel daftar nama di atas.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="versionLabel"></span>
+      <span>Bagian dari <span id="footerSeries">2 Aplikasi Guru Tiap Pekan</span> · <a id="footerLink" href="https://pakhusnul.id" target="_blank" rel="noopener">pakhusnul.id</a></span>
+    </footer>
+  </main>
+
+  <div class="sticky-save hidden" id="stickySave">
+    <div class="sticky-save-inner">
+      <div class="save-state" id="saveState">Belum dimuat</div>
+      <button class="button primary" id="saveAttendanceButton" type="button">Simpan Presensi</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="studentModal" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+    <form class="modal" id="studentForm">
+      <h2 id="studentModalTitle">Tambah Siswa</h2>
+      <p class="hint">Nomor absen boleh dikosongkan, nanti diisi otomatis berurutan.</p>
+      <input type="hidden" id="studentId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="studentNumber">Nomor absen</label>
+          <input class="input" id="studentNumber" type="number" min="1" max="999" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="studentName">Nama siswa</label>
+          <input class="input" id="studentName" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="studentNote">Keterangan (opsional)</label>
+          <input class="input" id="studentNote" maxlength="300" placeholder="Mis. pindahan semester genap">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="button" data-close-modal="studentModal">Batal</button>
+        <button class="button primary" type="submit" id="saveStudentButton">Simpan Siswa</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <form class="modal" id="settingsForm">
+      <h2 id="settingsModalTitle">Pengaturan</h2>
+      <p class="hint">Identitas ini tampil di kepala aplikasi dan kop cetak rekap. Tersimpan di sheet PENGATURAN pada Spreadsheet Bapak/Ibu.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="settingSekolah">Nama sekolah</label>
+          <input class="input" id="settingSekolah" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="settingGuru">Nama guru</label>
+          <input class="input" id="settingGuru" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="settingKelas">Kelas</label>
+          <input class="input" id="settingKelas" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="settingMapel">Mata pelajaran</label>
+          <input class="input" id="settingMapel" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="settingTahun">Tahun ajaran</label>
+          <input class="input" id="settingTahun" maxlength="30">
+        </div>
+        <div class="field">
+          <label for="currentPin">PIN saat ini</label>
+          <input class="input" id="currentPin" type="password" inputmode="numeric" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="newPin">PIN baru (kosongkan bila tidak diganti)</label>
+          <input class="input" id="newPin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="30">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="button" data-close-modal="settingsModal">Batal</button>
+        <button class="button primary" type="submit" id="saveSettingsButton">Simpan Pengaturan</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const STATUS_OPTIONS = [
+      { value: 'Hadir', letter: 'H' },
+      { value: 'Izin', letter: 'I' },
+      { value: 'Sakit', letter: 'S' },
+      { value: 'Alpa', letter: 'A' }
+    ];
+
+    const state = {
+      app: null,
+      settings: {},
+      students: [],
+      adaDataContoh: false,
+      hariIni: '',
+      attendance: {},      // id_siswa -> { status, catatan }
+      attendanceSaved: false,
+      attendanceDirty: false,
+      importRows: [],      // [{ nomor, nama, keterangan, ikut }]
+      recap: null,
+      activeTab: 'presensi',
+      localMode: !(window.google && google.script && google.script.run)
+    };
+
+    const el = {};
+    [
+      'appName', 'appDescription', 'seriesName', 'footerSeries', 'footerLink',
+      'identity', 'pinNotice', 'localNotice', 'loading', 'versionLabel', 'toast',
+      'panelPresensi', 'panelRekap', 'panelSiswa',
+      'attendanceDate', 'attendanceMeeting', 'attendanceList', 'attendanceEmpty',
+      'countHadir', 'countIzin', 'countSakit', 'countAlpa', 'countBelum',
+      'stickySave', 'saveState', 'saveAttendanceButton',
+      'recapMonth', 'recapInfo', 'recapTableWrap', 'recapEmpty', 'printHeader',
+      'studentCount', 'studentManageList', 'studentEmpty', 'clearDemoButton',
+      'bulkNames', 'importFile', 'importPreview', 'importSummary',
+      'importWarning', 'importPreviewBody', 'importPinField', 'importPin'
+    ].forEach(function(id) { el[id] = document.getElementById(id); });
+
+    /* ============================ Utilitas UI ============================ */
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function(char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char];
+      });
+    }
+
+    function showToast(message, isError) {
+      el.toast.textContent = message;
+      el.toast.className = 'toast show' + (isError ? ' error' : '');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(function() { el.toast.className = 'toast'; }, 4200);
+    }
+
+    function setBusy(button, busy, busyText) {
+      if (!button) return;
+      if (busy) {
+        button.dataset.originalText = button.textContent;
+        button.textContent = busyText;
+        button.disabled = true;
+      } else {
+        button.textContent = button.dataset.originalText || button.textContent;
+        button.disabled = false;
+      }
+    }
+
+    function formatTanggalIndonesia(dateString) {
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const parts = String(dateString || '').split('-');
+      if (parts.length !== 3) return dateString;
+      return Number(parts[2]) + ' ' + bulan[Number(parts[1]) - 1] + ' ' + parts[0];
+    }
+
+    function formatBulanIndonesia(monthString) {
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const parts = String(monthString || '').split('-');
+      if (parts.length !== 2) return monthString;
+      return bulan[Number(parts[1]) - 1] + ' ' + parts[0];
+    }
+
+    /* ====================== Parser import (dapat diuji) ====================== */
+    // === PARSER IMPORT MULAI ===
+    function normalizeHeader(value) {
+      return String(value == null ? '' : value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function headerKind(value) {
+      const header = normalizeHeader(value);
+      if (['nomor', 'no', 'absen', 'nomorabsen', 'noabsen', 'nomorurut', 'nourut'].indexOf(header) !== -1) return 'nomor';
+      if (['nama', 'namasiswa', 'namalengkap', 'siswa', 'namapesertadidik', 'pesertadidik'].indexOf(header) !== -1) return 'nama';
+      if (['keterangan', 'catatan', 'ket', 'note', 'notes'].indexOf(header) !== -1) return 'keterangan';
+      return '';
+    }
+
+    function isTitleRow(cells) {
+      const filled = cells.filter(function(cell) { return String(cell == null ? '' : cell).trim() !== ''; });
+      if (filled.length !== 1) return false;
+      const text = String(filled[0]).toLowerCase();
+      return /(sekolah|madrasah|daftar|buku induk|tahun ajaran|kelas|presensi|absensi|rekap)/.test(text);
+    }
+
+    /**
+     * Mengubah baris-baris mentah (array of array) dari Excel/CSV menjadi
+     * daftar { nomor, nama, keterangan }. Mengenali variasi header, melewati
+     * baris kosong dan baris judul, dan memakai tebakan kolom bila tanpa header.
+     */
+    function rowsToStudents(rows) {
+      const cleanRows = (rows || []).map(function(row) {
+        return (row || []).map(function(cell) {
+          return cell == null ? '' : String(cell).trim();
+        });
+      });
+
+      let headerIndex = -1;
+      let columns = null;
+      for (let index = 0; index < Math.min(cleanRows.length, 15); index++) {
+        const kinds = cleanRows[index].map(headerKind);
+        if (kinds.indexOf('nama') !== -1) {
+          headerIndex = index;
+          columns = {
+            nomor: kinds.indexOf('nomor'),
+            nama: kinds.indexOf('nama'),
+            keterangan: kinds.indexOf('keterangan')
+          };
+          break;
+        }
+      }
+
+      const students = [];
+      const startIndex = headerIndex === -1 ? 0 : headerIndex + 1;
+      for (let index = startIndex; index < cleanRows.length; index++) {
+        const cells = cleanRows[index];
+        if (cells.every(function(cell) { return cell === ''; })) continue;
+        if (isTitleRow(cells)) continue;
+
+        let nomor = '';
+        let nama = '';
+        let keterangan = '';
+
+        if (columns) {
+          nomor = columns.nomor === -1 ? '' : (cells[columns.nomor] || '');
+          nama = cells[columns.nama] || '';
+          keterangan = columns.keterangan === -1 ? '' : (cells[columns.keterangan] || '');
+        } else if (/^\d{1,3}$/.test(cells[0] || '') && (cells[1] || '')) {
+          nomor = cells[0];
+          nama = cells[1];
+          keterangan = cells[2] || '';
+        } else {
+          nama = cells[0] || '';
+          keterangan = cells[1] || '';
+        }
+
+        nama = nama.replace(/^\d{1,3}\s*[.)]\s*/, '').trim();
+        if (!nama || headerKind(nama) === 'nama') continue;
+        if (/^\d+$/.test(nama)) continue;
+
+        const parsedNumber = parseInt(String(nomor).replace(/[^\d]/g, ''), 10);
+        students.push({
+          nomor: Number.isFinite(parsedNumber) && parsedNumber > 0 ? parsedNumber : '',
+          nama: nama.slice(0, 120),
+          keterangan: keterangan.slice(0, 300)
+        });
+      }
+      return students;
+    }
+
+    /** Parser CSV/TSV sederhana dengan dukungan tanda kutip. */
+    function parseCsv(text) {
+      const source = String(text || '').replace(/^\uFEFF/, '');
+      const firstLine = source.split(/\r?\n/)[0] || '';
+      const candidates = [';', ',', '\t'];
+      let delimiter = ',';
+      let bestCount = -1;
+      candidates.forEach(function(candidate) {
+        const count = firstLine.split(candidate).length - 1;
+        if (count > bestCount) { bestCount = count; delimiter = candidate; }
+      });
+
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      for (let index = 0; index < source.length; index++) {
+        const char = source[index];
+        if (inQuotes) {
+          if (char === '"') {
+            if (source[index + 1] === '"') { cell += '"'; index++; }
+            else inQuotes = false;
+          } else {
+            cell += char;
+          }
+        } else if (char === '"') {
+          inQuotes = true;
+        } else if (char === delimiter) {
+          row.push(cell); cell = '';
+        } else if (char === '\n' || char === '\r') {
+          if (char === '\r' && source[index + 1] === '\n') index++;
+          row.push(cell); cell = '';
+          rows.push(row); row = [];
+        } else {
+          cell += char;
+        }
+      }
+      row.push(cell);
+      rows.push(row);
+      return rows;
+    }
+    // === PARSER IMPORT SELESAI ===
+
+    /* ========================= Mode pratinjau lokal ========================= */
+
+    const localStore = {
+      pin: '1234',
+      settings: {
+        nama_sekolah: 'SD Contoh Nusantara',
+        nama_guru: 'Bu Guru Contoh',
+        kelas: 'Kelas 5A',
+        mata_pelajaran: 'Matematika',
+        tahun_ajaran: '2026/2027'
+      },
+      students: [
+        'Alya Prameswari', 'Bima Aditya', 'Citra Lestari', 'Dimas Prasetyo',
+        'Eka Nuraini', 'Fajar Ramadhan', 'Gita Maharani', 'Hadi Saputra'
+      ].map(function(nama, index) {
+        return {
+          id: 'contoh-' + (index + 1),
+          nomor: index + 1,
+          nama: nama,
+          keterangan: 'Siswa contoh — hapus lewat tombol Hapus Data Contoh'
+        };
+      }),
+      attendance: []
+    };
+
+    function localToday() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return now.getFullYear() + '-' + month + '-' + day;
+    }
+
+    (function seedLocalAttendance() {
+      const today = localToday();
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterday = yesterdayDate.getFullYear() + '-' +
+        String(yesterdayDate.getMonth() + 1).padStart(2, '0') + '-' +
+        String(yesterdayDate.getDate()).padStart(2, '0');
+      localStore.students.forEach(function(student, index) {
+        localStore.attendance.push({
+          tanggal: yesterday, pertemuan: 'Matematika', id_siswa: student.id,
+          status: index === 2 ? 'Sakit' : (index === 5 ? 'Izin' : 'Hadir'),
+          catatan: index === 2 ? 'Demam (contoh)' : (index === 5 ? 'Keperluan keluarga (contoh)' : '')
+        });
+        localStore.attendance.push({
+          tanggal: today, pertemuan: 'Matematika', id_siswa: student.id,
+          status: index === 7 ? 'Alpa' : 'Hadir', catatan: ''
+        });
+      });
+    })();
+
+    function localSummary(records) {
+      const summary = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0, total: records.length };
+      records.forEach(function(record) {
+        if (summary[record.status] != null) summary[record.status]++;
+      });
+      return summary;
+    }
+
+    function localAssertPin(pin) {
+      if (String(pin || '') !== localStore.pin) {
+        throw new Error('PIN tidak benar. Pada mode pratinjau lokal PIN contoh adalah 1234.');
+      }
+    }
+
+    function localCall(functionName, args) {
+      return new Promise(function(resolve, reject) {
+        setTimeout(function() {
+          try {
+            resolve(localDispatch(functionName, args));
+          } catch (error) {
+            reject(error);
+          }
+        }, 120);
+      });
+    }
+
+    function localDispatch(functionName, args) {
+      if (functionName === 'getBootstrap') {
+        return {
+          app: {
+            name: 'Presensi Kelas Tap Nama',
+            version: '1.0.0',
+            description: 'Presensi kelas cukup tap nama dari HP. Rekap per siswa dan per bulan tersusun sendiri di Spreadsheet milik Bapak/Ibu.',
+            seriesName: '2 Aplikasi Guru Tiap Pekan',
+            footerLabel: 'pakhusnul.id',
+            footerUrl: 'https://pakhusnul.id'
+          },
+          settings: structuredClone(localStore.settings),
+          pinMasihBawaan: localStore.pin === '1234',
+          students: structuredClone(localStore.students),
+          adaDataContoh: localStore.students.some(function(s) { return s.id.indexOf('contoh-') === 0; }),
+          hariIni: localToday()
+        };
+      }
+      if (functionName === 'getAttendance') {
+        const records = localStore.attendance.filter(function(row) {
+          return row.tanggal === args[0] && row.pertemuan === args[1];
+        });
+        return {
+          tanggal: args[0], pertemuan: args[1],
+          sudahTersimpan: records.length > 0,
+          records: structuredClone(records),
+          ringkasan: localSummary(records)
+        };
+      }
+      if (functionName === 'saveAttendance') {
+        const payload = args[0];
+        localStore.attendance = localStore.attendance.filter(function(row) {
+          return !(row.tanggal === payload.tanggal && row.pertemuan === payload.pertemuan);
+        });
+        payload.records.forEach(function(record) {
+          localStore.attendance.push({
+            tanggal: payload.tanggal, pertemuan: payload.pertemuan,
+            id_siswa: record.id_siswa, status: record.status, catatan: record.catatan || ''
+          });
+        });
+        return {
+          ok: true, tanggal: payload.tanggal, pertemuan: payload.pertemuan,
+          ditambahkan: payload.records.length, diperbarui: 0, dihapus: 0,
+          ringkasan: localSummary(payload.records)
+        };
+      }
+      if (functionName === 'getMonthlyRecap') {
+        const bulan = args[0];
+        const rows = localStore.attendance.filter(function(row) {
+          return row.tanggal.slice(0, 7) === bulan;
+        });
+        const meetings = {};
+        rows.forEach(function(row) { meetings[row.tanggal + '|' + row.pertemuan] = true; });
+        const recapRows = localStore.students.map(function(student) {
+          const mine = rows.filter(function(row) { return row.id_siswa === student.id; });
+          const count = function(status) {
+            return mine.filter(function(row) { return row.status === status; }).length;
+          };
+          const total = mine.length;
+          return {
+            id: student.id, nomor: student.nomor, nama: student.nama,
+            hadir: count('Hadir'), izin: count('Izin'), sakit: count('Sakit'), alpa: count('Alpa'),
+            total: total,
+            persenHadir: total ? Math.round((count('Hadir') / total) * 1000) / 10 : 0
+          };
+        });
+        const totals = recapRows.reduce(function(acc, row) {
+          acc.hadir += row.hadir; acc.izin += row.izin; acc.sakit += row.sakit;
+          acc.alpa += row.alpa; acc.total += row.total;
+          return acc;
+        }, { hadir: 0, izin: 0, sakit: 0, alpa: 0, total: 0 });
+        return { bulan: bulan, jumlahPertemuan: Object.keys(meetings).length, rows: recapRows, totals: totals };
+      }
+      if (functionName === 'addStudentsBulk') {
+        const names = String(args[0]).split(/\r?\n/)
+          .map(function(line) { return line.trim().replace(/^[-•*]\s*/, '').replace(/^\d{1,3}\s*[.)]\s*/, ''); })
+          .filter(Boolean);
+        let added = 0;
+        let skipped = 0;
+        names.forEach(function(nama) {
+          if (localStore.students.some(function(s) { return s.nama.toLowerCase() === nama.toLowerCase(); })) {
+            skipped++;
+            return;
+          }
+          const maxNumber = localStore.students.reduce(function(max, s) { return Math.max(max, s.nomor); }, 0);
+          localStore.students.push({ id: 'lokal-' + Date.now() + '-' + added, nomor: maxNumber + 1, nama: nama, keterangan: '' });
+          added++;
+        });
+        return { ok: true, ditambahkan: added, dilewati: skipped, students: structuredClone(localStore.students) };
+      }
+      if (functionName === 'importStudents') {
+        const rows = args[0];
+        const mode = args[1];
+        if (mode === 'ganti') localAssertPin(args[2]);
+        let added = 0;
+        let updated = 0;
+        let skipped = 0;
+        let deleted = 0;
+        if (mode === 'ganti') {
+          const importedNames = rows.map(function(row) { return row.nama.toLowerCase(); });
+          const before = localStore.students.length;
+          const removedIds = localStore.students
+            .filter(function(s) { return importedNames.indexOf(s.nama.toLowerCase()) === -1; })
+            .map(function(s) { return s.id; });
+          localStore.students = localStore.students.filter(function(s) {
+            return importedNames.indexOf(s.nama.toLowerCase()) !== -1;
+          });
+          localStore.attendance = localStore.attendance.filter(function(row) {
+            return removedIds.indexOf(row.id_siswa) === -1;
+          });
+          deleted = before - localStore.students.length;
+        }
+        rows.forEach(function(row) {
+          const match = localStore.students.find(function(s) {
+            return s.nama.toLowerCase() === row.nama.toLowerCase();
+          });
+          if (match && mode === 'tambah') { skipped++; return; }
+          if (match && mode === 'ganti') {
+            if (row.nomor) match.nomor = row.nomor;
+            if (row.keterangan) match.keterangan = row.keterangan;
+            updated++;
+            return;
+          }
+          const used = localStore.students.map(function(s) { return s.nomor; });
+          let nomor = row.nomor && used.indexOf(row.nomor) === -1
+            ? row.nomor
+            : Math.max.apply(null, used.concat([0])) + 1;
+          localStore.students.push({
+            id: 'lokal-' + Date.now() + '-' + added,
+            nomor: nomor, nama: row.nama, keterangan: row.keterangan || ''
+          });
+          added++;
+        });
+        localStore.students.sort(function(a, b) { return a.nomor - b.nomor; });
+        return {
+          ok: true, mode: mode, ditambahkan: added, diperbarui: updated,
+          dilewati: skipped, duplikatDiBerkas: 0, dihapus: deleted,
+          presensiTerhapus: 0, students: structuredClone(localStore.students)
+        };
+      }
+      if (functionName === 'addStudent') {
+        const maxNumber = localStore.students.reduce(function(max, s) { return Math.max(max, s.nomor); }, 0);
+        const student = {
+          id: 'lokal-' + Date.now(),
+          nomor: args[0].nomor || maxNumber + 1,
+          nama: args[0].nama,
+          keterangan: args[0].keterangan || ''
+        };
+        localStore.students.push(student);
+        localStore.students.sort(function(a, b) { return a.nomor - b.nomor; });
+        return { ok: true, student: student, students: structuredClone(localStore.students) };
+      }
+      if (functionName === 'updateStudent') {
+        const student = localStore.students.find(function(s) { return s.id === args[0]; });
+        if (!student) throw new Error('Siswa tidak ditemukan.');
+        student.nama = args[1].nama;
+        student.keterangan = args[1].keterangan || '';
+        if (args[1].nomor) student.nomor = args[1].nomor;
+        localStore.students.sort(function(a, b) { return a.nomor - b.nomor; });
+        return { ok: true, student: structuredClone(student), students: structuredClone(localStore.students) };
+      }
+      if (functionName === 'deleteStudent') {
+        localAssertPin(args[1]);
+        const before = localStore.attendance.length;
+        localStore.students = localStore.students.filter(function(s) { return s.id !== args[0]; });
+        localStore.attendance = localStore.attendance.filter(function(row) { return row.id_siswa !== args[0]; });
+        return {
+          ok: true, id: args[0],
+          presensiTerhapus: before - localStore.attendance.length,
+          students: structuredClone(localStore.students)
+        };
+      }
+      if (functionName === 'saveSettings') {
+        localAssertPin(args[1]);
+        Object.assign(localStore.settings, {
+          nama_sekolah: args[0].nama_sekolah,
+          nama_guru: args[0].nama_guru,
+          kelas: args[0].kelas,
+          mata_pelajaran: args[0].mata_pelajaran,
+          tahun_ajaran: args[0].tahun_ajaran
+        });
+        if (args[0].pin_baru) localStore.pin = args[0].pin_baru;
+        return {
+          ok: true,
+          settings: structuredClone(localStore.settings),
+          pinMasihBawaan: localStore.pin === '1234'
+        };
+      }
+      if (functionName === 'clearDemoData') {
+        localAssertPin(args[0]);
+        const demoIds = localStore.students
+          .filter(function(s) { return s.id.indexOf('contoh-') === 0; })
+          .map(function(s) { return s.id; });
+        const beforeAttendance = localStore.attendance.length;
+        localStore.students = localStore.students.filter(function(s) { return demoIds.indexOf(s.id) === -1; });
+        localStore.attendance = localStore.attendance.filter(function(row) { return demoIds.indexOf(row.id_siswa) === -1; });
+        return {
+          ok: true,
+          siswaTerhapus: demoIds.length,
+          presensiTerhapus: beforeAttendance - localStore.attendance.length,
+          students: structuredClone(localStore.students)
+        };
+      }
+      throw new Error('Fungsi tidak dikenal: ' + functionName);
+    }
+
+    function callServer(functionName) {
+      const args = Array.prototype.slice.call(arguments, 1);
+      if (state.localMode) return localCall(functionName, args);
+      return new Promise(function(resolve, reject) {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(function(error) {
+            reject(new Error(error && error.message ? error.message : String(error)));
+          })[functionName].apply(null, args);
+      });
+    }
+
+    /* ============================== Render ============================== */
+
+    function renderIdentity() {
+      const settings = state.settings;
+      const parts = [settings.nama_guru, settings.kelas, settings.mata_pelajaran, settings.tahun_ajaran]
+        .filter(Boolean);
+      el.identity.innerHTML = escapeHtml(settings.nama_sekolah || 'Sekolah belum diatur') +
+        (parts.length ? ' <span>· ' + escapeHtml(parts.join(' · ')) + '</span>' : '');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab').forEach(function(tab) {
+        tab.setAttribute('aria-selected', tab.dataset.tab === tabName ? 'true' : 'false');
+      });
+      el.panelPresensi.classList.toggle('hidden', tabName !== 'presensi');
+      el.panelRekap.classList.toggle('hidden', tabName !== 'rekap');
+      el.panelSiswa.classList.toggle('hidden', tabName !== 'siswa');
+      el.stickySave.classList.toggle('hidden', tabName !== 'presensi');
+    }
+
+    function attendanceCounts() {
+      const counts = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0, Belum: 0 };
+      state.students.forEach(function(student) {
+        const record = state.attendance[student.id];
+        if (record && counts[record.status] != null) counts[record.status]++;
+        else counts.Belum++;
+      });
+      return counts;
+    }
+
+    function renderAttendanceSummary() {
+      const counts = attendanceCounts();
+      el.countHadir.textContent = counts.Hadir;
+      el.countIzin.textContent = counts.Izin;
+      el.countSakit.textContent = counts.Sakit;
+      el.countAlpa.textContent = counts.Alpa;
+      el.countBelum.textContent = counts.Belum;
+
+      if (!state.students.length) {
+        el.saveState.textContent = 'Daftar siswa masih kosong';
+        el.saveState.className = 'save-state';
+      } else if (state.attendanceDirty) {
+        el.saveState.textContent = counts.Belum
+          ? 'Belum disimpan · ' + counts.Belum + ' siswa belum ditandai'
+          : 'Belum disimpan · semua siswa sudah ditandai';
+        el.saveState.className = 'save-state';
+      } else if (state.attendanceSaved) {
+        el.saveState.textContent = '✓ Presensi pertemuan ini sudah tersimpan';
+        el.saveState.className = 'save-state saved';
+      } else {
+        el.saveState.textContent = 'Pertemuan ini belum ada presensi tersimpan';
+        el.saveState.className = 'save-state';
+      }
+    }
+
+    function renderAttendanceList() {
+      el.attendanceEmpty.classList.toggle('hidden', state.students.length > 0);
+      el.attendanceList.innerHTML = state.students.map(function(student) {
+        const record = state.attendance[student.id] || { status: '', catatan: '' };
+        const buttons = STATUS_OPTIONS.map(function(option) {
+          return '<button class="status-button" type="button" data-student-id="' + escapeHtml(student.id) +
+            '" data-status="' + option.value + '" aria-pressed="' + (record.status === option.value) +
+            '" aria-label="' + escapeHtml(student.nama) + ' ' + option.value + '">' +
+            option.letter + '<small>' + option.value + '</small></button>';
+        }).join('');
+        const showNote = record.status && record.status !== 'Hadir' || record.catatan;
+        return '<article class="student-card">' +
+          '<div class="student-head">' +
+            '<span class="student-number">' + escapeHtml(student.nomor) + '</span>' +
+            '<div><div class="student-name">' + escapeHtml(student.nama) + '</div>' +
+            (student.keterangan ? '<div class="student-note">' + escapeHtml(student.keterangan) + '</div>' : '') +
+            '</div></div>' +
+          '<div class="status-row">' + buttons + '</div>' +
+          (showNote
+            ? '<div class="attendance-note"><input class="input" data-note-for="' + escapeHtml(student.id) +
+              '" maxlength="300" placeholder="Catatan (mis. surat izin, demam)" value="' + escapeHtml(record.catatan) + '"></div>'
+            : '') +
+          '</article>';
+      }).join('');
+      renderAttendanceSummary();
+    }
+
+    function renderStudentManageList() {
+      el.studentCount.textContent = state.students.length ? '(' + state.students.length + ' siswa)' : '';
+      el.studentEmpty.classList.toggle('hidden', state.students.length > 0);
+      el.clearDemoButton.classList.toggle('hidden', !state.adaDataContoh);
+      el.studentManageList.innerHTML = state.students.map(function(student) {
+        return '<article class="manage-row">' +
+          '<div class="student-head" style="margin:0">' +
+            '<span class="student-number">' + escapeHtml(student.nomor) + '</span>' +
+            '<div><div class="student-name">' + escapeHtml(student.nama) + '</div>' +
+            (student.keterangan ? '<div class="student-note">' + escapeHtml(student.keterangan) + '</div>' : '') +
+            '</div></div>' +
+          '<div class="manage-actions">' +
+            '<button class="button small" type="button" data-action="edit" data-id="' + escapeHtml(student.id) + '">Ubah</button>' +
+            '<button class="button small danger" type="button" data-action="delete" data-id="' + escapeHtml(student.id) + '">Hapus</button>' +
+          '</div></article>';
+      }).join('');
+    }
+
+    function applyStudents(students) {
+      state.students = students || [];
+      const validIds = {};
+      state.students.forEach(function(student) { validIds[student.id] = true; });
+      Object.keys(state.attendance).forEach(function(id) {
+        if (!validIds[id]) delete state.attendance[id];
+      });
+      renderAttendanceList();
+      renderStudentManageList();
+    }
+
+    function renderRecap() {
+      const recap = state.recap;
+      if (!recap) {
+        el.recapInfo.textContent = '';
+        el.recapTableWrap.innerHTML = '';
+        el.recapEmpty.classList.remove('hidden');
+        return;
+      }
+      el.recapEmpty.classList.toggle('hidden', recap.rows.length > 0);
+      el.recapInfo.textContent = 'Rekap ' + formatBulanIndonesia(recap.bulan) + ' · ' +
+        recap.jumlahPertemuan + ' pertemuan tercatat · ' + recap.rows.length + ' siswa';
+
+      const settings = state.settings;
+      el.printHeader.innerHTML =
+        '<h2>Rekap Presensi ' + escapeHtml(formatBulanIndonesia(recap.bulan)) + '</h2>' +
+        '<p><strong>' + escapeHtml(settings.nama_sekolah || '') + '</strong></p>' +
+        '<p>' + escapeHtml([settings.kelas, settings.mata_pelajaran, settings.tahun_ajaran].filter(Boolean).join(' · ')) + '</p>' +
+        '<p>Guru: ' + escapeHtml(settings.nama_guru || '-') + ' · ' + recap.jumlahPertemuan + ' pertemuan tercatat</p>';
+
+      if (!recap.rows.length) {
+        el.recapTableWrap.innerHTML = '';
+        return;
+      }
+
+      const bodyRows = recap.rows.map(function(row) {
+        return '<tr><td class="number">' + row.nomor + '</td>' +
+          '<td>' + escapeHtml(row.nama) + '</td>' +
+          '<td class="number">' + row.hadir + '</td>' +
+          '<td class="number">' + row.izin + '</td>' +
+          '<td class="number">' + row.sakit + '</td>' +
+          '<td class="number">' + row.alpa + '</td>' +
+          '<td class="number">' + row.total + '</td>' +
+          '<td class="number">' + String(row.persenHadir).replace('.', ',') + '%</td></tr>';
+      }).join('');
+
+      el.recapTableWrap.innerHTML =
+        '<table><thead><tr>' +
+        '<th class="number">No</th><th>Nama Siswa</th>' +
+        '<th class="number">H</th><th class="number">I</th>' +
+        '<th class="number">S</th><th class="number">A</th>' +
+        '<th class="number">Total</th><th class="number">% Hadir</th>' +
+        '</tr></thead><tbody>' + bodyRows + '</tbody>' +
+        '<tfoot><tr><td></td><td>Total kelas</td>' +
+        '<td class="number">' + recap.totals.hadir + '</td>' +
+        '<td class="number">' + recap.totals.izin + '</td>' +
+        '<td class="number">' + recap.totals.sakit + '</td>' +
+        '<td class="number">' + recap.totals.alpa + '</td>' +
+        '<td class="number">' + recap.totals.total + '</td><td></td></tr></tfoot></table>';
+    }
+
+    /* ============================ Presensi ============================ */
+
+    async function loadAttendance() {
+      const tanggal = el.attendanceDate.value;
+      const pertemuan = el.attendanceMeeting.value.trim();
+      if (!tanggal || !pertemuan) {
+        state.attendance = {};
+        state.attendanceSaved = false;
+        state.attendanceDirty = false;
+        renderAttendanceList();
+        return;
+      }
+      try {
+        const result = await callServer('getAttendance', tanggal, pertemuan);
+        state.attendance = {};
+        result.records.forEach(function(record) {
+          state.attendance[record.id_siswa] = { status: record.status, catatan: record.catatan || '' };
+        });
+        state.attendanceSaved = result.sudahTersimpan;
+        state.attendanceDirty = false;
+        renderAttendanceList();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function saveAttendance() {
+      const tanggal = el.attendanceDate.value;
+      const pertemuan = el.attendanceMeeting.value.trim();
+      if (!tanggal) { showToast('Pilih tanggal pertemuan terlebih dahulu.', true); return; }
+      if (!pertemuan) { showToast('Isi nama pertemuan/mata pelajaran terlebih dahulu.', true); return; }
+      if (!state.students.length) { showToast('Daftar siswa masih kosong.', true); return; }
+
+      const counts = attendanceCounts();
+      if (counts.Belum > 0) {
+        showToast('Masih ada ' + counts.Belum + ' siswa yang belum ditandai. Tap Semua Hadir lalu ubah yang tidak hadir.', true);
+        return;
+      }
+
+      const records = state.students.map(function(student) {
+        const record = state.attendance[student.id];
+        return { id_siswa: student.id, status: record.status, catatan: record.catatan || '' };
+      });
+
+      setBusy(el.saveAttendanceButton, true, 'Menyimpan...');
+      try {
+        const result = await callServer('saveAttendance', {
+          tanggal: tanggal,
+          pertemuan: pertemuan,
+          records: records,
+          gantiSeluruhPertemuan: true
+        });
+        state.attendanceSaved = true;
+        state.attendanceDirty = false;
+        renderAttendanceSummary();
+        showToast('Presensi ' + formatTanggalIndonesia(tanggal) + ' tersimpan: ' +
+          result.ringkasan.Hadir + ' hadir, ' + result.ringkasan.Izin + ' izin, ' +
+          result.ringkasan.Sakit + ' sakit, ' + result.ringkasan.Alpa + ' alpa.');
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        setBusy(el.saveAttendanceButton, false);
+      }
+    }
+
+    /* ============================== Rekap ============================== */
+
+    async function loadRecap() {
+      const bulan = el.recapMonth.value;
+      if (!bulan) { showToast('Pilih bulan rekap terlebih dahulu.', true); return; }
+      const button = document.getElementById('loadRecapButton');
+      setBusy(button, true, 'Memuat...');
+      try {
+        state.recap = await callServer('getMonthlyRecap', bulan);
+        renderRecap();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        setBusy(button, false);
+      }
+    }
+
+    /* ========================= Import Excel/CSV ========================= */
+
+    function downloadTemplate() {
+      const rows = [
+        ['Nomor', 'Nama Siswa', 'Keterangan'],
+        [1, 'Alya Prameswari', 'Contoh — ganti dengan nama siswa Bapak/Ibu'],
+        [2, 'Bima Aditya', ''],
+        [3, 'Citra Lestari', 'Keterangan boleh dikosongkan']
+      ];
+
+      if (window.XLSX) {
+        const sheet = XLSX.utils.aoa_to_sheet(rows);
+        sheet['!cols'] = [{ wch: 10 }, { wch: 36 }, { wch: 44 }];
+        const guide = XLSX.utils.aoa_to_sheet([
+          ['Petunjuk mengisi template import siswa'],
+          ['1. Isi sheet "Data Siswa" dari daftar hadir atau buku induk sekolah.'],
+          ['2. Kolom Nomor dan Keterangan boleh dikosongkan. Nama Siswa wajib diisi.'],
+          ['3. Jangan menambahkan NISN, NIK, atau data sensitif lain.'],
+          ['4. Simpan berkas, lalu buka aplikasi Presensi Kelas > tab Siswa > Import dari Excel/CSV.'],
+          ['5. Periksa pratinjau, pilih Tambahkan atau Ganti seluruh daftar, lalu Simpan.'],
+          ['Satu salinan aplikasi = satu kelas/mata pelajaran.']
+        ]);
+        guide['!cols'] = [{ wch: 110 }];
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, sheet, 'Data Siswa');
+        XLSX.utils.book_append_sheet(workbook, guide, 'Petunjuk');
+        XLSX.writeFile(workbook, 'template-import-siswa.xlsx');
+        showToast('Template Excel terunduh. Isi dari daftar hadir/buku induk, lalu import kembali di sini.');
+        return;
+      }
+
+      // Cadangan bila pustaka Excel tidak termuat: CSV yang terbuka rapi di Excel.
+      const csv = rows.map(function(row) {
+        return row.map(function(cell) {
+          return '"' + String(cell).replace(/"/g, '""') + '"';
+        }).join(';');
+      }).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'template-import-siswa.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast('Pustaka Excel tidak termuat, template diunduh sebagai CSV. Berkas ini tetap bisa dibuka dan diisi di Excel.');
+    }
+
+    function renderImportPreview(fileName) {
+      const existingNames = {};
+      state.students.forEach(function(student) {
+        existingNames[student.nama.toLowerCase()] = true;
+      });
+      const seenInFile = {};
+      let duplicateExisting = 0;
+      let duplicateInFile = 0;
+      state.importRows.forEach(function(row) {
+        const key = row.nama.toLowerCase();
+        row.duplikat = '';
+        if (seenInFile[key]) { row.duplikat = 'Duplikat di berkas'; duplicateInFile++; }
+        else if (existingNames[key]) { row.duplikat = 'Sudah ada di daftar'; duplicateExisting++; }
+        seenInFile[key] = true;
+      });
+
+      const selectedCount = state.importRows.filter(function(row) { return row.ikut; }).length;
+      el.importSummary.textContent = 'Berkas "' + fileName + '" terbaca ' + state.importRows.length +
+        ' siswa, ' + selectedCount + ' dipilih untuk diimpor. Hilangkan centang pada baris yang tidak ingin ikut.';
+
+      const warnings = [];
+      if (duplicateExisting) warnings.push(duplicateExisting + ' nama sudah ada di daftar siswa saat ini.');
+      if (duplicateInFile) warnings.push(duplicateInFile + ' nama duplikat di dalam berkas.');
+      if (warnings.length) {
+        el.importWarning.innerHTML = '<strong>Perhatian:</strong> ' + escapeHtml(warnings.join(' ')) +
+          ' Mode <em>Tambahkan</em> melewati nama yang sudah ada; mode <em>Ganti</em> mempertahankan riwayat presensi nama yang sama.';
+        el.importWarning.classList.remove('hidden');
+      } else {
+        el.importWarning.classList.add('hidden');
+      }
+
+      el.importPreviewBody.innerHTML = state.importRows.map(function(row, index) {
+        return '<tr>' +
+          '<td class="number"><input class="preview-check" type="checkbox" data-import-index="' + index + '"' +
+            (row.ikut ? ' checked' : '') + ' aria-label="Ikutkan ' + escapeHtml(row.nama) + '"></td>' +
+          '<td class="number">' + escapeHtml(row.nomor || '—') + '</td>' +
+          '<td>' + escapeHtml(row.nama) +
+            (row.duplikat ? ' <span class="student-note">(' + escapeHtml(row.duplikat) + ')</span>' : '') + '</td>' +
+          '<td>' + escapeHtml(row.keterangan || '') + '</td>' +
+          '</tr>';
+      }).join('');
+
+      el.importPreview.classList.remove('hidden');
+      el.importPreview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function handleImportFile(file) {
+      if (!file) return;
+      const extension = (file.name.split('.').pop() || '').toLowerCase();
+      try {
+        let rows;
+        if (extension === 'csv' || extension === 'tsv' || extension === 'txt') {
+          rows = parseCsv(await file.text());
+        } else if (extension === 'xlsx' || extension === 'xls') {
+          if (!window.XLSX) {
+            throw new Error('Pustaka pembaca Excel tidak termuat (periksa koneksi internet). Simpan berkas sebagai CSV dari Excel, lalu import CSV-nya, atau tempel daftar nama di bawah.');
+          }
+          const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: false });
+        } else {
+          throw new Error('Format berkas tidak dikenal. Gunakan .xlsx, .xls, atau .csv.');
+        }
+
+        const students = rowsToStudents(rows);
+        if (!students.length) {
+          throw new Error('Tidak ada nama siswa yang terbaca. Pastikan ada kolom "Nama Siswa", atau unduh template lalu isi dari sana.');
+        }
+        state.importRows = students.map(function(student) {
+          return { nomor: student.nomor, nama: student.nama, keterangan: student.keterangan, ikut: true };
+        });
+        renderImportPreview(file.name);
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        el.importFile.value = '';
+      }
+    }
+
+    async function saveImport() {
+      const selected = state.importRows
+        .filter(function(row) { return row.ikut; })
+        .map(function(row) {
+          return { nomor: row.nomor, nama: row.nama, keterangan: row.keterangan };
+        });
+      if (!selected.length) {
+        showToast('Tidak ada siswa yang dipilih untuk diimpor.', true);
+        return;
+      }
+      const mode = document.querySelector('input[name="importMode"]:checked').value;
+      if (mode === 'ganti') {
+        if (!el.importPin.value.trim()) {
+          showToast('Isi PIN admin untuk mengganti seluruh daftar siswa.', true);
+          return;
+        }
+        if (!window.confirm('Ganti seluruh daftar siswa dengan ' + selected.length +
+            ' siswa dari berkas ini? Siswa yang tidak ada di berkas akan dihapus beserta presensinya.')) {
+          return;
+        }
+      }
+
+      const button = document.getElementById('saveImportButton');
+      setBusy(button, true, 'Mengimpor...');
+      try {
+        const result = await callServer('importStudents', selected, mode, el.importPin.value.trim());
+        applyStudents(result.students);
+        state.adaDataContoh = state.adaDataContoh && mode !== 'ganti';
+        renderStudentManageList();
+        state.importRows = [];
+        el.importPreview.classList.add('hidden');
+        el.importPin.value = '';
+        showToast('Import selesai: ' + result.ditambahkan + ' ditambahkan, ' +
+          result.diperbarui + ' diperbarui, ' + result.dilewati + ' dilewati' +
+          (result.dihapus ? ', ' + result.dihapus + ' dihapus' : '') + '.');
+        await loadAttendance();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        setBusy(button, false);
+      }
+    }
+
+    /* ============================ Modal & form ============================ */
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('show');
+      const firstInput = document.querySelector('#' + id + ' input, #' + id + ' textarea, #' + id + ' select');
+      if (firstInput) firstInput.focus();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function openStudentForm(student) {
+      document.getElementById('studentModalTitle').textContent = student ? 'Ubah Siswa' : 'Tambah Siswa';
+      document.getElementById('studentId').value = student ? student.id : '';
+      document.getElementById('studentNumber').value = student ? student.nomor : '';
+      document.getElementById('studentName').value = student ? student.nama : '';
+      document.getElementById('studentNote').value = student ? student.keterangan : '';
+      openModal('studentModal');
+    }
+
+    function openSettingsForm() {
+      document.getElementById('settingSekolah').value = state.settings.nama_sekolah || '';
+      document.getElementById('settingGuru').value = state.settings.nama_guru || '';
+      document.getElementById('settingKelas').value = state.settings.kelas || '';
+      document.getElementById('settingMapel').value = state.settings.mata_pelajaran || '';
+      document.getElementById('settingTahun').value = state.settings.tahun_ajaran || '';
+      document.getElementById('currentPin').value = '';
+      document.getElementById('newPin').value = '';
+      openModal('settingsModal');
+    }
+
+    /* =============================== Kejadian =============================== */
+
+    document.querySelectorAll('.tab').forEach(function(tab) {
+      tab.addEventListener('click', function() { switchTab(tab.dataset.tab); });
+    });
+
+    el.attendanceDate.addEventListener('change', loadAttendance);
+    el.attendanceMeeting.addEventListener('change', loadAttendance);
+    document.getElementById('reloadAttendanceButton').addEventListener('click', loadAttendance);
+    document.getElementById('allPresentButton').addEventListener('click', function() {
+      state.students.forEach(function(student) {
+        const record = state.attendance[student.id] || { status: '', catatan: '' };
+        record.status = 'Hadir';
+        state.attendance[student.id] = record;
+      });
+      state.attendanceDirty = true;
+      renderAttendanceList();
+    });
+    el.saveAttendanceButton.addEventListener('click', saveAttendance);
+
+    el.attendanceList.addEventListener('click', function(event) {
+      const button = event.target.closest('.status-button');
+      if (!button) return;
+      const studentId = button.dataset.studentId;
+      const record = state.attendance[studentId] || { status: '', catatan: '' };
+      record.status = button.dataset.status;
+      state.attendance[studentId] = record;
+      state.attendanceDirty = true;
+      renderAttendanceList();
+    });
+    el.attendanceList.addEventListener('input', function(event) {
+      const input = event.target.closest('[data-note-for]');
+      if (!input) return;
+      const record = state.attendance[input.dataset.noteFor] || { status: '', catatan: '' };
+      record.catatan = input.value;
+      state.attendance[input.dataset.noteFor] = record;
+      state.attendanceDirty = true;
+      renderAttendanceSummary();
+    });
+
+    document.getElementById('loadRecapButton').addEventListener('click', loadRecap);
+    el.recapMonth.addEventListener('change', loadRecap);
+    document.getElementById('printRecapButton').addEventListener('click', async function() {
+      if (!state.recap || state.recap.bulan !== el.recapMonth.value) await loadRecap();
+      window.print();
+    });
+
+    document.getElementById('downloadTemplateButton').addEventListener('click', downloadTemplate);
+    el.importFile.addEventListener('change', function() {
+      handleImportFile(el.importFile.files[0]);
+    });
+    el.importPreviewBody.addEventListener('change', function(event) {
+      const checkbox = event.target.closest('[data-import-index]');
+      if (!checkbox) return;
+      state.importRows[Number(checkbox.dataset.importIndex)].ikut = checkbox.checked;
+      const selectedCount = state.importRows.filter(function(row) { return row.ikut; }).length;
+      el.importSummary.textContent = el.importSummary.textContent.replace(
+        /\d+ dipilih/, selectedCount + ' dipilih'
+      );
+    });
+    document.querySelectorAll('input[name="importMode"]').forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        el.importPinField.classList.toggle('hidden', radio.value !== 'ganti' || !radio.checked);
+      });
+    });
+    document.getElementById('saveImportButton').addEventListener('click', saveImport);
+    document.getElementById('cancelImportButton').addEventListener('click', function() {
+      state.importRows = [];
+      el.importPreview.classList.add('hidden');
+    });
+
+    document.getElementById('bulkAddButton').addEventListener('click', async function(event) {
+      const button = event.currentTarget;
+      if (!el.bulkNames.value.trim()) {
+        showToast('Tempel daftar nama siswa terlebih dahulu.', true);
+        return;
+      }
+      setBusy(button, true, 'Menambahkan...');
+      try {
+        const result = await callServer('addStudentsBulk', el.bulkNames.value);
+        applyStudents(result.students);
+        el.bulkNames.value = '';
+        showToast(result.ditambahkan + ' siswa ditambahkan' +
+          (result.dilewati ? ', ' + result.dilewati + ' nama yang sudah ada dilewati' : '') + '.');
+        await loadAttendance();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        setBusy(button, false);
+      }
+    });
+
+    document.getElementById('addStudentButton').addEventListener('click', function() {
+      openStudentForm(null);
+    });
+    document.getElementById('openSettings').addEventListener('click', openSettingsForm);
+
+    el.studentManageList.addEventListener('click', async function(event) {
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const student = state.students.find(function(entry) { return entry.id === button.dataset.id; });
+      if (!student) return;
+
+      if (button.dataset.action === 'edit') {
+        openStudentForm(student);
+        return;
+      }
+      const pin = window.prompt('Menghapus siswa juga menghapus seluruh presensinya.\nMasukkan PIN admin untuk menghapus "' + student.nama + '":');
+      if (pin === null) return;
+      setBusy(button, true, 'Menghapus...');
+      try {
+        const result = await callServer('deleteStudent', student.id, pin.trim());
+        applyStudents(result.students);
+        showToast('Siswa "' + student.nama + '" dan ' + result.presensiTerhapus + ' catatan presensinya dihapus.');
+        await loadAttendance();
+      } catch (error) {
+        showToast(error.message, true);
+        setBusy(button, false);
+      }
+    });
+
+    el.clearDemoButton.addEventListener('click', async function(event) {
+      const button = event.currentTarget;
+      const pin = window.prompt('Masukkan PIN admin untuk menghapus data contoh:');
+      if (pin === null) return;
+      if (!window.confirm('Hapus semua siswa contoh beserta presensi contohnya? Data asli tidak ikut terhapus.')) return;
+      setBusy(button, true, 'Menghapus...');
+      try {
+        const result = await callServer('clearDemoData', pin.trim());
+        state.adaDataContoh = false;
+        applyStudents(result.students);
+        showToast(result.siswaTerhapus + ' siswa contoh dan ' + result.presensiTerhapus + ' presensi contoh dihapus.');
+        await loadAttendance();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        setBusy(button, false);
+      }
+    });
+
+    document.getElementById('studentForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const button = document.getElementById('saveStudentButton');
+      const id = document.getElementById('studentId').value;
+      const payload = {
+        nomor: document.getElementById('studentNumber').value,
+        nama: document.getElementById('studentName').value.trim(),
+        keterangan: document.getElementById('studentNote').value.trim()
+      };
+      setBusy(button, true, 'Menyimpan...');
+      try {
+        const result = id
+          ? await callServer('updateStudent', id, payload)
+          : await callServer('addStudent', payload);
+        applyStudents(result.students);
+        closeModal('studentModal');
+        showToast('Data siswa tersimpan.');
+        await loadAttendance();
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        setBusy(button, false);
+      }
+    });
+
+    document.getElementById('settingsForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const button = document.getElementById('saveSettingsButton');
+      const payload = {
+        nama_sekolah: document.getElementById('settingSekolah').value.trim(),
+        nama_guru: document.getElementById('settingGuru').value.trim(),
+        kelas: document.getElementById('settingKelas').value.trim(),
+        mata_pelajaran: document.getElementById('settingMapel').value.trim(),
+        tahun_ajaran: document.getElementById('settingTahun').value.trim(),
+        pin_baru: document.getElementById('newPin').value.trim()
+      };
+      const currentPin = document.getElementById('currentPin').value.trim();
+      setBusy(button, true, 'Menyimpan...');
+      try {
+        const result = await callServer('saveSettings', payload, currentPin);
+        state.settings = result.settings;
+        el.pinNotice.classList.toggle('show', Boolean(result.pinMasihBawaan));
+        renderIdentity();
+        closeModal('settingsModal');
+        showToast('Pengaturan tersimpan.');
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        setBusy(button, false);
+      }
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(function(button) {
+      button.addEventListener('click', function() { closeModal(button.dataset.closeModal); });
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(function(backdrop) {
+      backdrop.addEventListener('click', function(event) {
+        if (event.target === backdrop) backdrop.classList.remove('show');
+      });
+    });
+
+    /* ================================ Mulai ================================ */
+
+    async function loadApp() {
+      try {
+        const data = await callServer('getBootstrap');
+        state.app = data.app;
+        state.settings = data.settings || {};
+        state.students = data.students || [];
+        state.adaDataContoh = Boolean(data.adaDataContoh);
+        state.hariIni = data.hariIni || localToday();
+
+        document.title = data.app.name;
+        el.appName.textContent = data.app.name;
+        el.appDescription.textContent = data.app.description;
+        el.seriesName.textContent = data.app.seriesName;
+        el.footerSeries.textContent = data.app.seriesName;
+        el.footerLink.textContent = data.app.footerLabel;
+        el.footerLink.href = data.app.footerUrl;
+        el.versionLabel.textContent = 'Versi ' + data.app.version;
+        el.pinNotice.classList.toggle('show', Boolean(data.pinMasihBawaan));
+        el.localNotice.classList.toggle('show', state.localMode);
+        el.loading.classList.add('hidden');
+
+        el.attendanceDate.value = state.hariIni;
+        el.attendanceMeeting.value = state.settings.mata_pelajaran || 'Pertemuan 1';
+        el.recapMonth.value = state.hariIni.slice(0, 7);
+
+        renderIdentity();
+        renderStudentManageList();
+        switchTab('presensi');
+        await loadAttendance();
+      } catch (error) {
+        el.loading.textContent = 'Aplikasi gagal dimuat: ' + error.message;
+        showToast(error.message, true);
+      }
+    }
+
+    loadApp();
+  </script>
+</body>
+</html>

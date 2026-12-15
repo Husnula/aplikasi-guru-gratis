@@ -1,0 +1,85 @@
+# Presensi Kelas Tap Nama
+
+Aplikasi presensi kelas gratis untuk guru, bagian dari seri **2 Aplikasi Guru Tiap Pekan**. Presensi satu kelas cukup tap nama dari HP — tap **Semua Hadir**, ubah yang Izin/Sakit/Alpa, simpan. Rekap per siswa dan per bulan tersusun sendiri dan siap dicetak.
+
+Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daftar akun baru, tidak ada server yang harus dibayar, dan data siswa tidak dikirim ke mana pun.
+
+> **Satu salinan = satu kelas / satu mata pelajaran.** Mengajar beberapa kelas? Buat salinan template terpisah untuk setiap kelas atau mata pelajaran, supaya rekapnya tidak tercampur.
+
+## Fitur
+
+1. **Pengaturan identitas** — nama sekolah, nama guru, kelas, mata pelajaran, dan tahun ajaran. Tampil di kepala aplikasi dan kop cetak rekap. Dilindungi PIN (bawaan `1234`, wajib diganti).
+2. **Import data siswa dari Excel/CSV** — unduh template Excel dari dalam aplikasi, isi dari daftar hadir atau buku induk sekolah, lalu import kembali. Ada pratinjau sebelum disimpan, peringatan nama duplikat, dan pilihan *Tambahkan ke daftar* atau *Ganti seluruh daftar*.
+3. **Tempel daftar nama** — jalur cadangan tanpa berkas: tempel daftar nama dari WhatsApp/dokumen, satu nama per baris.
+4. **Presensi tap nama** — tombol besar H/I/S/A per siswa, tombol **Semua Hadir**, catatan untuk yang Izin/Sakit/Alpa, dan ringkasan hitungan pertemuan itu. Menyimpan ulang pertemuan yang sama **memperbarui** data, bukan menggandakan. Presensi yang sudah tersimpan dimuat kembali saat tanggal/pertemuan dipilih.
+5. **Rekap bulanan siap cetak** — jumlah Hadir/Izin/Sakit/Alpa per siswa, total pertemuan, persentase kehadiran, dan total kelas, lengkap dengan kop identitas.
+
+## Cara memakai
+
+### Untuk guru (setelah template diterbitkan)
+
+1. Buka tautan katalog, klik **Salin Spreadsheet**, lalu simpan salinannya di Drive Bapak/Ibu.
+2. Buka salinan tersebut, ikuti sheet **MULAI DI SINI**, lalu buka aplikasi web-nya.
+3. Isi **Pengaturan** dan ganti PIN bawaan `1234`.
+4. Coba presensi data contoh, lalu hapus data contoh di tab **Siswa**.
+5. Masukkan siswa asli: import dari Excel/CSV atau tempel daftar nama.
+6. Setiap pertemuan: pilih tanggal dan pertemuan → **Semua Hadir** → ubah yang tidak hadir → **Simpan Presensi**.
+
+### Import siswa dari Excel (alur lengkap)
+
+1. Di tab **Siswa**, klik **⬇ Unduh Template Excel**. Berkas `template-import-siswa.xlsx` terunduh dengan sheet *Data Siswa* (kolom **Nomor**, **Nama Siswa**, **Keterangan**) dan sheet *Petunjuk*.
+2. Isi dari daftar hadir atau buku induk sekolah. Kolom Nomor dan Keterangan boleh dikosongkan. **Jangan** menambahkan NISN, NIK, atau data sensitif lain — aplikasi ini tidak membutuhkannya.
+3. Simpan berkas, kembali ke aplikasi, klik **⬆ Import dari Excel/CSV**, pilih berkasnya. Berkas `.xlsx`, `.xls`, dan `.csv` diterima; isinya dibaca di browser Bapak/Ibu dan belum dikirim ke mana pun.
+4. Periksa **pratinjau**: jumlah siswa terbaca, tanda nama yang sudah ada/duplikat, dan hilangkan centang pada baris yang tidak ingin ikut.
+5. Pilih mode:
+   - **Tambahkan ke daftar** — nama yang sudah ada dilewati. Cocok untuk siswa baru/pindahan.
+   - **Ganti seluruh daftar** — daftar diganti isi berkas (membutuhkan PIN). Siswa yang tidak ada di berkas dihapus beserta presensinya; siswa bernama sama riwayat presensinya tetap aman. Cocok di awal tahun ajaran.
+6. Klik **Simpan Hasil Import**. Nomor absen yang kosong atau bentrok dirapikan otomatis berurutan.
+
+Berkas Excel dari sekolah yang formatnya berbeda tetap bisa dicoba: aplikasi mengenali variasi header seperti `No`, `Absen`, `Nama`, `Nama Siswa`, `Keterangan`, dan `Catatan`, melewati baris kosong dan baris judul sekolah. Bila header tidak dikenali, kolom pertama dianggap nomor (bila angka) dan kolom berikutnya nama. Contoh format CSV tersedia di [`template-import-siswa.csv`](template-import-siswa.csv).
+
+Catatan teknis: template `.xlsx` dibuat langsung di browser memakai pustaka SheetJS (dimuat dari CDN), sehingga repo ini tidak menyimpan berkas biner. Bila pustaka tidak termuat karena koneksi, tombol unduh menghasilkan template `.csv` yang tetap terbuka rapi di Excel, dan import `.csv` serta tempel daftar nama tetap berjalan.
+
+### Untuk pengembang / membuat template sendiri
+
+1. Buat Spreadsheet baru, buka **Ekstensi → Apps Script**.
+2. Salin [`Code.gs`](Code.gs) dan [`Index.html`](Index.html) ke proyek tersebut.
+3. Salin isi [`appsscript.json`](appsscript.json) ke manifest proyek (aktifkan tampilan berkas manifest di pengaturan editor bila belum terlihat).
+4. Jalankan fungsi `setupSpreadsheet()` satu kali dan setujui izinnya.
+5. **Deploy → New deployment → Web app**, akses *Only myself*, lalu buka URL-nya.
+6. Langkah menerbitkan template siap salin dan demo ada di [`template-spreadsheet.md`](template-spreadsheet.md).
+
+`Index.html` juga bisa dibuka langsung di browser untuk pratinjau lokal dengan data contoh sementara (tidak masuk Spreadsheet).
+
+## Struktur data
+
+| Sheet | Isi |
+| --- | --- |
+| `MULAI DI SINI` | Panduan singkat, versi, dan peringatan penting |
+| `SISWA` | `id`, `nomor`, `nama`, `keterangan` |
+| `PRESENSI` | `tanggal` (YYYY-MM-DD), `pertemuan`, `id_siswa`, `status` (Hadir/Izin/Sakit/Alpa), `catatan` |
+| `PENGATURAN` | `kunci`, `nilai`, `keterangan` — identitas, PIN, dan penanda internal data contoh |
+
+Jangan mengubah nama sheet atau baris judul kolom.
+
+## Privasi dan keamanan
+
+- Data presensi hanya berada di Spreadsheet dan Drive pemilik salinan. Aplikasi tidak mengumpulkan data siswa ke server atau Spreadsheet pusat.
+- Izin OAuth yang diminta hanya `https://www.googleapis.com/auth/spreadsheets.currentonly` (Spreadsheet ini saja).
+- Deployment bawaan: `executeAs: USER_DEPLOYING`, akses `MYSELF` (hanya pemilik). Jangan membuka akses publik pada salinan berisi data siswa asli.
+- PIN adalah pengunci ringan untuk pengaturan, penghapusan siswa/data contoh, dan mode ganti seluruh daftar — bukan pengganti keamanan akun Google. Ganti PIN bawaan `1234` segera.
+- Teks pengguna dilindungi dari formula injection Spreadsheet dan di-escape sebelum ditampilkan sebagai HTML.
+- Demo katalog (bila diterbitkan) wajib memakai Spreadsheet terpisah berisi data fiktif.
+
+## Batasan yang disengaja
+
+- Satu salinan untuk satu kelas/mapel; tidak ada multi-kelas dalam satu salinan.
+- Tidak meminta NISN, NIK, alamat, atau data sensitif lain.
+- Bukan aplikasi rapor dan bukan pengganti buku induk resmi sekolah.
+- Salinan Spreadsheet pengguna tidak ter-update otomatis; perbaikan penting diumumkan lewat changelog dan panduan update.
+
+## Lisensi
+
+MIT — bebas dipakai dan diubah untuk kebutuhan pendidikan. Lihat [`../../LICENSE`](../../LICENSE).
+
+Bagian dari seri **2 Aplikasi Guru Tiap Pekan** · [pakhusnul.id](https://pakhusnul.id)
