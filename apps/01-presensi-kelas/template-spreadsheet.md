@@ -1,8 +1,8 @@
-# Tautan Template — Presensi Kelas Tap Nama
+# Tautan Template — Presensi Kelas
 
-Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setupDatabase()` sudah dijalankan, berbagi Viewer untuk siapa saja yang memiliki link). Uji salin dari akun Google lain masih menunggu — perbarui bagian pengujian setelah dilakukan.
+Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setupDatabase()` sudah dijalankan, berbagi Viewer untuk siapa saja yang memiliki link). Kode template masih versi sebelum 1.3.0 — perbarui `Code.gs` + `Index.html` template induk ke 1.3.0 agar salinan guru menerima mode API + nama Presensi Kelas. Uji salin dari akun Google lain masih menunggu — perbarui bagian pengujian setelah dilakukan.
 
-- **Versi:** 1.2.0
+- **Versi:** 1.3.0
 - **Status:** Diterbitkan (menunggu uji salin dari akun Google lain)
 - **Tautan demo:** Belum tersedia
 - **Tautan salin Spreadsheet:** https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy
@@ -12,17 +12,16 @@ Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setup
 ## Langkah membuat template Spreadsheet dari kode ini
 
 1. Masuk ke akun Google penerbit, buat Spreadsheet baru bernama
-   **Template Presensi Kelas Tap Nama — Aplikasi Guru Gratis**.
+   **Template Presensi Kelas — Aplikasi Guru Gratis**.
 2. Buka **Ekstensi → Apps Script**, salin isi [`Code.gs`](Code.gs) dan
    [`Index.html`](Index.html), lalu salin [`appsscript.json`](appsscript.json)
    ke manifest proyek (runtime V8, zona waktu `Asia/Jakarta`,
-   `executeAs: USER_DEPLOYING`, akses `MYSELF`,
+   `executeAs: USER_DEPLOYING`, akses `ANYONE_ANONYMOUS` (Siapa saja, API ber-PIN),
    izin hanya `spreadsheets.currentonly`).
 3. Jalankan `setupDatabase()` satu kali dari editor dan setujui izinnya.
    Pastikan sheet `MULAI DI SINI`, `SISWA`, `PRESENSI`, dan `PENGATURAN`
    terbentuk, berisi 8 siswa contoh dan 2 pertemuan contoh.
-4. **Deploy → New deployment → Web app** dengan akses *Only myself*.
-   Buka URL aplikasi web dan uji alur lengkap:
+4. **Deploy → New deployment → Web app**: Jalankan sebagai *Saya*, akses *Siapa saja* (lihat `docs/panduan-deploy.md`). Uji alur lengkap lewat frontend (tempel URL `/exec` + PIN) dan/atau URL aplikasi web cadangan:
    - ganti PIN bawaan, lalu kembalikan ke `1234` sebelum diterbitkan
      (atau reset lewat sheet `PENGATURAN` pada template);
    - presensi hari ini tampil dari data contoh, ubah satu status, simpan,

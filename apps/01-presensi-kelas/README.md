@@ -1,4 +1,4 @@
-# Presensi Kelas Tap Nama
+# Presensi Kelas
 
 Aplikasi presensi kelas gratis untuk guru, bagian dari **Aplikasi Guru Gratis**. Presensi satu kelas cukup tap nama dari HP — tap **Semua Hadir**, ubah yang Izin/Sakit/Alpa, simpan. Rekap per siswa dan per bulan tersusun sendiri dan siap dicetak.
 
@@ -21,11 +21,12 @@ Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daft
 ### Untuk guru
 
 1. Klik **[Salin Spreadsheet](https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy)**, lalu simpan salinannya di Drive Bapak/Ibu.
-2. Buka salinan tersebut, ikuti sheet **MULAI DI SINI**, lalu buka aplikasi web-nya.
-3. Isi **Pengaturan** dan ganti PIN bawaan `1234`.
-4. Coba presensi data contoh, lalu hapus data contoh di tab **Siswa**.
-5. Masukkan siswa asli: import dari Excel/CSV atau tempel daftar nama.
-6. Setiap pertemuan: pilih tanggal dan pertemuan → **Semua Hadir** → ubah yang tidak hadir → **Simpan Presensi**.
+2. Deploy API dari salinan itu mengikuti [Panduan Deploy](../../docs/panduan-deploy.md): **Ekstensi → Apps Script → Terapkan → Deployment baru → Aplikasi web**, Jalankan sebagai **Saya**, akses **Siapa saja**, salin URL `/exec`.
+3. Buka alamat frontend Presensi Kelas, tempel URL `/exec` + PIN (bawaan `1234`), klik **Hubungkan**. Tanpa login Google, jadi aman di HP yang tertaut banyak akun Google.
+4. Isi **Pengaturan** dan ganti PIN bawaan `1234`.
+5. Coba presensi data contoh, lalu hapus data contoh di tab **Siswa**.
+6. Masukkan siswa asli: import dari Excel/CSV atau tempel daftar nama.
+7. Setiap pertemuan: pilih tanggal dan pertemuan → **Semua Hadir** → ubah yang tidak hadir → **Simpan Presensi**.
 
 ### Import siswa dari Excel (alur lengkap)
 
@@ -55,7 +56,7 @@ cd aplikasi-guru-gratis\apps\01-presensi-kelas
 2. Salin [`Code.gs`](Code.gs) dan [`Index.html`](Index.html) ke proyek tersebut.
 3. Salin isi [`appsscript.json`](appsscript.json) ke manifest proyek (aktifkan tampilan berkas manifest di pengaturan editor bila belum terlihat).
 4. Jalankan fungsi `setupDatabase()` satu kali dan setujui izinnya.
-5. **Deploy → New deployment → Web app**, akses *Only myself*, lalu buka URL-nya.
+5. **Deploy → New deployment → Web app**, Jalankan sebagai *Saya*, akses *Siapa saja* (API ber-PIN untuk frontend; lihat [Panduan Deploy](../../docs/panduan-deploy.md)). Frontend statis ada di [`frontend/`](frontend/).
 6. Langkah menerbitkan template siap salin dan demo ada di [`template-spreadsheet.md`](template-spreadsheet.md).
 
 `Index.html` juga bisa dibuka langsung di browser untuk pratinjau lokal dengan data contoh sementara (tidak masuk Spreadsheet).
@@ -75,8 +76,8 @@ Jangan mengubah nama sheet atau baris judul kolom.
 
 - Data presensi hanya berada di Spreadsheet dan Drive pemilik salinan. Aplikasi tidak mengumpulkan data siswa ke server atau Spreadsheet pusat.
 - Izin OAuth yang diminta hanya `https://www.googleapis.com/auth/spreadsheets.currentonly` (Spreadsheet ini saja).
-- Deployment bawaan: `executeAs: USER_DEPLOYING`, akses `MYSELF` (hanya pemilik). Jangan membuka akses publik pada salinan berisi data siswa asli.
-- PIN adalah pengunci ringan untuk pengaturan, penghapusan siswa/data contoh, dan mode ganti seluruh daftar — bukan pengganti keamanan akun Google. Ganti PIN bawaan `1234` segera.
+- Deployment API: `executeAs: USER_DEPLOYING`, akses `ANYONE_ANONYMOUS` (Siapa saja) agar frontend bisa terhubung tanpa login Google. Spreadsheet-nya sendiri tidak dibagikan; semua action API wajib PIN yang benar. Jangan membagikan URL `/exec` beserta PIN.
+- PIN adalah kunci API sekaligus pengunci pengaturan, penghapusan siswa/data contoh, dan mode ganti seluruh daftar — bukan pengganti keamanan akun Google. Ganti PIN bawaan `1234` segera dan jangan memakai PIN yang mudah ditebak.
 - Teks pengguna dilindungi dari formula injection Spreadsheet dan di-escape sebelum ditampilkan sebagai HTML.
 - Demo katalog (bila diterbitkan) wajib memakai Spreadsheet terpisah berisi data fiktif.
 

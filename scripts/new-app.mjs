@@ -15,7 +15,7 @@ const appName = nameParts.join(' ').trim();
 function fail(message) {
   console.error(`\nGagal: ${message}\n`);
   console.error('Contoh:');
-  console.error('  npm run new-app -- 01-presensi-kelas "Presensi Kelas Tap Nama"\n');
+  console.error('  npm run new-app -- 01-presensi-kelas "Presensi Kelas"\n');
   process.exit(1);
 }
 

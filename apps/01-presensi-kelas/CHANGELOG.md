@@ -1,4 +1,16 @@
-# Changelog — Presensi Kelas Tap Nama
+# Changelog — Presensi Kelas
+
+## [1.3.0] - 15 Desember 2026
+
+### Diubah
+
+- Nama aplikasi menjadi **Presensi Kelas** (sebelumnya Presensi Kelas Tap Nama); tap nama tetap cara pakainya.
+- Arsitektur deploy baru: **frontend statis di Cloudflare Pages** (`frontend/index.html`) + **Apps Script sebagai API ber-PIN** (`doPost` JSON, `doGet?action=ping`). Guru membuka aplikasi tanpa login Google, menghindari error di HP yang tertaut banyak akun Google. UI Apps Script (`Index.html`) menjadi jalur cadangan.
+- Deployment API: Jalankan sebagai pemilik salinan, akses **Siapa saja**; semua action data wajib PIN yang benar. Panduan klik-per-klik guru + penerbit ada di `docs/panduan-deploy.md`.
+
+### Catatan template
+
+- Template Spreadsheet yang sudah diterbitkan **perlu diperbarui kodenya** ke 1.3.0: ganti isi `Code.gs` dan `Index.html` di Apps Script template induk, simpan. Deployment API dibuat guru dari salinan masing-masing mengikuti Panduan Deploy; salinan guru yang sudah terlanjur dibuat tidak berubah otomatis.
 
 ## [1.2.0] - 15 Desember 2026
 

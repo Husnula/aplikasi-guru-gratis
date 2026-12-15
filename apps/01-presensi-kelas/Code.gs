@@ -1,7 +1,7 @@
 /**
- * Versi: 1.2.0 - UI clean corporate/sekolah, responsif mobile.
+ * Versi: 1.3.0 - Nama Presensi Kelas; mode API ber-PIN untuk frontend Cloudflare Pages.
  *
- * Presensi Kelas Tap Nama — Aplikasi Guru Gratis.
+ * Presensi Kelas — Aplikasi Guru Gratis.
  *
  * Satu salinan Spreadsheet = satu kelas / satu mata pelajaran.
  * Mengajar kelas lain? Buat salinan template terpisah untuk kelas itu.
@@ -10,12 +10,16 @@
  * 1. Buat Spreadsheet baru, buka Ekstensi -> Apps Script.
  * 2. Salin berkas ini sebagai Code.gs dan Index.html ke proyek tersebut.
  * 3. Jalankan setupDatabase() satu kali (tabel dibuat otomatis).
- * 4. Terbitkan sebagai aplikasi web (akses: hanya saya).
+ * 4. Terbitkan sebagai aplikasi web: Jalankan sebagai "Saya",
+ *    akses "Siapa saja" — frontend statis (Cloudflare Pages) memanggil
+ *    berkas ini sebagai API ber-PIN, jadi guru tidak perlu login Google
+ *    di HP (menghindari error banyak akun Google tertaut).
+ *    Panduan lengkap: docs/panduan-deploy.md di repo.
  */
 
 const CONFIG = Object.freeze({
-  APP_NAME: 'Presensi Kelas Tap Nama',
-  APP_VERSION: '1.2.0',
+  APP_NAME: 'Presensi Kelas',
+  APP_VERSION: '1.3.0',
   APP_DESCRIPTION: 'Presensi kelas cukup tap nama dari HP. Rekap per siswa dan per bulan tersusun sendiri di Spreadsheet milik Bapak/Ibu.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
@@ -57,13 +61,115 @@ const DEMO_STUDENTS = Object.freeze([
   'Eka Nuraini', 'Fajar Ramadhan', 'Gita Maharani', 'Hadi Saputra'
 ]);
 
-function doGet() {
+function doGet(e) {
+  // Pemeriksaan koneksi frontend: ?action=ping membalas JSON info aplikasi
+  // saja (tanpa data siswa), selain itu tampilkan UI Apps Script cadangan.
+  if (e && e.parameter && e.parameter.action === 'ping') {
+    return jsonOutput_({
+      ok: true,
+      data: { app: CONFIG.APP_NAME, version: CONFIG.APP_VERSION, series: CONFIG.SERIES_NAME }
+    });
+  }
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
     .setTitle(CONFIG.APP_NAME)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     // ALLOWALL agar aplikasi bisa di-embed (Google Sites/pakhusnul.id) tanpa layar kosong.
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* ------------------------- API untuk frontend ------------------------- */
+/*
+ * Frontend statis (Cloudflare Pages, folder frontend/) memanggil API ini
+ * dengan fetch POST Content-Type text/plain (tanpa preflight CORS).
+ * Format permintaan:  { action: 'bootstrap', pin: '1234', payload: {...} }
+ * Format balasan:     { ok: true, data: ... } atau { ok: false, error: '...' }
+ *
+ * Deployment API: Jalankan sebagai pemilik salinan, akses "Siapa saja".
+ * Karena tidak memakai login Google, SEMUA action data wajib PIN yang benar
+ * (PIN yang sama dengan PIN pengaturan). Spreadsheet-nya sendiri tidak
+ * dibagikan ke siapa pun; yang terbuka hanya endpoint ini dan ia menolak
+ * permintaan tanpa PIN yang benar.
+ */
+
+function doPost(e) {
+  try {
+    const request = parseApiRequest_(e);
+    const action = cleanText_(request.action, 40);
+    if (action === 'ping') {
+      return jsonOutput_({
+        ok: true,
+        data: { app: CONFIG.APP_NAME, version: CONFIG.APP_VERSION, series: CONFIG.SERIES_NAME }
+      });
+    }
+    // PIN diverifikasi sebelum action apa pun menyentuh data.
+    ensureReady_();
+    assertAdminPin_(request.pin);
+    const data = dispatchApiAction_(action, request.payload || {}, String(request.pin || ''));
+    return jsonOutput_({ ok: true, data: data });
+  } catch (error) {
+    return jsonOutput_({ ok: false, error: safeApiError_(error) });
+  }
+}
+
+function parseApiRequest_(e) {
+  const raw = e && e.postData && e.postData.contents ? String(e.postData.contents) : '';
+  if (!raw) throw new Error('Permintaan kosong. Periksa alamat API dan coba lagi.');
+  if (raw.length > 500000) throw new Error('Permintaan terlalu besar.');
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    throw new Error('Format permintaan tidak dikenal.');
+  }
+  if (!parsed || typeof parsed !== 'object') throw new Error('Format permintaan tidak dikenal.');
+  return parsed;
+}
+
+function dispatchApiAction_(action, payload, pin) {
+  const input = payload && typeof payload === 'object' ? payload : {};
+  switch (action) {
+    case 'bootstrap':
+    case 'getBootstrap':
+      return getBootstrap();
+    case 'listStudents':
+      return listStudents();
+    case 'getAttendance':
+      return getAttendance(input.tanggal, input.pertemuan);
+    case 'saveAttendance':
+      return saveAttendance(input);
+    case 'getMonthlyRecap':
+      return getMonthlyRecap(input.bulan);
+    case 'addStudentsBulk':
+      return addStudentsBulk(input.text);
+    case 'importStudents':
+      return importStudents(input.rows, input.mode, pin);
+    case 'addStudent':
+      return addStudent(input);
+    case 'updateStudent':
+      return updateStudent(input.id, input);
+    case 'deleteStudent':
+      return deleteStudent(input.id, pin);
+    case 'saveSettings':
+      return saveSettings(input, pin);
+    case 'clearDemoData':
+      return clearDemoData(pin);
+    default:
+      throw new Error('Action tidak dikenal: ' + action);
+  }
+}
+
+function jsonOutput_(object) {
+  return ContentService
+    .createTextOutput(JSON.stringify(object))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Pesan error untuk frontend: jelas, tanpa membocorkan isi Spreadsheet. */
+function safeApiError_(error) {
+  const message = error && error.message ? String(error.message) : '';
+  if (!message) return 'Terjadi kesalahan di server. Coba lagi beberapa saat.';
+  return message.slice(0, 300);
 }
 
 function include(filename) {

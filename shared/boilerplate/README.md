@@ -19,7 +19,7 @@ Boilerplate ini menyediakan:
 Cara yang disarankan adalah membuat aplikasi melalui generator repo:
 
 ```bash
-npm run new-app -- 01-presensi-kelas "Presensi Kelas Tap Nama"
+npm run new-app -- 01-presensi-kelas "Presensi Kelas"
 ```
 
 Generator menyalin boilerplate ini ke folder aplikasi dan mengganti placeholder nama aplikasi.

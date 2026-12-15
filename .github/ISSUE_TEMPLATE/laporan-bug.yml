@@ -7,7 +7,7 @@ body:
     id: aplikasi
     attributes:
       label: Nama aplikasi
-      placeholder: Contoh Presensi Kelas Tap Nama
+      placeholder: Contoh Presensi Kelas
     validations:
       required: true
   - type: input

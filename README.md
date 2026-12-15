@@ -8,17 +8,16 @@ Repo ini adalah gudang kode **Aplikasi Guru Gratis** oleh [Pak Husnul](https://p
 
 ## Cara memakai aplikasi
 
-1. Buka tautan aplikasi yang dibagikan (folder aplikasi di `apps/`, misalnya [Presensi Kelas Tap Nama](apps/01-presensi-kelas/)), atau pilih dari [katalog online](https://husnula.github.io/aplikasi-guru-gratis/).
+1. Buka tautan aplikasi yang dibagikan (folder aplikasi di `apps/`, misalnya [Presensi Kelas](apps/01-presensi-kelas/)), atau pilih dari [katalog online](https://husnula.github.io/aplikasi-guru-gratis/).
 2. Klik **Salin Spreadsheet** pada aplikasi tersebut.
-3. Di salinan Spreadsheet, buka **Ekstensi → Apps Script**.
-4. Ikuti [Panduan Pasang](docs/panduan-pasang.md) untuk menerbitkan aplikasi web.
-5. Simpan tautan aplikasi web yang dihasilkan Google.
+3. Di salinan Spreadsheet, buka **Ekstensi → Apps Script**, lalu deploy sebagai aplikasi web (Jalankan sebagai: Saya; akses: Siapa saja) mengikuti [Panduan Deploy](docs/panduan-deploy.md).
+4. Buka alamat frontend aplikasi, tempel URL deployment (`/exec`) + PIN sekali, lalu ganti PIN bawaan. Frontend tidak butuh login Google, jadi aman dibuka dari HP yang tertaut banyak akun Google.
 
 Setiap guru/sekolah memakai salinan Spreadsheet-nya sendiri. Data tidak dikirim ke server Pak Husnul.
 
 ### Bapak/Ibu tidak perlu PowerShell dan tidak perlu clone
 
-Untuk memakai aplikasi, Bapak/Ibu **tidak perlu** membuka PowerShell/Terminal, tidak perlu menginstal Git, dan tidak perlu mengunduh kode dari GitHub. Cukup klik **Salin Spreadsheet** dari katalog, lalu ikuti [Panduan Pasang](docs/panduan-pasang.md) — semuanya dilakukan dari browser dengan akun Google.
+Untuk memakai aplikasi, Bapak/Ibu **tidak perlu** membuka PowerShell/Terminal, tidak perlu menginstal Git, dan tidak perlu mengunduh kode dari GitHub. Cukup klik **Salin Spreadsheet** dari katalog, lalu ikuti [Panduan Deploy](docs/panduan-deploy.md) — semuanya dilakukan dari browser.
 
 GitHub di sini hanya gudang kode sumbernya. Bagian di bawah ini hanya untuk yang ingin melihat atau mengubah kode.
 
@@ -44,7 +43,7 @@ Perintah pertama mengunduh seluruh repo; folder tiap aplikasi ikut terbawa di da
 
 | No | Aplikasi | Kategori | Status |
 |---|---|---|---|
-| 1 | [Presensi Kelas Tap Nama](apps/01-presensi-kelas/) | Guru | Tersedia — [Salin Spreadsheet](https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy) |
+| 1 | [Presensi Kelas](apps/01-presensi-kelas/) | Guru | Tersedia — [Salin Spreadsheet](https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy) |
 | 2 | Buku Tamu & Izin Siswa | Sekolah | Segera |
 | 3 | Generator Sertifikat Massal | Guru | Segera |
 | 4 | Inventaris & Peminjaman Alat | Sekolah | Segera |
@@ -68,7 +67,7 @@ Status di tabel ini harus diperbarui bersamaan dengan data katalog di `katalog/i
 ```text
 .
 ├── apps/                  # Satu folder untuk setiap aplikasi yang dirilis
-├── docs/                  # Panduan pasang, update, privasi, dan rilis
+├── docs/                  # Panduan deploy, pasang, update, privasi, dan rilis
 ├── katalog/               # Halaman daftar aplikasi saja, bukan kode aplikasi
 ├── scripts/               # Generator aplikasi baru dan validator repo
 └── shared/
@@ -80,7 +79,7 @@ Status di tabel ini harus diperbarui bersamaan dengan data katalog di `katalog/i
 Butuh Node.js 18 atau lebih baru hanya untuk alat bantu pengembangan. Guru pengguna aplikasi **tidak** membutuhkan Node.js.
 
 ```bash
-npm run new-app -- 01-presensi-kelas "Presensi Kelas Tap Nama"
+npm run new-app -- 01-presensi-kelas "Presensi Kelas"
 npm run validate
 ```
 
@@ -94,7 +93,7 @@ Panduan lengkapnya ada di [Membuat Aplikasi Baru](docs/membuat-aplikasi-baru.md)
 - Satu peran pengguna utama.
 - Database Spreadsheet milik pengguna.
 - Data contoh tersedia dan dapat dihapus.
-- Nyaman dipakai dari HP.
+- Nyaman dipakai dari HP: frontend statis (Cloudflare Pages) + API Apps Script ber-PIN, tanpa login Google di HP.
 - Ada hasil yang dapat dicetak, diunduh, disalin, atau dibagikan.
 - Tidak mengumpulkan data siswa ke Spreadsheet pusat.
 - Tidak meminta data sensitif yang tidak diperlukan.

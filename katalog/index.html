@@ -7,16 +7,16 @@
   <title>Aplikasi Guru Gratis</title>
   <style>
     :root {
-      --bg: #faf9f5;
+      --bg: #f4f6f9;
       --surface: #ffffff;
-      --ink: #191917;
-      --muted: #5f5b52;
-      --orange: #d25421;
-      --yellow: #edb65c;
-      --green: #177245;
-      --border: 2px solid var(--ink);
-      --shadow: 5px 5px 0 var(--ink);
-      --radius: 16px;
+      --ink: #1a2433;
+      --muted: #5b6b82;
+      --orange: #16365c;
+      --yellow: #e8eff8;
+      --green: #15803d;
+      --border: 1px solid #d9e1ec;
+      --shadow: 0 10px 30px rgba(22, 54, 92, .08);
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     .sr-only {
@@ -34,7 +34,6 @@
     body {
       margin: 0;
       background:
-        radial-gradient(circle at 8% 0%, rgba(237, 182, 92, .45), transparent 28rem),
         var(--bg);
       color: var(--ink);
       font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -57,9 +56,9 @@
       height: 42px;
       margin-right: 10px;
       border: var(--border);
-      border-radius: 12px;
-      background: var(--yellow);
-      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 10px;
+      background: var(--orange);
+      color: #fff;
       vertical-align: middle;
     }
     .brand a { text-decoration: none; }
@@ -67,7 +66,8 @@
       margin: 34px 0 26px;
       padding: clamp(24px, 5vw, 52px);
       border: var(--border);
-      border-radius: 24px;
+      border-radius: 18px;
+      border-top: 4px solid var(--orange);
       background: var(--surface);
       box-shadow: var(--shadow);
     }
@@ -77,6 +77,7 @@
       border: var(--border);
       border-radius: 999px;
       background: var(--yellow);
+      color: var(--orange);
       font-size: .82rem;
       font-weight: 800;
       letter-spacing: .04em;
@@ -108,14 +109,13 @@
       min-height: 44px;
       padding: 10px 16px;
       border: var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface);
-      box-shadow: 3px 3px 0 var(--ink);
       font-weight: 800;
       text-decoration: none;
       transition: transform .15s ease, box-shadow .15s ease;
     }
-    .button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+    .button:hover { border-color: #b9c9de; box-shadow: 0 6px 18px rgba(22, 54, 92, .10); }
     .button.primary { background: var(--orange); color: #fff; }
     .button.disabled {
       opacity: .48;
@@ -132,7 +132,8 @@
       padding: 18px;
       border: var(--border);
       border-radius: var(--radius);
-      background: #fff8e8;
+      background: var(--surface);
+      box-shadow: 0 4px 16px rgba(22, 54, 92, .05);
     }
     .trust strong { display: block; margin-bottom: 4px; }
     .trust span { color: var(--muted); font-size: .94rem; }
@@ -148,11 +149,10 @@
       min-height: 50px;
       padding: 12px 16px;
       border: var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--surface);
       color: var(--ink);
       font: inherit;
-      box-shadow: 3px 3px 0 var(--ink);
     }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .filter {
@@ -166,7 +166,7 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .filter[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .filter[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
     .result-note { color: var(--muted); margin: 0 0 16px; }
     .grid {
       display: grid;
@@ -182,7 +182,7 @@
       border: var(--border);
       border-radius: var(--radius);
       background: var(--surface);
-      box-shadow: 4px 4px 0 var(--ink);
+      box-shadow: 0 6px 20px rgba(22, 54, 92, .06);
     }
     .card-top {
       display: flex;
@@ -198,20 +198,22 @@
       height: 42px;
       flex: 0 0 auto;
       border: var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--yellow);
+      color: var(--orange);
       font-weight: 900;
     }
     .status {
       padding: 4px 9px;
-      border: 2px solid var(--ink);
+      border: 1px solid #d9e1ec;
       border-radius: 999px;
       background: #eef4ff;
+      color: #35506f;
       font-size: .78rem;
       font-weight: 800;
       white-space: nowrap;
     }
-    .status.ready { background: #dcf5e7; color: var(--green); }
+    .status.ready { background: #e7f6ec; border-color: #bfe3cc; color: var(--green); }
     .meta {
       margin: 0 0 6px;
       color: var(--orange);
@@ -231,7 +233,7 @@
       margin-top: auto;
       padding-top: 20px;
     }
-    .card-actions .button { min-height: 42px; padding: 8px 10px; font-size: .92rem; }
+    .card-actions .button { min-height: 44px; padding: 8px 10px; font-size: .92rem; }
     .card-actions .wide { grid-column: 1 / -1; }
     .empty {
       display: none;
@@ -252,12 +254,17 @@
       gap: 18px;
       flex-wrap: wrap;
     }
-    :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    :focus-visible { outline: 3px solid rgba(22, 54, 92, .35); outline-offset: 3px; }
     @media (max-width: 900px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
       .toolbar { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
+      .wrap { width: calc(100% - 24px); }
+      .hero { margin-top: 20px; padding: 22px 18px; }
+      h1 { font-size: 2rem; }
+      .hero-actions .button { flex: 1 1 100%; }
+      .card-actions { grid-template-columns: 1fr; }
       .trust, .grid { grid-template-columns: 1fr; }
       .brand { align-items: flex-start; }
       .card { min-height: auto; }
@@ -327,7 +334,7 @@
       Ubah status menjadi "tersedia" hanya setelah tautan diuji dari akun Google lain.
     */
     const APPS = [
-      { number: 1, category: "guru", name: "Presensi Kelas Tap Nama", audience: "Guru kelas & guru mapel", description: "Tap status siswa, rekap kehadiran bulanan jadi otomatis dan siap cetak.", status: "tersedia", demoUrl: "", copyUrl: "https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy" },
+      { number: 1, category: "guru", name: "Presensi Kelas", audience: "Guru kelas & guru mapel", description: "Tap status siswa, rekap kehadiran bulanan jadi otomatis dan siap cetak.", status: "tersedia", demoUrl: "", copyUrl: "https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy" },
       { number: 2, category: "sekolah", name: "Buku Tamu & Izin Siswa", audience: "Guru piket & TU", description: "Catat tamu dan siswa yang izin keluar, terlihat siapa yang belum kembali.", status: "segera", demoUrl: "", copyUrl: "" },
       { number: 3, category: "guru", name: "Generator Sertifikat Massal", audience: "Guru & panitia kegiatan", description: "Tempel daftar nama, sertifikat peserta dibuat menjadi PDF sekaligus.", status: "segera", demoUrl: "", copyUrl: "" },
       { number: 4, category: "sekolah", name: "Inventaris & Peminjaman Alat", audience: "Laboran, TU & pengelola sarana", description: "Ketahui stok, kondisi, dan siapa yang sedang meminjam setiap alat.", status: "segera", demoUrl: "", copyUrl: "" },

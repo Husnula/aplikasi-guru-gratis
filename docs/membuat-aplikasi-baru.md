@@ -7,7 +7,7 @@ Standar wajib tiap aplikasi (adaptasi GASPro: `setupDatabase()`, ALLOWALL, tanpa
 ## 1. Buat folder dari boilerplate
 
 ```bash
-npm run new-app -- 01-presensi-kelas "Presensi Kelas Tap Nama"
+npm run new-app -- 01-presensi-kelas "Presensi Kelas"
 ```
 
 Format nama folder:

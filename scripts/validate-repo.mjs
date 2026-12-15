@@ -95,7 +95,7 @@ async function validateAppDirectory(relativeDir, { allowPlaceholder = false } = 
     if (!allowPlaceholder && code.includes('{{APP_NAME}}')) {
       errors.push(`${codePath} masih mengandung placeholder {{APP_NAME}}.`);
     }
-    if (!code.includes('function doGet()')) {
+    if (!/function doGet\(/.test(code)) {
       errors.push(`${codePath} tidak memiliki fungsi doGet().`);
     }
     if (!code.includes('function setupSpreadsheet()')) {
@@ -111,6 +111,21 @@ async function validateAppDirectory(relativeDir, { allowPlaceholder = false } = 
     });
     if (!allowPlaceholder && html.includes('{{APP_NAME}}')) {
       errors.push(`${indexPath} masih mengandung placeholder {{APP_NAME}}.`);
+    }
+  }
+
+  const frontendPath = path.join(relativeDir, 'frontend', 'index.html');
+  if (await exists(frontendPath)) {
+    const frontend = await readText(frontendPath);
+    extractInlineScripts(frontend).forEach((script, index) => {
+      checkJavaScriptSyntax(script, `${frontendPath} script ${index + 1}`);
+    });
+    if (!allowPlaceholder && frontend.includes('{{APP_NAME}}')) {
+      errors.push(`${frontendPath} masih mengandung placeholder {{APP_NAME}}.`);
+    }
+    const codeForApi = (await exists(codePath)) ? await readText(codePath) : '';
+    if (!codeForApi.includes('function doPost(')) {
+      errors.push(`${relativeDir} punya frontend tetapi Code.gs tidak memiliki doPost() sebagai API.`);
     }
   }
 

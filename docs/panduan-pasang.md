@@ -2,7 +2,7 @@
 
 Panduan ini untuk guru dan petugas sekolah. Tidak perlu bisa coding.
 
-> **Tidak perlu PowerShell, Terminal, Git, atau clone.** Memakai aplikasi cukup dari browser: klik **Salin Spreadsheet** dari katalog, lalu ikuti langkah di bawah. GitHub hanya tempat menyimpan kode sumbernya; Bapak/Ibu tidak perlu mengunduh kode apa pun untuk memakai aplikasi.
+> **Tidak perlu PowerShell, Terminal, Git, atau clone.** Memakai aplikasi cukup dari browser: klik **Salin Spreadsheet** dari katalog, lalu ikuti langkah di bawah. Aplikasi dibuka dari alamat frontend (Cloudflare Pages) tanpa login Google, jadi tidak error di HP yang tertaut banyak akun Google. Panduan lengkap beserta troubleshooting ada di [Panduan Deploy](panduan-deploy.md).
 
 ## Yang dibutuhkan
 
@@ -20,13 +20,12 @@ Panduan ini untuk guru dan petugas sekolah. Tidak perlu bisa coding.
 6. Klik ikon roda gigi, lalu pilih **Aplikasi web**.
 7. Isi deskripsi, misalnya `Versi 1.0.0`.
 8. Pada **Jalankan sebagai**, pilih **Saya**.
-9. Pada **Siapa yang memiliki akses**, pilih akses paling terbatas yang sesuai kebutuhan:
-    - **Hanya saya** untuk aplikasi pribadi guru.
-    - **Siapa saja yang memiliki tautan** hanya untuk form atau halaman yang memang perlu dibuka orang lain.
+9. Pada **Siapa yang memiliki akses**, pilih **Siapa saja**. Ini membuat frontend bisa menghubungi API tanpa login Google; Spreadsheet Bapak/Ibu tidak ikut dibagikan dan API menolak permintaan tanpa PIN yang benar.
 10. Klik **Terapkan**.
 11. Google mungkin menampilkan layar otorisasi. Pilih akun yang sama dengan pemilik Spreadsheet.
 12. Bila muncul peringatan aplikasi belum terverifikasi, klik **Lanjutan**, lalu lanjutkan hanya bila Spreadsheet ini memang berasal dari katalog resmi Aplikasi Guru Gratis.
-13. Salin URL aplikasi web yang diberikan Google dan simpan di tempat yang mudah ditemukan.
+13. Salin URL aplikasi web yang diberikan Google (berakhiran `/exec`).
+14. Buka alamat frontend aplikasi dari katalog, tempel URL `/exec` tadi, isi PIN (bawaan `1234`), klik **Hubungkan**. Koneksi tersimpan di browser, jadi langkah ini hanya sekali per perangkat.
 
 ## Setelah aplikasi terbuka
 
@@ -39,7 +38,7 @@ Panduan ini untuk guru dan petugas sekolah. Tidak perlu bisa coding.
 
 ## Peringatan penting
 
-- Jangan membagikan tautan aplikasi yang berisi data siswa ke grup publik.
+- Jangan membagikan URL `/exec` beserta PIN ke siapa pun; kombinasi itu adalah kunci data Bapak/Ibu.
 - Jangan mengubah nama sheet atau urutan kolom pertama tanpa membaca README aplikasi.
 - Jangan menghapus baris judul pada sheet data.
 - Buat salinan cadangan Spreadsheet sebelum mengubah struktur data.
@@ -49,10 +48,12 @@ Panduan ini untuk guru dan petugas sekolah. Tidak perlu bisa coding.
 
 Periksa hal berikut:
 
-1. Apakah Anda masuk dengan akun Google yang sama dengan pemilik Spreadsheet?
-2. Apakah deployment sudah dibuat sebagai **Aplikasi web**?
-3. Apakah akses deployment tidak lebih terbatas daripada orang yang membuka tautan?
+1. Apakah Bapak/Ibu membuka **alamat frontend**, bukan URL `script.google.com` langsung? URL Apps Script langsung sering error di HP yang tertaut banyak akun Google.
+2. Apakah deployment sudah dibuat sebagai **Aplikasi web**, Jalankan sebagai **Saya**, akses **Siapa saja**?
+3. Apakah URL yang ditempel di frontend berakhiran `/exec` dan PIN-nya benar?
 4. Apakah fungsi `setupDatabase` sudah pernah dijalankan dari editor Apps Script?
-5. Coba buat deployment baru dan gunakan URL terbarunya.
+5. Coba buat deployment baru dan hubungkan ulang URL terbarunya lewat tombol **Ganti Koneksi**.
+
+Panduan lengkap: [Panduan Deploy](panduan-deploy.md).
 
 Bila masih gagal, catat nama aplikasi, versi, langkah terakhir, dan pesan errornya. Jangan mengirim kata sandi atau tautan Spreadsheet pribadi saat meminta bantuan.
