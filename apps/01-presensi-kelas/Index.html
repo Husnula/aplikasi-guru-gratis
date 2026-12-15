@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Versi: 1.3.0 - Nama Presensi Kelas; UI Apps Script ini jalur cadangan, utama frontend Cloudflare Pages. -->
+<!-- Versi: 1.4.0 - Nama Presensi Kelas; UI Apps Script ini jalur cadangan, utama frontend Cloudflare Pages. -->
 <html lang="id">
 <head>
   <base target="_top">
@@ -45,7 +45,8 @@
 
     .wrap { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 120px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .series { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--navy); min-width: 0; }
+    .series { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--navy); min-width: 0; flex: 1 1 auto; }
+    .series-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .series .mark {
       flex: 0 0 auto; display: inline-grid; place-items: center;
       width: 40px; height: 40px; border-radius: 10px;
@@ -65,18 +66,106 @@
     .description { max-width: 680px; margin: 0; color: var(--muted); }
     .identity { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-weight: 700; color: var(--ink); }
     .identity span { color: var(--muted); font-weight: 500; }
-    .notice { display: none; margin-top: 14px; padding: 12px 14px; border: 1px solid #f0d9a8; border-radius: 10px; background: #fdf6e3; color: #7a5410; }
+    .notice { display: none; margin: 0 0 12px; padding: 12px 14px; border: 1px solid #f0d9a8; border-radius: 10px; background: #fdf6e3; color: #7a5410; }
     .notice.show { display: block; }
+    /* Ikon garis tipis gaya Lucide, satu warna mengikuti teks tombol. */
+    .icon {
+      width: 20px; height: 20px; flex: 0 0 auto;
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon.sm { width: 17px; height: 17px; }
     .tabs {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
-      margin: 18px 0; padding: 4px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+      margin: 0 0 16px; padding: 4px;
       background: #e9eef5; border: 1px solid var(--line); border-radius: 12px;
     }
     .tab {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
       min-height: 48px; padding: 10px 6px; border: none; border-radius: 9px;
       background: transparent; color: var(--muted); font-weight: 700; font-size: 1rem;
+      min-width: 0; white-space: nowrap;
     }
     .tab[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: 0 1px 4px rgba(16,42,67,.25); }
+
+    /* ------------------------------ Dashboard ------------------------------ */
+    .dash-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .dash-head h2 { display: flex; align-items: center; gap: 9px; }
+    .connection-status {
+      display: flex; align-items: center; gap: 8px; margin-top: 14px;
+      padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 10px;
+      background: #f8fafc; color: var(--muted); font-size: .92rem; font-weight: 600;
+    }
+    .connection-status .icon { color: var(--green); }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat-card {
+      padding: 16px 14px; border: var(--border); border-top: 3px solid var(--navy);
+      border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); min-width: 0;
+    }
+    .stat-card .stat-icon {
+      display: inline-grid; place-items: center; width: 38px; height: 38px;
+      border-radius: 10px; background: var(--blue-bg); color: var(--navy); margin-bottom: 10px;
+    }
+    .stat-card strong { display: block; font-size: 1.65rem; line-height: 1.1; color: var(--navy); overflow-wrap: anywhere; }
+    .stat-card span { color: var(--muted); font-size: .88rem; font-weight: 600; }
+    .stat-card.green { border-top-color: var(--green); } .stat-card.green strong { color: var(--green); }
+    .stat-card.green .stat-icon { background: var(--green-bg); color: var(--green); }
+    .stat-card.red { border-top-color: var(--red); } .stat-card.red strong { color: var(--red); }
+    .stat-card.red .stat-icon { background: var(--red-bg); color: var(--red); }
+    .dash-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dash-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--navy); font-size: 1.05rem; }
+    .dash-card .hint { margin-bottom: 12px; }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .donut { width: 148px; height: 148px; flex: 0 0 auto; }
+    .donut-center { font-size: 1.45rem; font-weight: 800; fill: var(--navy); }
+    .donut-center-label { font-size: .62rem; font-weight: 700; fill: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .legend { display: grid; gap: 8px; min-width: 150px; flex: 1 1 150px; }
+    .legend-row { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 4px; flex: 0 0 auto; }
+    .legend-row .legend-value { margin-left: auto; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .bar-chart { display: grid; gap: 6px; align-items: end; margin-top: 8px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+    .bar-value { font-size: .72rem; font-weight: 800; color: var(--navy); white-space: nowrap; }
+    .bar-track {
+      width: 100%; height: 132px; display: flex; align-items: flex-end; justify-content: center;
+      border-bottom: 2px solid var(--line);
+      background: repeating-linear-gradient(to top, transparent 0, transparent 32px, var(--line-soft) 32px, var(--line-soft) 33px);
+    }
+    .bar {
+      width: min(34px, 72%); min-height: 3px; border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, #2c5f8f, var(--navy));
+    }
+    .bar.low { background: linear-gradient(180deg, #d97706, var(--amber)); }
+    .bar.very-low { background: linear-gradient(180deg, #dc2626, var(--red)); }
+    .bar-label { font-size: .68rem; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
+    .bar-label small { display: block; font-weight: 600; max-width: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .attention-list { display: grid; gap: 8px; }
+    .attention-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+      padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: #fbfcfe;
+    }
+    .attention-name { font-weight: 700; overflow-wrap: anywhere; }
+    .attention-detail { color: var(--muted); font-size: .86rem; }
+    .attention-badge {
+      padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: .86rem; white-space: nowrap;
+      background: var(--red-bg); color: var(--red);
+    }
+    .attention-badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .context-line {
+      display: flex; align-items: center; gap: 7px; margin: 2px 0 14px;
+      color: var(--muted); font-size: .92rem; font-weight: 600; overflow-wrap: anywhere;
+    }
+    .context-line .icon { color: var(--navy); }
+    .panel-title { display: flex; align-items: center; gap: 9px; }
+    .input-icon { position: relative; }
+    .input-icon .icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+    .input-icon .input { padding-left: 42px; }
+    .status-button .status-top { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .status-button .icon { width: 16px; height: 16px; }
+
     .panel { padding: clamp(16px, 3vw, 24px); border: var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
     .panel + .panel { margin-top: 16px; }
     .panel h2 { margin: 0 0 6px; font-size: 1.2rem; color: var(--navy); }
@@ -207,7 +296,15 @@
     .print-header { display: none; }
     :focus-visible { outline: 3px solid rgba(37,99,235,.55); outline-offset: 2px; }
     @media (max-width: 640px) {
-      .wrap { width: calc(100% - 24px); padding: 14px 0 230px; }
+      .wrap { width: calc(100% - 24px); padding: 14px 0 calc(104px + env(safe-area-inset-bottom)); }
+      body.tab-presensi .wrap { padding-bottom: calc(228px + env(safe-area-inset-bottom)); }
+      .topbar { gap: 8px; margin-bottom: 12px; }
+      .series { flex: 1 1 auto; gap: 8px; overflow: hidden; }
+      .series .mark { width: 38px; height: 38px; }
+      .series-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .topbar-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+      .topbar-actions { gap: 6px; }
+      .topbar .button.small { min-height: 44px; padding: 8px 9px; font-size: .88rem; gap: 6px; white-space: nowrap; }
       .grid-2 { grid-template-columns: 1fr; }
       .summary { gap: 6px; }
       .chip { padding: 9px 2px; }
@@ -219,24 +316,41 @@
       .manage-row { grid-template-columns: 1fr; }
       .manage-actions .button { flex: 1; }
       .form-actions .button { flex: 1; }
-      .sticky-save { bottom: 76px; padding: 10px 12px; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .dash-columns { grid-template-columns: 1fr; }
+      .donut-wrap { justify-content: center; }
+      .bar-track { height: 112px; }
+      .bar-value { font-size: .64rem; letter-spacing: -.02em; }
+      .bar-label small { display: none; }
+      /* Bilah Simpan melayang di atas navigasi bawah (72px + safe-area) dengan jarak 10px. */
+      .sticky-save {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+        left: 12px; right: 12px; padding: 10px 12px;
+        border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: 0 10px 28px rgba(16,42,67,.16);
+      }
       .sticky-save-inner { grid-template-columns: 1fr; gap: 6px; }
       .sticky-save .save-state { text-align: center; font-size: .9rem; }
       .sticky-save .button { width: 100%; }
-      /* Navigasi bawah tetap di HP (menu <= 5, standar GASPro). */
+      /* Navigasi bawah tetap di HP: 4 tab ikon + label (menu <= 5, standar GASPro). */
       .tabs {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 16;
-        margin: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        margin: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
         background: rgba(255,255,255,.98); border: none; border-top: 1px solid var(--line);
         border-radius: 0; box-shadow: 0 -4px 16px rgba(16,42,67,.08);
       }
-      .tab { min-height: 52px; }
-      .toast { right: 12px; bottom: 196px; }
+      .tab { flex-direction: column; gap: 2px; min-height: 56px; padding: 6px 2px; font-size: .78rem; }
+      .tab .icon { width: 21px; height: 21px; }
+      .toast { right: 12px; bottom: calc(204px + env(safe-area-inset-bottom)); }
       .modal { padding: 20px 16px; }
+    }
+    @media (max-width: 420px) {
+      /* Layar sempit: nama seri menyusut agar tombol header tidak kepotong. */
+      .series-name { display: none; }
     }
     @media print {
       body { background: #fff; }
-      .topbar, .hero, .tabs, .sticky-save, footer, .no-print, .toast { display: none !important; }
+      .topbar, .hero, .tabs, .sticky-save, footer, .no-print, .toast, #panelDashboard, .notice { display: none !important; }
       .wrap { width: 100%; padding: 0; }
       .panel { border: none; box-shadow: none; padding: 0; }
       .table-scroll { border: none; overflow: visible; }
@@ -252,35 +366,46 @@
 <body>
   <main class="wrap">
     <div class="topbar">
-      <div class="series"><span class="mark" aria-hidden="true">AG</span><span id="seriesName">Aplikasi Guru Gratis</span></div>
-      <button class="button small" id="openSettings" type="button">Pengaturan</button>
+      <div class="series"><span class="mark" aria-hidden="true">AG</span><span class="series-name" id="seriesName">Aplikasi Guru Gratis</span></div>
+      <button class="button small" id="openSettings" type="button"><svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg><span>Pengaturan</span></button>
     </div>
 
-    <section class="hero">
-      <span class="eyebrow">Satu salinan = satu kelas/mapel</span>
-      <h1 id="appName">Presensi Kelas</h1>
-      <p class="description" id="appDescription">Memuat aplikasi...</p>
-      <div class="identity" id="identity"></div>
-      <div class="notice" id="pinNotice">
-        <strong>PIN masih bawaan.</strong> Buka Pengaturan dan ganti PIN 1234 sebelum memakai data siswa asli.
-      </div>
-      <div class="notice" id="localNotice">
-        <strong>Mode pratinjau lokal.</strong> Data contoh hanya tersimpan sementara di browser dan tidak masuk Spreadsheet.
-      </div>
-    </section>
+    <div class="notice" id="pinNotice">
+      <strong>PIN masih bawaan.</strong> Buka Pengaturan dan ganti PIN 1234 sebelum memakai data siswa asli.
+    </div>
+    <div class="notice" id="localNotice">
+      <strong>Mode pratinjau lokal.</strong> Data contoh hanya tersimpan sementara di browser dan tidak masuk Spreadsheet.
+    </div>
 
     <nav class="tabs" role="tablist" aria-label="Menu aplikasi">
-      <button class="tab" id="tabPresensi" type="button" role="tab" aria-selected="true" data-tab="presensi">Presensi</button>
-      <button class="tab" id="tabRekap" type="button" role="tab" aria-selected="false" data-tab="rekap">Rekap</button>
-      <button class="tab" id="tabSiswa" type="button" role="tab" aria-selected="false" data-tab="siswa">Siswa</button>
+      <button class="tab" id="tabDashboard" type="button" role="tab" aria-selected="false" data-tab="dashboard"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></button>
+      <button class="tab" id="tabPresensi" type="button" role="tab" aria-selected="true" data-tab="presensi"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>Presensi</span></button>
+      <button class="tab" id="tabRekap" type="button" role="tab" aria-selected="false" data-tab="rekap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg><span>Rekap</span></button>
+      <button class="tab" id="tabSiswa" type="button" role="tab" aria-selected="false" data-tab="siswa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Siswa</span></button>
     </nav>
 
     <div class="loading" id="loading">Memuat data dari Spreadsheet...</div>
 
+
+    <!-- ============================ DASHBOARD ============================ -->
+    <section class="hidden" id="panelDashboard" role="tabpanel" aria-labelledby="tabDashboard">
+      <section class="hero">
+        <span class="eyebrow">Satu salinan = satu kelas/mapel</span>
+        <h1 id="appName">Presensi Kelas</h1>
+        <p class="description" id="appDescription">Memuat aplikasi...</p>
+        <div class="identity" id="identity"></div>
+        <div class="connection-status" id="connectionStatus"><svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Memuat status koneksi...</span></div>
+      </section>
+
+      <div id="dashboardContent">
+        <div class="loading">Memuat dashboard...</div>
+      </div>
+    </section>
+
     <!-- ============================ PRESENSI ============================ -->
     <section class="panel hidden" id="panelPresensi" role="tabpanel" aria-labelledby="tabPresensi">
-      <h2>Presensi pertemuan</h2>
-      <p class="hint">Pilih tanggal dan pertemuan, tap <strong>Semua Hadir</strong>, lalu ubah yang Izin, Sakit, atau Alpa. Jangan lupa Simpan.</p>
+      <h2 class="panel-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Presensi pertemuan</h2>
+      <p class="context-line" id="presensiContext"><svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Memuat kelas...</span></p>
 
       <div class="grid-2">
         <div class="field">
@@ -294,8 +419,8 @@
       </div>
 
       <div class="actions">
-        <button class="button yellow" id="allPresentButton" type="button">Semua Hadir</button>
-        <button class="button" id="reloadAttendanceButton" type="button">Muat Ulang</button>
+        <button class="button yellow" id="allPresentButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg><span>Semua Hadir</span></button>
+        <button class="button" id="reloadAttendanceButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg><span>Muat Ulang</span></button>
       </div>
 
       <div class="summary" aria-label="Ringkasan presensi pertemuan ini">
@@ -309,7 +434,7 @@
       <div class="grid-2" style="margin-top:14px">
         <div class="field">
           <label for="attendanceSearch">Cari siswa</label>
-          <input class="input" id="attendanceSearch" type="search" placeholder="Ketik nama atau nomor..." autocomplete="off">
+          <div class="input-icon"><svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="attendanceSearch" type="search" placeholder="Ketik nama atau nomor..." autocomplete="off"></div>
         </div>
         <div class="field">
           <label for="attendanceStatusFilter">Filter status</label>
@@ -339,7 +464,7 @@
     <!-- ============================= REKAP ============================== -->
     <section class="panel hidden" id="panelRekap" role="tabpanel" aria-labelledby="tabRekap">
       <div class="print-header" id="printHeader"></div>
-      <h2 class="no-print">Rekap bulanan</h2>
+      <h2 class="no-print panel-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg>Rekap bulanan</h2>
       <p class="hint no-print">Jumlah Hadir, Izin, Sakit, dan Alpa per siswa dalam satu bulan, siap dicetak untuk arsip atau laporan wali kelas.</p>
 
       <div class="grid-2 no-print">
@@ -350,8 +475,8 @@
         <div class="field">
           <label aria-hidden="true">&nbsp;</label>
           <div class="actions" style="margin:0">
-            <button class="button" id="loadRecapButton" type="button">Tampilkan Rekap</button>
-            <button class="button primary" id="printRecapButton" type="button">Cetak Rekap</button>
+            <button class="button" id="loadRecapButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg><span>Tampilkan Rekap</span></button>
+            <button class="button primary" id="printRecapButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span>Cetak Rekap</span></button>
           </div>
         </div>
       </div>
@@ -367,11 +492,11 @@
     <!-- ============================= SISWA ============================== -->
     <section class="hidden" id="panelSiswa" role="tabpanel" aria-labelledby="tabSiswa">
       <div class="panel">
-        <h2>Import data siswa dari Excel</h2>
+        <h2 class="panel-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Import data siswa dari Excel</h2>
         <p class="hint">Sudah punya daftar hadir atau buku induk? Unduh template, isi dari data yang ada, lalu import kembali. Kolomnya hanya Nomor, Nama Siswa, dan Keterangan — tanpa NISN/NIK.</p>
         <div class="actions">
-          <button class="button yellow" id="downloadTemplateButton" type="button">Unduh Template Excel</button>
-          <label class="button primary" for="importFile">Import dari Excel/CSV</label>
+          <button class="button yellow" id="downloadTemplateButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Unduh Template Excel</span></button>
+          <label class="button primary" for="importFile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg><span>Import dari Excel/CSV</span></label>
           <input class="hidden" id="importFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt">
         </div>
         <p class="hint" style="margin-bottom:0">Berkas .xlsx, .xls, dan .csv dibaca langsung di browser Bapak/Ibu. Isi berkas tidak dikirim ke mana pun sebelum Bapak/Ibu menekan Simpan pada pratinjau.</p>
@@ -412,21 +537,21 @@
           </div>
 
           <div class="actions">
-            <button class="button primary" id="saveImportButton" type="button">Simpan Hasil Import</button>
+            <button class="button primary" id="saveImportButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><span>Simpan Hasil Import</span></button>
             <button class="button" id="cancelImportButton" type="button">Batal</button>
           </div>
         </div>
       </div>
 
       <div class="panel">
-        <h2>Tempel daftar nama</h2>
+        <h2 class="panel-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Tempel daftar nama</h2>
         <p class="hint">Jalur cadangan tanpa berkas: tempel daftar nama dari WhatsApp atau dokumen, satu nama per baris. Boleh bernomor, misalnya “1. Alya Prameswari”.</p>
         <div class="field">
           <label for="bulkNames">Daftar nama siswa</label>
           <textarea class="textarea" id="bulkNames" placeholder="1. Alya Prameswari&#10;2. Bima Aditya&#10;3. Citra Lestari"></textarea>
         </div>
         <div class="actions">
-          <button class="button primary" id="bulkAddButton" type="button">Tambahkan Semua Nama</button>
+          <button class="button primary" id="bulkAddButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Tambahkan Semua Nama</span></button>
         </div>
       </div>
 
@@ -434,12 +559,12 @@
         <h2>Daftar siswa <span id="studentCount"></span></h2>
         <p class="hint">Satu salinan aplikasi ini untuk satu kelas/mapel. Mengajar kelas lain? Buat salinan template baru untuk kelas tersebut.</p>
         <div class="actions">
-          <button class="button" id="addStudentButton" type="button">+ Tambah Satu Siswa</button>
-          <button class="button danger hidden" id="clearDemoButton" type="button">Hapus Data Contoh</button>
+          <button class="button" id="addStudentButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Tambah Satu Siswa</span></button>
+          <button class="button danger hidden" id="clearDemoButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span>Hapus Data Contoh</span></button>
         </div>
         <div class="field" style="margin-top:14px">
           <label for="studentSearch">Cari siswa</label>
-          <input class="input" id="studentSearch" type="search" placeholder="Ketik nama atau nomor..." autocomplete="off">
+          <div class="input-icon"><svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="studentSearch" type="search" placeholder="Ketik nama atau nomor..." autocomplete="off"></div>
         </div>
         <div class="student-list" id="studentManageList"></div>
         <div class="empty hidden" id="studentNoMatch">
@@ -462,7 +587,7 @@
   <div class="sticky-save hidden" id="stickySave">
     <div class="sticky-save-inner">
       <div class="save-state" id="saveState">Belum dimuat</div>
-      <button class="button primary" id="saveAttendanceButton" type="button">Simpan Presensi</button>
+      <button class="button primary" id="saveAttendanceButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><span>Simpan Presensi</span></button>
     </div>
   </div>
 
@@ -487,7 +612,7 @@
       </div>
       <div class="form-actions">
         <button class="button" type="button" data-close-modal="studentModal">Batal</button>
-        <button class="button primary" type="submit" id="saveStudentButton">Simpan Siswa</button>
+        <button class="button primary" type="submit" id="saveStudentButton"><svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><span>Simpan Siswa</span></button>
       </div>
     </form>
   </div>
@@ -528,7 +653,7 @@
       </div>
       <div class="form-actions">
         <button class="button" type="button" data-close-modal="settingsModal">Batal</button>
-        <button class="button primary" type="submit" id="saveSettingsButton">Simpan Pengaturan</button>
+        <button class="button primary" type="submit" id="saveSettingsButton"><svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><span>Simpan Pengaturan</span></button>
       </div>
     </form>
   </div>
@@ -562,6 +687,29 @@
       { value: 'Alpa', letter: 'A' }
     ];
 
+
+    // Ikon garis tipis gaya Lucide untuk elemen yang digambar JavaScript.
+    function svgIcon(paths, cls) {
+      return '<svg class="icon ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + paths + '</svg>';
+    }
+    const ICON_SVG = {
+      users: svgIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+      calendar: svgIcon('<path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>'),
+      check: svgIcon('<path d="M20 6 9 17l-5-5"/>'),
+      alert: svgIcon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+      pie: svgIcon('<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10Z"/>'),
+      bars: svgIcon('<path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/>'),
+      heart: svgIcon('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>'),
+      pencil: svgIcon('<path d="M21.17 6.83a4 4 0 1 1-5.66-5.66l-11 11L3 21l8.83-1.51Z"/><path d="m15 5 4 4"/>', 'sm'),
+      trash: svgIcon('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>', 'sm')
+    };
+    const STATUS_ICONS = {
+      Hadir: svgIcon('<path d="M20 6 9 17l-5-5"/>'),
+      Izin: svgIcon('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/>'),
+      Sakit: svgIcon('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>'),
+      Alpa: svgIcon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')
+    };
+
     const state = {
       app: null,
       settings: {},
@@ -573,6 +721,8 @@
       attendanceDirty: false,
       importRows: [],      // [{ nomor, nama, keterangan, ikut }]
       recap: null,
+      dashboard: null,
+      dashboardLoading: false,
       attendanceSearch: '',
       attendanceStatusFilter: '',
       studentSearch: '',
@@ -584,6 +734,7 @@
     [
       'appName', 'appDescription', 'seriesName', 'footerSeries', 'footerLink',
       'identity', 'pinNotice', 'localNotice', 'loading', 'versionLabel', 'toast',
+      'panelDashboard', 'dashboardContent', 'connectionStatus', 'presensiContext',
       'panelPresensi', 'panelRekap', 'panelSiswa',
       'attendanceDate', 'attendanceMeeting', 'attendanceList', 'attendanceEmpty',
       'attendanceSearch', 'attendanceStatusFilter', 'attendanceFilterInfo', 'attendanceNoMatch',
@@ -651,11 +802,11 @@
     function setBusy(button, busy, busyText) {
       if (!button) return;
       if (busy) {
-        button.dataset.originalText = button.textContent;
+        button.dataset.originalHtml = button.innerHTML;
         button.textContent = busyText;
         button.disabled = true;
       } else {
-        button.textContent = button.dataset.originalText || button.textContent;
+        if (button.dataset.originalHtml) button.innerHTML = button.dataset.originalHtml;
         button.disabled = false;
       }
     }
@@ -846,6 +997,24 @@
       const yesterday = yesterdayDate.getFullYear() + '-' +
         String(yesterdayDate.getMonth() + 1).padStart(2, '0') + '-' +
         String(yesterdayDate.getDate()).padStart(2, '0');
+      // Pertemuan-pertemuan sebelumnya (fiktif) agar grafik dashboard contoh terisi.
+      [3, 5, 7, 10, 14, 21].forEach(function(offset, meetingIndex) {
+        const date = new Date();
+        date.setDate(date.getDate() - offset);
+        const tanggal = date.getFullYear() + '-' +
+          String(date.getMonth() + 1).padStart(2, '0') + '-' +
+          String(date.getDate()).padStart(2, '0');
+        localStore.students.forEach(function(student, index) {
+          let status = 'Hadir';
+          if ((index + meetingIndex) % 7 === 3) status = 'Sakit';
+          else if ((index * 2 + meetingIndex) % 9 === 4) status = 'Izin';
+          else if (index === 7 && meetingIndex % 2 === 0) status = 'Alpa';
+          localStore.attendance.push({
+            tanggal: tanggal, pertemuan: 'Matematika', id_siswa: student.id,
+            status: status, catatan: ''
+          });
+        });
+      });
       localStore.students.forEach(function(student, index) {
         localStore.attendance.push({
           tanggal: yesterday, pertemuan: 'Matematika', id_siswa: student.id,
@@ -890,7 +1059,7 @@
         return {
           app: {
             name: 'Presensi Kelas',
-            version: '1.3.0',
+            version: '1.4.0',
             description: 'Presensi kelas cukup tap nama dari HP. Rekap per siswa dan per bulan tersusun sendiri di Spreadsheet milik Bapak/Ibu.',
             seriesName: 'Aplikasi Guru Gratis',
             footerLabel: 'pakhusnul.id',
@@ -929,6 +1098,78 @@
           ok: true, tanggal: payload.tanggal, pertemuan: payload.pertemuan,
           ditambahkan: payload.records.length, diperbarui: 0, dihapus: 0,
           ringkasan: localSummary(payload.records)
+        };
+      }
+
+      if (functionName === 'getDashboard') {
+        // Agregat yang sama dengan getDashboard() di Code.gs, dari data fiktif lokal.
+        const bulan = args[0] || localToday().slice(0, 7);
+        const studentIds = {};
+        localStore.students.forEach(function(s) { studentIds[s.id] = true; });
+        const rows = localStore.attendance.filter(function(row) {
+          return studentIds[row.id_siswa] && ['Hadir', 'Izin', 'Sakit', 'Alpa'].indexOf(row.status) !== -1;
+        });
+        const monthRows = rows.filter(function(row) { return row.tanggal.slice(0, 7) === bulan; });
+        const composition = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+        const monthMeetings = {};
+        const perStudent = {};
+        localStore.students.forEach(function(s) { perStudent[s.id] = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 }; });
+        monthRows.forEach(function(row) {
+          monthMeetings[row.tanggal + '|' + row.pertemuan] = true;
+          composition[row.status]++;
+          perStudent[row.id_siswa][row.status]++;
+        });
+        const meetingsByKey = {};
+        rows.forEach(function(row) {
+          const key = row.tanggal + '|' + row.pertemuan;
+          if (!meetingsByKey[key]) meetingsByKey[key] = { tanggal: row.tanggal, pertemuan: row.pertemuan, hadir: 0, total: 0 };
+          meetingsByKey[key].total++;
+          if (row.status === 'Hadir') meetingsByKey[key].hadir++;
+        });
+        const pertemuanTerakhir = Object.keys(meetingsByKey)
+          .map(function(key) { return meetingsByKey[key]; })
+          .sort(function(a, b) {
+            if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? -1 : 1;
+            return a.pertemuan.localeCompare(b.pertemuan);
+          })
+          .slice(-10)
+          .map(function(meeting) {
+            return {
+              tanggal: meeting.tanggal, pertemuan: meeting.pertemuan,
+              hadir: meeting.hadir, total: meeting.total,
+              persenHadir: meeting.total ? Math.round((meeting.hadir / meeting.total) * 1000) / 10 : 0
+            };
+          });
+        const attention = function(scoreOf) {
+          return localStore.students.map(function(student) {
+            const count = perStudent[student.id];
+            return {
+              id: student.id, nomor: student.nomor, nama: student.nama,
+              hadir: count.Hadir, izin: count.Izin, sakit: count.Sakit, alpa: count.Alpa,
+              izinSakit: count.Izin + count.Sakit,
+              totalTidakHadir: count.Izin + count.Sakit + count.Alpa
+            };
+          }).filter(function(entry) { return scoreOf(entry) > 0; })
+            .sort(function(a, b) {
+              if (scoreOf(b) !== scoreOf(a)) return scoreOf(b) - scoreOf(a);
+              if (b.totalTidakHadir !== a.totalTidakHadir) return b.totalTidakHadir - a.totalTidakHadir;
+              return a.nomor - b.nomor;
+            }).slice(0, 5);
+        };
+        return {
+          bulan: bulan,
+          totalSiswa: localStore.students.length,
+          bulanIni: {
+            jumlahPertemuan: Object.keys(monthMeetings).length,
+            totalCatatan: monthRows.length,
+            hadir: composition.Hadir, izin: composition.Izin,
+            sakit: composition.Sakit, alpa: composition.Alpa,
+            rataRataKehadiran: monthRows.length
+              ? Math.round((composition.Hadir / monthRows.length) * 1000) / 10 : 0
+          },
+          pertemuanTerakhir: pertemuanTerakhir,
+          perhatianAlpa: attention(function(entry) { return entry.alpa; }),
+          perhatianIzinSakit: attention(function(entry) { return entry.izinSakit; })
         };
       }
       if (functionName === 'getMonthlyRecap') {
@@ -1103,6 +1344,144 @@
       });
     }
 
+
+    /* ============================ Dashboard ============================ */
+
+    const DASHBOARD_COLORS = { Hadir: '#15803d', Izin: '#1d4ed8', Sakit: '#b45309', Alpa: '#b91c1c' };
+
+    function formatPersen(value) {
+      return String(Math.round(Number(value || 0) * 10) / 10).replace('.', ',') + '%';
+    }
+
+    function donutSvg(composition, total, persenHadir) {
+      const radius = 54;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+      const segments = ['Hadir', 'Izin', 'Sakit', 'Alpa'].map(function(status) {
+        const value = composition[status] || 0;
+        if (!total || !value) return '';
+        const length = (value / total) * circumference;
+        const segment = '<circle cx="75" cy="75" r="' + radius + '" fill="none" stroke="' +
+          DASHBOARD_COLORS[status] + '" stroke-width="22" stroke-dasharray="' +
+          Math.max(length - 2, 0.5).toFixed(2) + ' ' + circumference.toFixed(2) +
+          '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 75 75)"><title>' +
+          status + ': ' + value + '</title></circle>';
+        offset += length;
+        return segment;
+      }).join('');
+      return '<svg class="donut" viewBox="0 0 150 150" role="img" aria-label="Komposisi kehadiran bulan ini">' +
+        '<circle cx="75" cy="75" r="' + radius + '" fill="none" stroke="#e6ecf3" stroke-width="22"/>' +
+        segments +
+        '<text class="donut-center" x="75" y="74" text-anchor="middle">' + formatPersen(persenHadir) + '</text>' +
+        '<text class="donut-center-label" x="75" y="92" text-anchor="middle">hadir</text></svg>';
+    }
+
+    function attentionHtml(entries, badgeOf, emptyText) {
+      if (!entries.length) {
+        return '<div class="empty" style="padding:18px"><strong>' + emptyText + '</strong></div>';
+      }
+      return '<div class="attention-list">' + entries.map(function(entry) {
+        const badge = badgeOf(entry);
+        return '<div class="attention-row"><div>' +
+          '<div class="attention-name">' + escapeHtml(entry.nomor) + '. ' + escapeHtml(entry.nama) + '</div>' +
+          '<div class="attention-detail">Hadir ' + entry.hadir + ' · Izin ' + entry.izin +
+          ' · Sakit ' + entry.sakit + ' · Alpa ' + entry.alpa + '</div></div>' +
+          '<span class="attention-badge' + (badge.amber ? ' amber' : '') + '">' + escapeHtml(badge.text) + '</span></div>';
+      }).join('') + '</div>';
+    }
+
+    function renderDashboard() {
+      const data = state.dashboard;
+      if (!data) return;
+      const month = data.bulanIni;
+      const composition = { Hadir: month.hadir, Izin: month.izin, Sakit: month.sakit, Alpa: month.alpa };
+      const monthLabel = formatBulanIndonesia(data.bulan);
+
+      const legend = ['Hadir', 'Izin', 'Sakit', 'Alpa'].map(function(status) {
+        const value = composition[status];
+        const percent = month.totalCatatan ? (value / month.totalCatatan) * 100 : 0;
+        return '<div class="legend-row"><span class="legend-dot" style="background:' +
+          DASHBOARD_COLORS[status] + '"></span>' + status +
+          '<span class="legend-value">' + value + ' (' + formatPersen(percent) + ')</span></div>';
+      }).join('');
+
+      const bars = data.pertemuanTerakhir.length
+        ? '<div class="bar-chart" style="grid-template-columns:repeat(' + data.pertemuanTerakhir.length + ',minmax(0,1fr))">' +
+          data.pertemuanTerakhir.map(function(meeting) {
+            const level = meeting.persenHadir >= 85 ? '' : (meeting.persenHadir >= 70 ? ' low' : ' very-low');
+            const parts = meeting.tanggal.split('-');
+            return '<div class="bar-col" title="' + escapeHtml(formatTanggalIndonesia(meeting.tanggal) +
+              ' · ' + meeting.pertemuan + ' · ' + meeting.hadir + '/' + meeting.total + ' hadir') + '">' +
+              '<span class="bar-value">' + formatPersen(meeting.persenHadir) + '</span>' +
+              '<div class="bar-track"><div class="bar' + level + '" style="height:' +
+              Math.max(meeting.persenHadir, 2) + '%"></div></div>' +
+              '<span class="bar-label">' + Number(parts[2]) + '/' + Number(parts[1]) +
+              '<small>' + escapeHtml(meeting.pertemuan) + '</small></span></div>';
+          }).join('') + '</div>'
+        : '<div class="empty" style="padding:18px"><strong>Belum ada pertemuan tercatat.</strong><br>Isi presensi pertemuan pertama di tab Presensi.</div>';
+
+      el.dashboardContent.innerHTML =
+        '<div class="stat-grid">' +
+          statCard(ICON_SVG.users, data.totalSiswa, 'Total siswa', '') +
+          statCard(ICON_SVG.calendar, month.jumlahPertemuan, 'Pertemuan ' + monthLabel, '') +
+          statCard(ICON_SVG.check, formatPersen(month.rataRataKehadiran), 'Rata-rata kehadiran', 'green') +
+          statCard(ICON_SVG.alert, month.alpa, 'Alpa ' + monthLabel, 'red') +
+        '</div>' +
+        '<div class="dash-columns">' +
+          '<section class="panel dash-card"><h3>' + ICON_SVG.pie + 'Komposisi kehadiran</h3>' +
+            '<p class="hint">' + monthLabel + ' · ' + month.totalCatatan + ' catatan presensi</p>' +
+            (month.totalCatatan
+              ? '<div class="donut-wrap">' + donutSvg(composition, month.totalCatatan, month.rataRataKehadiran) +
+                '<div class="legend">' + legend + '</div></div>'
+              : '<div class="empty" style="padding:18px"><strong>Belum ada presensi bulan ini.</strong><br>Grafik muncul setelah presensi pertama disimpan.</div>') +
+          '</section>' +
+          '<section class="panel dash-card"><h3>' + ICON_SVG.bars + 'Kehadiran per pertemuan</h3>' +
+            '<p class="hint">' + data.pertemuanTerakhir.length + ' pertemuan terakhir · persentase siswa hadir</p>' +
+            bars +
+          '</section>' +
+        '</div>' +
+        '<div class="dash-columns" style="margin-top:16px">' +
+          '<section class="panel dash-card"><h3>' + ICON_SVG.alert + 'Perhatian: alpa terbanyak</h3>' +
+            '<p class="hint">' + monthLabel + ' · lima siswa teratas</p>' +
+            attentionHtml(data.perhatianAlpa, function(entry) {
+              return { text: entry.alpa + ' alpa', amber: false };
+            }, 'Tidak ada siswa alpa bulan ini.') +
+          '</section>' +
+          '<section class="panel dash-card"><h3>' + ICON_SVG.heart + 'Perhatian: izin + sakit terbanyak</h3>' +
+            '<p class="hint">' + monthLabel + ' · lima siswa teratas</p>' +
+            attentionHtml(data.perhatianIzinSakit, function(entry) {
+              return { text: entry.izinSakit + ' izin/sakit', amber: true };
+            }, 'Tidak ada siswa izin/sakit bulan ini.') +
+          '</section>' +
+        '</div>';
+    }
+
+    function statCard(icon, value, label, tone) {
+      return '<div class="stat-card ' + tone + '"><span class="stat-icon">' + icon + '</span>' +
+        '<strong>' + escapeHtml(value) + '</strong><span>' + escapeHtml(label) + '</span></div>';
+    }
+
+    async function loadDashboard(showError) {
+      if (state.dashboardLoading) return;
+      state.dashboardLoading = true;
+      try {
+        state.dashboard = await callServer('getDashboard');
+        renderDashboard();
+      } catch (error) {
+        if (showError) {
+          el.dashboardContent.innerHTML = '<div class="empty"><strong>Dashboard gagal dimuat.</strong><br>' +
+            escapeHtml(error.message) + '</div>';
+          showToast(error.message, true);
+        }
+      } finally {
+        state.dashboardLoading = false;
+      }
+    }
+
+    function invalidateDashboard() {
+      state.dashboard = null;
+    }
+
     /* ============================== Render ============================== */
 
     function renderIdentity() {
@@ -1111,6 +1490,13 @@
         .filter(Boolean);
       el.identity.innerHTML = escapeHtml(settings.nama_sekolah || 'Sekolah belum diatur') +
         (parts.length ? ' <span>· ' + escapeHtml(parts.join(' · ')) + '</span>' : '');
+      const contextParts = [settings.kelas, settings.mata_pelajaran, settings.tahun_ajaran].filter(Boolean);
+      el.presensiContext.innerHTML = ICON_SVG.users.replace('class="icon "', 'class="icon sm"') +
+        '<span>' + escapeHtml(contextParts.length ? contextParts.join(' · ') : 'Kelas belum diatur') + '</span>';
+      el.connectionStatus.innerHTML = ICON_SVG.check.replace('class="icon "', 'class="icon sm"') +
+        '<span>' + (state.localMode
+          ? 'Mode contoh tampilan — data fiktif di browser ini, belum terhubung ke Spreadsheet.'
+          : 'Terhubung ke Spreadsheet milik Bapak/Ibu. Data presensi tersimpan di sana.') + '</span>';
     }
 
     function switchTab(tabName) {
@@ -1118,10 +1504,13 @@
       document.querySelectorAll('.tab').forEach(function(tab) {
         tab.setAttribute('aria-selected', tab.dataset.tab === tabName ? 'true' : 'false');
       });
+      el.panelDashboard.classList.toggle('hidden', tabName !== 'dashboard');
       el.panelPresensi.classList.toggle('hidden', tabName !== 'presensi');
       el.panelRekap.classList.toggle('hidden', tabName !== 'rekap');
       el.panelSiswa.classList.toggle('hidden', tabName !== 'siswa');
       el.stickySave.classList.toggle('hidden', tabName !== 'presensi');
+      document.body.classList.toggle('tab-presensi', tabName === 'presensi');
+      if (tabName === 'dashboard' && state.app && !state.dashboard) loadDashboard(true);
     }
 
     function attendanceCounts() {
@@ -1187,7 +1576,8 @@
           return '<button class="status-button" type="button" data-student-id="' + escapeHtml(student.id) +
             '" data-status="' + option.value + '" aria-pressed="' + (record.status === option.value) +
             '" aria-label="' + escapeHtml(student.nama) + ' ' + option.value + '">' +
-            option.letter + '<small>' + option.value + '</small></button>';
+            '<span class="status-top">' + STATUS_ICONS[option.value] + option.letter + '</span>' +
+            '<small>' + option.value + '</small></button>';
         }).join('');
         const showNote = record.status && record.status !== 'Hadir' || record.catatan;
         return '<article class="student-card">' +
@@ -1223,8 +1613,8 @@
             (student.keterangan ? '<div class="student-note">' + escapeHtml(student.keterangan) + '</div>' : '') +
             '</div></div>' +
           '<div class="manage-actions">' +
-            '<button class="button small" type="button" data-action="edit" data-id="' + escapeHtml(student.id) + '">Ubah</button>' +
-            '<button class="button small danger" type="button" data-action="delete" data-id="' + escapeHtml(student.id) + '">Hapus</button>' +
+            '<button class="button small" type="button" data-action="edit" data-id="' + escapeHtml(student.id) + '">' + ICON_SVG.pencil + '<span>Ubah</span></button>' +
+            '<button class="button small danger" type="button" data-action="delete" data-id="' + escapeHtml(student.id) + '">' + ICON_SVG.trash + '<span>Hapus</span></button>' +
           '</div></article>';
       }).join('');
     }
@@ -1238,6 +1628,7 @@
       });
       renderAttendanceList();
       renderStudentManageList();
+      invalidateDashboard();
     }
 
     function renderRecap() {
@@ -1344,6 +1735,7 @@
         });
         state.attendanceSaved = true;
         state.attendanceDirty = false;
+        invalidateDashboard();
         renderAttendanceSummary();
         showToast('Presensi ' + formatTanggalIndonesia(tanggal) + ' tersimpan: ' +
           result.ringkasan.Hadir + ' hadir, ' + result.ringkasan.Izin + ' izin, ' +
@@ -1831,6 +2223,7 @@
         renderStudentManageList();
         switchTab('presensi');
         await loadAttendance();
+        loadDashboard(false);
       } catch (error) {
         el.loading.textContent = 'Aplikasi gagal dimuat: ' + error.message;
         showToast(error.message, true);

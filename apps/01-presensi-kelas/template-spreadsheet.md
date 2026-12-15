@@ -1,8 +1,8 @@
 # Tautan Template — Presensi Kelas
 
-Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setupDatabase()` sudah dijalankan, berbagi Viewer untuk siapa saja yang memiliki link). Kode template masih versi sebelum 1.3.0 — perbarui `Code.gs` + `Index.html` template induk ke 1.3.0 agar salinan guru menerima mode API + nama Presensi Kelas. Uji salin dari akun Google lain masih menunggu — perbarui bagian pengujian setelah dilakukan.
+Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setupDatabase()` sudah dijalankan, berbagi Viewer untuk siapa saja yang memiliki link). Kode template masih versi sebelum 1.4.0 — perbarui `Code.gs` + `Index.html` template induk ke 1.4.0 agar salinan guru menerima mode API, nama Presensi Kelas, dan Dashboard (endpoint `getDashboard` ada di `Code.gs` 1.4.0; tanpa itu tab Dashboard frontend akan gagal dimuat). Pembaruan kode tidak mengubah data contoh/PIN/sharing dan tidak perlu setup ulang. Uji salin dari akun Google lain masih menunggu — perbarui bagian pengujian setelah dilakukan.
 
-- **Versi:** 1.3.0
+- **Versi:** 1.4.0
 - **Status:** Diterbitkan (menunggu uji salin dari akun Google lain)
 - **Tautan demo:** Belum tersedia
 - **Tautan salin Spreadsheet:** https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy
@@ -32,6 +32,7 @@ Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setup
      (PIN) dan pastikan riwayat presensi nama yang sama tidak hilang;
    - import berkas `.csv` contoh [`template-import-siswa.csv`](template-import-siswa.csv);
    - tempel daftar nama, tambah/ubah/hapus satu siswa;
+   - tab **Dashboard** tampil: kartu ringkasan, donat komposisi, grafik batang pertemuan terakhir, dan daftar perhatian terisi dari data contoh; tab **Presensi** langsung menampilkan antarmuka presensi tanpa kartu hero;
    - rekap bulan ini tampil dan cetak rekap terbaca rapi;
    - hapus data contoh, jalankan `setupDatabase()` lagi, pastikan data
      contoh **tidak** muncul kembali — lalu buat ulang template dari awal

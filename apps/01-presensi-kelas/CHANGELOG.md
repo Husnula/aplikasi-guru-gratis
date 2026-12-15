@@ -1,5 +1,21 @@
 # Changelog — Presensi Kelas
 
+## [1.4.0] - 15 Desember 2026
+
+### Ditambahkan
+
+- **Tab Dashboard** (menu kini Dashboard, Presensi, Rekap, Siswa; layar pembuka tetap Presensi): kartu ringkasan total siswa, pertemuan bulan ini, rata-rata kehadiran, dan alpa bulan ini; grafik donat komposisi H/I/S/A bulan berjalan; grafik batang persentase hadir 10 pertemuan terakhir; daftar perhatian siswa alpa terbanyak dan izin+sakit terbanyak. Grafik murni SVG/CSS tanpa library, data dari endpoint API baru `getDashboard` (wajib PIN, data kosong tampil anggun). Mode contoh tampilan menampilkan dashboard data fiktif.
+- **Ikon clean** garis tipis gaya Lucide (inline SVG satu warna) pada tab, Pengaturan, Semua Hadir, Muat Ulang, Simpan, Cari, Import, Cetak, dan tombol status H/I/S/A.
+
+### Diubah
+
+- **Tab Presensi bersih**: kartu hero, deskripsi, dan identitas panjang pindah ke Dashboard (beserta status koneksi); tab Presensi langsung menampilkan konteks kelas/mapel satu baris, tanggal + pertemuan, ringkasan, pencarian/filter, daftar nama, dan Simpan.
+- **Responsif mobile diperbaiki akar masalahnya** (temuan screenshot Pixel 9 412px): header tidak lagi kepotong (nama seri truncate, hilang di layar ≤420px, tombol Pengaturan/Ganti Koneksi utuh), navigasi bawah 4 tab ikon + label dengan `safe-area-inset`, bilah Simpan melayang sebagai kartu 10px di atas navigasi, dan padding bawah konten cukup agar siswa terakhir tidak tertutup. Diaudit pada lebar 360/390/412px.
+
+### Catatan template
+
+- Template Spreadsheet yang sudah diterbitkan **perlu diperbarui kodenya** ke 1.4.0: ganti isi `Code.gs` dan `Index.html` di Apps Script template induk, simpan (data contoh/PIN/sharing tidak berubah, tidak perlu setup ulang). Frontend Cloudflare Pages ter-update otomatis dari repo, tetapi dashboard hanya berfungsi bila `Code.gs` salinan guru sudah 1.4.0 (endpoint `getDashboard`). Salinan guru yang sudah terlanjur dibuat tidak berubah otomatis.
+
 ## [1.3.0] - 15 Desember 2026
 
 ### Diubah

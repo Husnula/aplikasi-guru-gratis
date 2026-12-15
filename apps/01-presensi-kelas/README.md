@@ -10,11 +10,12 @@ Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daft
 
 ## Fitur
 
-1. **Pengaturan identitas** — nama sekolah, nama guru, kelas, mata pelajaran, dan tahun ajaran. Tampil di kepala aplikasi dan kop cetak rekap. Dilindungi PIN (bawaan `1234`, wajib diganti).
-2. **Import data siswa dari Excel/CSV** — unduh template Excel dari dalam aplikasi, isi dari daftar hadir atau buku induk sekolah, lalu import kembali. Ada pratinjau sebelum disimpan, peringatan nama duplikat, dan pilihan *Tambahkan ke daftar* atau *Ganti seluruh daftar*.
-3. **Tempel daftar nama** — jalur cadangan tanpa berkas: tempel daftar nama dari WhatsApp/dokumen, satu nama per baris.
-4. **Presensi tap nama** — tombol besar H/I/S/A per siswa, tombol **Semua Hadir**, catatan untuk yang Izin/Sakit/Alpa, dan ringkasan hitungan pertemuan itu. Menyimpan ulang pertemuan yang sama **memperbarui** data, bukan menggandakan. Presensi yang sudah tersimpan dimuat kembali saat tanggal/pertemuan dipilih.
-5. **Rekap bulanan siap cetak** — jumlah Hadir/Izin/Sakit/Alpa per siswa, total pertemuan, persentase kehadiran, dan total kelas, lengkap dengan kop identitas.
+1. **Dashboard** — ringkasan bulan ini (total siswa, jumlah pertemuan, rata-rata kehadiran, alpa), grafik donat komposisi H/I/S/A, grafik batang persentase hadir 10 pertemuan terakhir, dan daftar siswa yang perlu perhatian (alpa terbanyak, izin+sakit terbanyak). Identitas sekolah/kelas dan status koneksi tampil di sini.
+2. **Pengaturan identitas** — nama sekolah, nama guru, kelas, mata pelajaran, dan tahun ajaran. Tampil di Dashboard dan kop cetak rekap. Dilindungi PIN (bawaan `1234`, wajib diganti).
+3. **Import data siswa dari Excel/CSV** — unduh template Excel dari dalam aplikasi, isi dari daftar hadir atau buku induk sekolah, lalu import kembali. Ada pratinjau sebelum disimpan, peringatan nama duplikat, dan pilihan *Tambahkan ke daftar* atau *Ganti seluruh daftar*.
+4. **Tempel daftar nama** — jalur cadangan tanpa berkas: tempel daftar nama dari WhatsApp/dokumen, satu nama per baris.
+5. **Presensi tap nama** — tab Presensi langsung ke antarmuka presensi tanpa keterangan panjang: tombol besar H/I/S/A per siswa, tombol **Semua Hadir**, catatan untuk yang Izin/Sakit/Alpa, dan ringkasan hitungan pertemuan itu. Menyimpan ulang pertemuan yang sama **memperbarui** data, bukan menggandakan. Presensi yang sudah tersimpan dimuat kembali saat tanggal/pertemuan dipilih.
+6. **Rekap bulanan siap cetak** — jumlah Hadir/Izin/Sakit/Alpa per siswa, total pertemuan, persentase kehadiran, dan total kelas, lengkap dengan kop identitas.
 
 ## Cara memakai
 
@@ -26,7 +27,7 @@ Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daft
 4. Isi **Pengaturan** dan ganti PIN bawaan `1234`.
 5. Coba presensi data contoh, lalu hapus data contoh di tab **Siswa**.
 6. Masukkan siswa asli: import dari Excel/CSV atau tempel daftar nama.
-7. Setiap pertemuan: pilih tanggal dan pertemuan → **Semua Hadir** → ubah yang tidak hadir → **Simpan Presensi**.
+7. Setiap pertemuan: pilih tanggal dan pertemuan → **Semua Hadir** → ubah yang tidak hadir → **Simpan Presensi**. Pantau ringkasan dan grafiknya di tab **Dashboard**.
 
 ### Import siswa dari Excel (alur lengkap)
 

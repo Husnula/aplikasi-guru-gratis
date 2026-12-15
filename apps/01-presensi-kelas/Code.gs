@@ -1,5 +1,5 @@
 /**
- * Versi: 1.3.0 - Nama Presensi Kelas; mode API ber-PIN untuk frontend Cloudflare Pages.
+ * Versi: 1.4.0 - Dashboard statistik + grafik, tab Presensi bersih, ikon SVG, responsif mobile diperbaiki.
  *
  * Presensi Kelas — Aplikasi Guru Gratis.
  *
@@ -19,7 +19,7 @@
 
 const CONFIG = Object.freeze({
   APP_NAME: 'Presensi Kelas',
-  APP_VERSION: '1.3.0',
+  APP_VERSION: '1.4.0',
   APP_DESCRIPTION: 'Presensi kelas cukup tap nama dari HP. Rekap per siswa dan per bulan tersusun sendiri di Spreadsheet milik Bapak/Ibu.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
@@ -140,6 +140,8 @@ function dispatchApiAction_(action, payload, pin) {
       return saveAttendance(input);
     case 'getMonthlyRecap':
       return getMonthlyRecap(input.bulan);
+    case 'getDashboard':
+      return getDashboard(input.bulan);
     case 'addStudentsBulk':
       return addStudentsBulk(input.text);
     case 'importStudents':
@@ -691,6 +693,112 @@ function getMonthlyRecap(bulan) {
   };
 }
 
+/**
+ * Agregat untuk tab Dashboard: ringkasan bulan berjalan, komposisi
+ * H/I/S/A, persentase hadir 10 pertemuan terakhir, dan daftar siswa
+ * yang perlu perhatian. Bulan kosong berarti bulan berjalan.
+ * Data kosong dikembalikan sebagai angka nol + daftar kosong, bukan error.
+ */
+function getDashboard(bulan) {
+  const cleanBulan = bulan ? validateMonthString_(bulan) : todayString_().slice(0, 7);
+  ensureReady_();
+  const students = listStudents_();
+  const studentById = {};
+  students.forEach(function(student) { studentById[student.id] = student; });
+
+  // Hanya catatan siswa yang masih ada dan statusnya dikenal yang dihitung.
+  const rows = readAttendanceRows_().filter(function(row) {
+    return studentById[row.id_siswa] && STATUS_LIST.indexOf(row.status) !== -1;
+  });
+
+  const monthRows = rows.filter(function(row) {
+    return row.tanggal.slice(0, 7) === cleanBulan;
+  });
+  const monthMeetings = {};
+  const composition = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+  const perStudent = {};
+  students.forEach(function(student) {
+    perStudent[student.id] = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+  });
+  monthRows.forEach(function(row) {
+    monthMeetings[row.tanggal + '|' + row.pertemuan] = true;
+    composition[row.status]++;
+    perStudent[row.id_siswa][row.status]++;
+  });
+  const totalCatatan = monthRows.length;
+
+  // 10 pertemuan terakhir (semua bulan), urut lama -> baru untuk grafik batang.
+  const meetingsByKey = {};
+  rows.forEach(function(row) {
+    const key = row.tanggal + '|' + row.pertemuan;
+    if (!meetingsByKey[key]) {
+      meetingsByKey[key] = { tanggal: row.tanggal, pertemuan: row.pertemuan, hadir: 0, total: 0 };
+    }
+    meetingsByKey[key].total++;
+    if (row.status === 'Hadir') meetingsByKey[key].hadir++;
+  });
+  const pertemuanTerakhir = Object.keys(meetingsByKey)
+    .map(function(key) { return meetingsByKey[key]; })
+    .sort(function(a, b) {
+      if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? -1 : 1;
+      return a.pertemuan.localeCompare(b.pertemuan);
+    })
+    .slice(-10)
+    .map(function(meeting) {
+      return {
+        tanggal: meeting.tanggal,
+        pertemuan: meeting.pertemuan,
+        hadir: meeting.hadir,
+        total: meeting.total,
+        persenHadir: meeting.total ? Math.round((meeting.hadir / meeting.total) * 1000) / 10 : 0
+      };
+    });
+
+  function attentionList(scoreOf) {
+    return students
+      .map(function(student) {
+        const count = perStudent[student.id];
+        return {
+          id: student.id,
+          nomor: student.nomor,
+          nama: student.nama,
+          hadir: count.Hadir,
+          izin: count.Izin,
+          sakit: count.Sakit,
+          alpa: count.Alpa,
+          izinSakit: count.Izin + count.Sakit,
+          totalTidakHadir: count.Izin + count.Sakit + count.Alpa
+        };
+      })
+      .filter(function(entry) { return scoreOf(entry) > 0; })
+      .sort(function(a, b) {
+        if (scoreOf(b) !== scoreOf(a)) return scoreOf(b) - scoreOf(a);
+        if (b.totalTidakHadir !== a.totalTidakHadir) return b.totalTidakHadir - a.totalTidakHadir;
+        return a.nomor - b.nomor;
+      })
+      .slice(0, 5);
+  }
+
+  return {
+    bulan: cleanBulan,
+    totalSiswa: students.length,
+    bulanIni: {
+      jumlahPertemuan: Object.keys(monthMeetings).length,
+      totalCatatan: totalCatatan,
+      hadir: composition.Hadir,
+      izin: composition.Izin,
+      sakit: composition.Sakit,
+      alpa: composition.Alpa,
+      rataRataKehadiran: totalCatatan
+        ? Math.round((composition.Hadir / totalCatatan) * 1000) / 10
+        : 0
+    },
+    pertemuanTerakhir: pertemuanTerakhir,
+    perhatianAlpa: attentionList(function(entry) { return entry.alpa; }),
+    perhatianIzinSakit: attentionList(function(entry) { return entry.izinSakit; })
+  };
+}
+
 /** Simpan pengaturan identitas dan PIN baru bila diisi. PIN saat ini wajib benar. */
 function saveSettings(payload, currentPin) {
   const input = payload || {};
@@ -879,6 +987,7 @@ function setupStartSheet_(sheet) {
     ['Satu salinan = satu kelas/mapel', 'Salinan Spreadsheet ini hanya untuk satu kelas atau satu mata pelajaran. Mengajar kelas lain? Buat salinan template baru untuk kelas tersebut.'],
     ['Mulai dari sini', '1. Buka aplikasi web. 2. Isi Pengaturan (sekolah, guru, kelas, mapel). 3. Ganti PIN bawaan 1234. 4. Coba presensi data contoh. 5. Hapus data contoh, lalu tempel daftar nama siswa asli di tab Siswa.'],
     ['Presensi harian', 'Pilih tanggal dan pertemuan, tap "Semua Hadir", ubah yang Izin/Sakit/Alpa, lalu Simpan. Menyimpan ulang pertemuan yang sama memperbarui data, bukan menggandakan.'],
+    ['Dashboard', 'Tab Dashboard menampilkan ringkasan bulan ini, grafik komposisi H/I/S/A, persentase hadir 10 pertemuan terakhir, dan siswa yang perlu perhatian.'],
     ['Rekap', 'Tab Rekap menyusun jumlah Hadir/Izin/Sakit/Alpa per siswa per bulan dan siap dicetak.'],
     ['Database', 'Data presensi tersimpan pada Spreadsheet ini, di akun Google pemilik salinan. Tidak dikirim ke server mana pun.'],
     ['Peringatan', 'Jangan mengubah nama sheet atau baris judul kolom. Jangan membagikan Spreadsheet berisi data siswa ke grup publik.'],
