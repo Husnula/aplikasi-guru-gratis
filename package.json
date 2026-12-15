@@ -1,0 +1,1 @@
+{"description":"Template repo 2 Aplikasi Guru Tiap Pekan berbasis Google Apps Script dan Spreadsheet","engines":{"node":">=18"},"name":"aplikasi-guru-gratis","private":true,"scripts":{"new-app":"node scripts/new-app.mjs","validate":"node scripts/validate-repo.mjs"},"type":"module","version":"0.1.0"}

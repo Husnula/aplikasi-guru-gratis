@@ -1,0 +1,49 @@
+name: Usulan aplikasi
+description: Usulkan aplikasi kecil untuk guru atau sekolah
+title: "[Usulan] "
+labels: ["usulan aplikasi"]
+body:
+  - type: input
+    id: nama
+    attributes:
+      label: Nama aplikasi yang diusulkan
+      placeholder: Contoh Agenda PR dan Tugas Kelas
+    validations:
+      required: true
+  - type: input
+    id: pengguna
+    attributes:
+      label: Pengguna utama
+      placeholder: Guru kelas, wali kelas, TU, perpustakaan, dan sebagainya
+    validations:
+      required: true
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah yang ingin diselesaikan
+      description: Ceritakan pekerjaan manual yang sekarang dilakukan
+    validations:
+      required: true
+  - type: textarea
+    id: fitur
+    attributes:
+      label: Maksimal lima fitur utama
+      description: Tulis fitur yang benar-benar wajib ada pada versi pertama
+    validations:
+      required: true
+  - type: textarea
+    id: hasil
+    attributes:
+      label: Hasil akhir yang dibutuhkan
+      description: Cetak, PDF, rekap, tautan, atau bentuk lain
+    validations:
+      required: true
+  - type: checkboxes
+    id: batas
+    attributes:
+      label: Batas seri aplikasi
+      options:
+        - label: Aplikasi ini dapat memakai database Spreadsheet milik pengguna
+          required: true
+        - label: Aplikasi ini tidak membutuhkan data siswa yang dikumpulkan secara terpusat
+          required: true

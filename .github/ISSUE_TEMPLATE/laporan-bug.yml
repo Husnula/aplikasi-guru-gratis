@@ -1,0 +1,47 @@
+name: Laporan bug
+description: Laporkan aplikasi yang tidak bekerja sebagaimana mestinya
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: aplikasi
+    attributes:
+      label: Nama aplikasi
+      placeholder: Contoh Presensi Kelas Tap Nama
+    validations:
+      required: true
+  - type: input
+    id: versi
+    attributes:
+      label: Versi aplikasi
+      description: Lihat nomor versi di bagian bawah aplikasi
+      placeholder: Contoh v1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah yang dilakukan
+      description: Tulis urutan klik atau isian sebelum masalah muncul
+    validations:
+      required: true
+  - type: textarea
+    id: hasil
+    attributes:
+      label: Hasil yang muncul
+      description: Tulis pesan error persisnya bila ada
+    validations:
+      required: true
+  - type: textarea
+    id: harapan
+    attributes:
+      label: Hasil yang diharapkan
+    validations:
+      required: true
+  - type: checkboxes
+    id: privasi
+    attributes:
+      label: Keamanan data
+      options:
+        - label: Saya tidak melampirkan kata sandi, data siswa asli, atau tautan Spreadsheet pribadi
+          required: true

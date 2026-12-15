@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Katalog aplikasi gratis untuk guru dan sekolah berbasis Google Apps Script dan Spreadsheet milik pengguna.">
+  <title>2 Aplikasi Guru Tiap Pekan</title>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --ink: #191917;
+      --muted: #5f5b52;
+      --orange: #d25421;
+      --yellow: #edb65c;
+      --green: #177245;
+      --border: 2px solid var(--ink);
+      --shadow: 5px 5px 0 var(--ink);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(237, 182, 92, .45), transparent 28rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 28px 0 18px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-weight: 800;
+    }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-right: 10px;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--yellow);
+      box-shadow: 3px 3px 0 var(--ink);
+      vertical-align: middle;
+    }
+    .brand a { text-decoration: none; }
+    .hero {
+      margin: 34px 0 26px;
+      padding: clamp(24px, 5vw, 52px);
+      border: var(--border);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 5px 10px;
+      border: var(--border);
+      border-radius: 999px;
+      background: var(--yellow);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 780px;
+      margin: 18px 0 12px;
+      font-size: clamp(2.2rem, 7vw, 4.8rem);
+      line-height: .98;
+      letter-spacing: -.045em;
+    }
+    .hero p {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.22rem);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+    .button.primary { background: var(--orange); color: #fff; }
+    .button.disabled {
+      opacity: .48;
+      pointer-events: none;
+      box-shadow: none;
+    }
+    .trust {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0 34px;
+    }
+    .trust article {
+      padding: 18px;
+      border: var(--border);
+      border-radius: var(--radius);
+      background: #fff8e8;
+    }
+    .trust strong { display: block; margin-bottom: 4px; }
+    .trust span { color: var(--muted); font-size: .94rem; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin: 10px 0 20px;
+    }
+    .search {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border: var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter {
+      min-height: 44px;
+      padding: 9px 14px;
+      border: var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .filter[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .result-note { color: var(--muted); margin: 0 0 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      padding-bottom: 44px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-height: 330px;
+      padding: 20px;
+      border: var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .number {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--yellow);
+      font-weight: 900;
+    }
+    .status {
+      padding: 4px 9px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #eef4ff;
+      font-size: .78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .status.ready { background: #dcf5e7; color: var(--green); }
+    .meta {
+      margin: 0 0 6px;
+      color: var(--orange);
+      font-size: .82rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.28rem; line-height: 1.2; }
+    .card p { margin: 0; color: var(--muted); }
+    .audience { margin-top: 14px !important; font-size: .92rem; }
+    .audience strong { color: var(--ink); }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: auto;
+      padding-top: 20px;
+    }
+    .card-actions .button { min-height: 42px; padding: 8px 10px; font-size: .92rem; }
+    .card-actions .wide { grid-column: 1 / -1; }
+    .empty {
+      display: none;
+      padding: 34px;
+      border: var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      text-align: center;
+    }
+    footer {
+      padding: 30px 0 42px;
+      border-top: var(--border);
+      color: var(--muted);
+    }
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .trust, .grid { grid-template-columns: 1fr; }
+      .brand { align-items: flex-start; }
+      .card { min-height: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand">
+      <a href="./"><span class="brand-mark" aria-hidden="true">2×</span>2 Aplikasi Guru Tiap Pekan</a>
+      <a href="panduan.html">Panduan Pasang</a>
+    </div>
+
+    <section class="hero">
+      <span class="eyebrow">Gratis untuk guru &amp; sekolah</span>
+      <h1>Aplikasi kecil yang langsung kepakai di sekolah.</h1>
+      <p>Dua aplikasi baru setiap pekan. Tinggal salin Spreadsheet-nya, lalu data tersimpan di Google Drive Bapak/Ibu sendiri — tanpa daftar akun baru dan tanpa membayar server.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#katalog">Lihat Katalog</a>
+        <a class="button" href="panduan.html">Cara Memasang</a>
+      </div>
+    </section>
+
+    <section class="trust" aria-label="Keunggulan">
+      <article><strong>Data milik pengguna</strong><span>Database berada di Spreadsheet dan Drive masing-masing guru/sekolah.</span></article>
+      <article><strong>Tanpa install</strong><span>Tidak perlu Node.js, hosting, atau aplikasi tambahan di HP.</span></article>
+      <article><strong>Bisa diubah</strong><span>Kode terbuka dengan lisensi MIT untuk kebutuhan pendidikan.</span></article>
+    </section>
+  </header>
+
+  <main class="wrap" id="katalog">
+    <div class="toolbar">
+      <label>
+        <span class="sr-only">Cari aplikasi</span>
+        <input class="search" id="search" type="search" placeholder="Cari presensi, sertifikat, perpustakaan..." autocomplete="off">
+      </label>
+      <div class="filters" aria-label="Filter kategori">
+        <button class="filter" type="button" data-filter="semua" aria-pressed="true">Semua</button>
+        <button class="filter" type="button" data-filter="guru" aria-pressed="false">Guru</button>
+        <button class="filter" type="button" data-filter="sekolah" aria-pressed="false">Sekolah</button>
+        <button class="filter" type="button" data-filter="tersedia" aria-pressed="false">Sudah Tersedia</button>
+      </div>
+    </div>
+
+    <p class="result-note" id="resultNote" aria-live="polite"></p>
+    <section class="grid" id="appGrid" aria-label="Daftar aplikasi"></section>
+    <section class="empty" id="emptyState">
+      <h2>Aplikasi tidak ditemukan</h2>
+      <p>Coba kata kunci atau filter lain.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Dibuat oleh <a href="https://pakhusnul.id">Pak Husnul</a> untuk guru dan sekolah Indonesia.</span>
+      <span>Data tetap di Google Drive pengguna.</span>
+    </div>
+  </footer>
+
+  <script>
+    /*
+      Isi demoUrl dan copyUrl setelah template aplikasi diterbitkan.
+      Ubah status menjadi "tersedia" hanya setelah tautan diuji dari akun Google lain.
+    */
+    const APPS = [
+      { number: 1, week: 1, day: "Senin", category: "guru", name: "Presensi Kelas Tap Nama", audience: "Guru kelas & guru mapel", description: "Tap status siswa, rekap kehadiran bulanan jadi otomatis dan siap cetak.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 2, week: 1, day: "Kamis", category: "sekolah", name: "Buku Tamu & Izin Siswa", audience: "Guru piket & TU", description: "Catat tamu dan siswa yang izin keluar, terlihat siapa yang belum kembali.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 3, week: 2, day: "Senin", category: "guru", name: "Generator Sertifikat Massal", audience: "Guru & panitia kegiatan", description: "Tempel daftar nama, sertifikat peserta dibuat menjadi PDF sekaligus.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 4, week: 2, day: "Kamis", category: "sekolah", name: "Inventaris & Peminjaman Alat", audience: "Laboran, TU & pengelola sarana", description: "Ketahui stok, kondisi, dan siapa yang sedang meminjam setiap alat.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 5, week: 3, day: "Senin", category: "guru", name: "Jurnal Mengajar Harian", audience: "Guru kelas & guru mapel", description: "Catat materi, kegiatan, refleksi, dan tindak lanjut setelah mengajar.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 6, week: 3, day: "Kamis", category: "sekolah", name: "Agenda & Penomoran Surat TU", audience: "TU & operator sekolah", description: "Nomor surat keluar dibuat berurutan dan disposisi mudah dilacak.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 7, week: 4, day: "Senin", category: "guru", name: "Rubrik Penilaian Cepat", audience: "Guru proyek, presentasi & praktik", description: "Tap level pada setiap kriteria, nilai akhir terhitung sendiri.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 8, week: 4, day: "Kamis", category: "sekolah", name: "Booking Ruangan & Lab", audience: "Sekolah & pengelola fasilitas", description: "Jadwal lab, aula, dan ruang multimedia tanpa bentrok.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 9, week: 5, day: "Senin", category: "guru", name: "Catatan Wali Kelas & Deskripsi Rapor", audience: "Wali kelas", description: "Catat kejadian selama semester dan susun deskripsi rapor dari bank kalimat.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 10, week: 5, day: "Kamis", category: "sekolah", name: "Perpustakaan Mini", audience: "Perpustakaan & pojok baca", description: "Katalog, peminjaman, pengembalian, dan daftar buku terlambat.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 11, week: 6, day: "Senin", category: "guru", name: "Pembagi Kelompok & Undian Nama", audience: "Semua guru", description: "Bagi kelompok dan undi nama secara adil, hasilnya tersimpan.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 12, week: 6, day: "Kamis", category: "sekolah", name: "Daftar Hadir Pelatihan & MGMP", audience: "Panitia pelatihan & komunitas guru", description: "Peserta mengisi form, rekap dan data sertifikat langsung rapi.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 13, week: 7, day: "Senin", category: "guru", name: "Rekap Setoran Hafalan", audience: "Guru tahfidz, PAI & madrasah", description: "Pantau antrean setoran, capaian, dan siswa yang perlu mengulang.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 14, week: 7, day: "Kamis", category: "sekolah", name: "Kas Kelas Transparan", audience: "Wali kelas, bendahara & OSIS", description: "Pemasukan, pengeluaran, saldo, dan laporan kas kelas yang terbuka.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 15, week: 8, day: "Senin", category: "guru", name: "Portofolio Siswa", audience: "Guru kelas & wali kelas", description: "Kumpulkan tautan karya siswa dalam satu halaman per siswa.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 16, week: 8, day: "Kamis", category: "sekolah", name: "Papan Pengumuman Digital Sekolah", audience: "Sekolah & TU", description: "Perbarui pengumuman dari HP untuk ditampilkan di layar sekolah.", status: "segera", demoUrl: "", copyUrl: "" }
+    ];
+
+    const grid = document.getElementById("appGrid");
+    const emptyState = document.getElementById("emptyState");
+    const resultNote = document.getElementById("resultNote");
+    const searchInput = document.getElementById("search");
+    const filterButtons = [...document.querySelectorAll("[data-filter]")];
+    let activeFilter = "semua";
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function actionButton(label, url, primary = false, wide = false) {
+      const classes = ["button", primary ? "primary" : "", wide ? "wide" : "", url ? "" : "disabled"].join(" ");
+      if (!url) return `<span class="${classes}" aria-disabled="true">${escapeHtml(label)}</span>`;
+      return `<a class="${classes}" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+    }
+
+    function matches(app, query) {
+      const haystack = [app.name, app.audience, app.description, app.category].join(" ").toLowerCase();
+      const categoryMatch =
+        activeFilter === "semua" ||
+        app.category === activeFilter ||
+        (activeFilter === "tersedia" && app.status === "tersedia");
+      return categoryMatch && haystack.includes(query);
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const visible = APPS.filter((app) => matches(app, query));
+
+      grid.innerHTML = visible.map((app) => `
+        <article class="card">
+          <div class="card-top">
+            <span class="number" aria-label="Aplikasi nomor ${app.number}">${String(app.number).padStart(2, "0")}</span>
+            <span class="status ${app.status === "tersedia" ? "ready" : ""}">${app.status === "tersedia" ? "Sudah tersedia" : "Segera"}</span>
+          </div>
+          <p class="meta">Pekan ${app.week} · ${escapeHtml(app.day)} · ${app.category === "guru" ? "Guru" : "Sekolah"}</p>
+          <h2>${escapeHtml(app.name)}</h2>
+          <p>${escapeHtml(app.description)}</p>
+          <p class="audience"><strong>Untuk:</strong> ${escapeHtml(app.audience)}</p>
+          <div class="card-actions">
+            ${actionButton("Lihat Demo", app.demoUrl)}
+            <a class="button" href="panduan.html">Panduan Pasang</a>
+            ${actionButton(app.copyUrl ? "Salin Spreadsheet" : "Template Segera", app.copyUrl, true, true)}
+          </div>
+        </article>
+      `).join("");
+
+      emptyState.style.display = visible.length ? "none" : "block";
+      resultNote.textContent = `Menampilkan ${visible.length} dari ${APPS.length} aplikasi.`;
+    }
+
+    searchInput.addEventListener("input", render);
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        filterButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

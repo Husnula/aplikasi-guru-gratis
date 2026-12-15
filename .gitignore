@@ -1,0 +1,19 @@
+# Sistem operasi dan editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node hanya dipakai untuk alat bantu repo
+node_modules/
+npm-debug.log*
+
+# Berkas lokal dan rahasia
+.env
+.env.*
+!.env.example
+*.local.*
+
+# Hasil kemasan
+*.zip
+dist/
