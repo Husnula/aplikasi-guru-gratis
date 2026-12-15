@@ -1,10 +1,12 @@
 /**
+ * Versi: 0.2.0 - Standar GASPro: setupDatabase, ALLOWALL, modal kustom tanpa dialog native.
+ *
  * Boilerplate 2 Aplikasi Guru Tiap Pekan
  *
  * Cara memakai:
  * 1. Salin berkas ini ke proyek Apps Script yang terikat pada Spreadsheet template.
  * 2. Salin Index.html ke proyek yang sama.
- * 3. Jalankan setupSpreadsheet() satu kali dari editor Apps Script.
+ * 3. Jalankan setupDatabase() satu kali dari editor Apps Script (tabel dibuat otomatis).
  * 4. Terbitkan sebagai aplikasi web.
  *
  * Boilerplate ini menyediakan CRUD sederhana pada sheet DATA.
@@ -14,7 +16,7 @@
 
 const CONFIG = Object.freeze({
   APP_NAME: '{{APP_NAME}}',
-  APP_VERSION: '0.1.0',
+  APP_VERSION: '0.2.0',
   APP_DESCRIPTION: 'Aplikasi gratis untuk guru dan sekolah dengan database Spreadsheet milik pengguna.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
@@ -76,7 +78,9 @@ function doGet() {
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
     .setTitle(CONFIG.APP_NAME)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    // ALLOWALL agar aplikasi bisa di-embed (Google Sites/pakhusnul.id) tanpa layar kosong.
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 /**
@@ -89,11 +93,11 @@ function include(filename) {
 }
 
 /**
- * Menyiapkan sheet, judul kolom, pengaturan awal, dan data contoh.
- * Fungsi ini aman dijalankan berulang: data dan pengaturan pengguna
- * yang sudah ada tidak ditimpa.
+ * Membuat database secara otomatis: sheet, judul kolom, pengaturan awal,
+ * dan data contoh. Idempoten — aman dijalankan berulang, data dan pengaturan
+ * pengguna yang sudah ada tidak ditimpa.
  */
-function setupSpreadsheet() {
+function setupDatabase() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
 
@@ -122,6 +126,11 @@ function setupSpreadsheet() {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Alias kompatibilitas nama lama; gunakan setupDatabase() untuk pemasangan baru. */
+function setupSpreadsheet() {
+  return setupDatabase();
 }
 
 /**
@@ -322,7 +331,7 @@ function getSpreadsheet_() {
 function getSheet_(name) {
   const sheet = getSpreadsheet_().getSheetByName(name);
   if (!sheet) {
-    throw new Error('Sheet "' + name + '" tidak ditemukan. Jalankan fungsi setupSpreadsheet dari editor Apps Script.');
+    throw new Error('Sheet "' + name + '" tidak ditemukan. Jalankan fungsi setupDatabase dari editor Apps Script.');
   }
   return sheet;
 }
@@ -338,7 +347,7 @@ function ensureReady_() {
   });
 
   if (!ready) {
-    setupSpreadsheet();
+    setupDatabase();
   }
 }
 

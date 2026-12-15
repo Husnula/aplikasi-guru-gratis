@@ -67,6 +67,8 @@ Panduan lengkapnya ada di [Membuat Aplikasi Baru](docs/membuat-aplikasi-baru.md)
 - Tidak mengumpulkan data siswa ke Spreadsheet pusat.
 - Tidak meminta data sensitif yang tidak diperlukan.
 
+Standar teknis lengkapnya (adaptasi GASPro) ada di [docs/standar-gaspro.md](docs/standar-gaspro.md).
+
 ## Privasi
 
 Aplikasi dalam repo ini dirancang agar data tetap berada di akun Google pengguna. Meski begitu, pengguna tetap bertanggung jawab atas siapa yang diberi akses ke Spreadsheet dan tautan aplikasi webnya. Baca [Catatan Privasi](docs/privasi.md) sebelum membagikan tautan yang berisi data siswa.

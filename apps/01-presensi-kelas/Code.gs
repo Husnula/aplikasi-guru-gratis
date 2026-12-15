@@ -1,4 +1,6 @@
 /**
+ * Versi: 1.1.0 - Standar GASPro: setupDatabase, ALLOWALL, modal kustom, pencarian siswa.
+ *
  * Presensi Kelas Tap Nama — seri 2 Aplikasi Guru Tiap Pekan.
  *
  * Satu salinan Spreadsheet = satu kelas / satu mata pelajaran.
@@ -7,13 +9,13 @@
  * Pasang dari kode sumber:
  * 1. Buat Spreadsheet baru, buka Ekstensi -> Apps Script.
  * 2. Salin berkas ini sebagai Code.gs dan Index.html ke proyek tersebut.
- * 3. Jalankan setupSpreadsheet() satu kali.
+ * 3. Jalankan setupDatabase() satu kali (tabel dibuat otomatis).
  * 4. Terbitkan sebagai aplikasi web (akses: hanya saya).
  */
 
 const CONFIG = Object.freeze({
   APP_NAME: 'Presensi Kelas Tap Nama',
-  APP_VERSION: '1.0.0',
+  APP_VERSION: '1.1.0',
   APP_DESCRIPTION: 'Presensi kelas cukup tap nama dari HP. Rekap per siswa dan per bulan tersusun sendiri di Spreadsheet milik Bapak/Ibu.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
@@ -59,7 +61,9 @@ function doGet() {
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
     .setTitle(CONFIG.APP_NAME)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    // ALLOWALL agar aplikasi bisa di-embed (Google Sites/pakhusnul.id) tanpa layar kosong.
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function include(filename) {
@@ -67,10 +71,11 @@ function include(filename) {
 }
 
 /**
- * Menyiapkan sheet, judul kolom, pengaturan awal, dan data contoh.
- * Aman dijalankan berulang; data contoh yang sudah dihapus tidak dibuat lagi.
+ * Membuat database secara otomatis: sheet, judul kolom, pengaturan awal,
+ * dan data contoh. Idempoten — aman dijalankan berulang, data pengguna yang
+ * sudah ada tidak ditimpa, dan data contoh yang sudah dihapus tidak dibuat lagi.
  */
-function setupSpreadsheet() {
+function setupDatabase() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -96,6 +101,11 @@ function setupSpreadsheet() {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Alias kompatibilitas nama lama; gunakan setupDatabase() untuk pemasangan baru. */
+function setupSpreadsheet() {
+  return setupDatabase();
 }
 
 /** Data awal halaman. PIN admin tidak pernah dikirim ke browser. */
@@ -723,7 +733,7 @@ function getSpreadsheet_() {
 function getSheet_(name) {
   const sheet = getSpreadsheet_().getSheetByName(name);
   if (!sheet) {
-    throw new Error('Sheet "' + name + '" tidak ditemukan. Jalankan fungsi setupSpreadsheet dari editor Apps Script.');
+    throw new Error('Sheet "' + name + '" tidak ditemukan. Jalankan fungsi setupDatabase dari editor Apps Script.');
   }
   return sheet;
 }
@@ -736,7 +746,7 @@ function ensureReady_() {
   const spreadsheet = getSpreadsheet_();
   const ready = [SHEETS.START, SHEETS.STUDENTS, SHEETS.ATTENDANCE, SHEETS.SETTINGS]
     .every(function(name) { return Boolean(spreadsheet.getSheetByName(name)); });
-  if (!ready) setupSpreadsheet();
+  if (!ready) setupDatabase();
 }
 
 function ensureHeaders_(sheet, headers) {

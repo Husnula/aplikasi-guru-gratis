@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Versi: 1.1.0 - Standar GASPro: modal kustom, pencarian/filter siswa, navigasi bawah HP, tanpa emoji/simbol ikon. -->
 <html lang="id">
 <head>
   <base target="_top">
@@ -349,6 +350,19 @@
       .topbar { align-items: flex-start; }
       .sticky-save-inner { grid-template-columns: 1fr; }
       .sticky-save .save-state { text-align: center; }
+      /* Navigasi bawah tetap di HP (menu <= 5, standar GASPro). */
+      .tabs {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 16;
+        margin: 0;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(250, 249, 245, .97);
+        border-top: var(--border);
+      }
+      .wrap { padding-bottom: 210px; }
+      .sticky-save { bottom: 84px; }
+      .toast { bottom: 190px; }
     }
     @media print {
       body { background: #fff; }
@@ -407,7 +421,7 @@
       </div>
 
       <div class="actions">
-        <button class="button yellow" id="allPresentButton" type="button">✓ Semua Hadir</button>
+        <button class="button yellow" id="allPresentButton" type="button">Semua Hadir</button>
         <button class="button" id="reloadAttendanceButton" type="button">Muat Ulang</button>
       </div>
 
@@ -419,7 +433,30 @@
         <div class="chip"><strong id="countBelum">0</strong><span>Belum</span></div>
       </div>
 
+      <div class="grid-2" style="margin-top:14px">
+        <div class="field">
+          <label for="attendanceSearch">Cari siswa</label>
+          <input class="input" id="attendanceSearch" type="search" placeholder="Ketik nama atau nomor..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="attendanceStatusFilter">Filter status</label>
+          <select class="select" id="attendanceStatusFilter">
+            <option value="">Semua status</option>
+            <option value="Belum">Belum ditandai</option>
+            <option>Hadir</option>
+            <option>Izin</option>
+            <option>Sakit</option>
+            <option>Alpa</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint" id="attendanceFilterInfo" style="margin:10px 0 0"></p>
+
       <div class="student-list" id="attendanceList"></div>
+      <div class="empty hidden" id="attendanceNoMatch">
+        <strong>Tidak ada siswa yang cocok.</strong><br>
+        Ubah kata pencarian atau filter statusnya.
+      </div>
       <div class="empty hidden" id="attendanceEmpty">
         <strong>Daftar siswa masih kosong.</strong><br>
         Buka tab <strong>Siswa</strong> untuk import dari Excel/CSV atau menempel daftar nama.
@@ -460,8 +497,8 @@
         <h2>Import data siswa dari Excel</h2>
         <p class="hint">Sudah punya daftar hadir atau buku induk? Unduh template, isi dari data yang ada, lalu import kembali. Kolomnya hanya Nomor, Nama Siswa, dan Keterangan — tanpa NISN/NIK.</p>
         <div class="actions">
-          <button class="button yellow" id="downloadTemplateButton" type="button">⬇ Unduh Template Excel</button>
-          <label class="button primary" for="importFile">⬆ Import dari Excel/CSV</label>
+          <button class="button yellow" id="downloadTemplateButton" type="button">Unduh Template Excel</button>
+          <label class="button primary" for="importFile">Import dari Excel/CSV</label>
           <input class="hidden" id="importFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt">
         </div>
         <p class="hint" style="margin-bottom:0">Berkas .xlsx, .xls, dan .csv dibaca langsung di browser Bapak/Ibu. Isi berkas tidak dikirim ke mana pun sebelum Bapak/Ibu menekan Simpan pada pratinjau.</p>
@@ -527,7 +564,15 @@
           <button class="button" id="addStudentButton" type="button">+ Tambah Satu Siswa</button>
           <button class="button danger hidden" id="clearDemoButton" type="button">Hapus Data Contoh</button>
         </div>
+        <div class="field" style="margin-top:14px">
+          <label for="studentSearch">Cari siswa</label>
+          <input class="input" id="studentSearch" type="search" placeholder="Ketik nama atau nomor..." autocomplete="off">
+        </div>
         <div class="student-list" id="studentManageList"></div>
+        <div class="empty hidden" id="studentNoMatch">
+          <strong>Tidak ada siswa yang cocok.</strong><br>
+          Ubah kata pencariannya.
+        </div>
         <div class="empty hidden" id="studentEmpty">
           <strong>Belum ada siswa.</strong><br>
           Import dari Excel/CSV atau tempel daftar nama di atas.
@@ -615,6 +660,23 @@
     </form>
   </div>
 
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <form class="modal" id="confirmForm">
+      <h2 id="confirmTitle">Konfirmasi</h2>
+      <p class="hint" id="confirmMessage"></p>
+      <div class="form-grid hidden" id="confirmPinField">
+        <div class="field">
+          <label for="confirmPin" id="confirmPinLabel">PIN admin</label>
+          <input class="input" id="confirmPin" type="password" inputmode="numeric" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="button" id="confirmCancel">Batal</button>
+        <button class="button primary" type="submit" id="confirmOk">Ya, Lanjutkan</button>
+      </div>
+    </form>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -638,6 +700,9 @@
       attendanceDirty: false,
       importRows: [],      // [{ nomor, nama, keterangan, ikut }]
       recap: null,
+      attendanceSearch: '',
+      attendanceStatusFilter: '',
+      studentSearch: '',
       activeTab: 'presensi',
       localMode: !(window.google && google.script && google.script.run)
     };
@@ -648,10 +713,11 @@
       'identity', 'pinNotice', 'localNotice', 'loading', 'versionLabel', 'toast',
       'panelPresensi', 'panelRekap', 'panelSiswa',
       'attendanceDate', 'attendanceMeeting', 'attendanceList', 'attendanceEmpty',
+      'attendanceSearch', 'attendanceStatusFilter', 'attendanceFilterInfo', 'attendanceNoMatch',
       'countHadir', 'countIzin', 'countSakit', 'countAlpa', 'countBelum',
       'stickySave', 'saveState', 'saveAttendanceButton',
       'recapMonth', 'recapInfo', 'recapTableWrap', 'recapEmpty', 'printHeader',
-      'studentCount', 'studentManageList', 'studentEmpty', 'clearDemoButton',
+      'studentCount', 'studentManageList', 'studentEmpty', 'studentSearch', 'studentNoMatch', 'clearDemoButton',
       'bulkNames', 'importFile', 'importPreview', 'importSummary',
       'importWarning', 'importPreviewBody', 'importPinField', 'importPin'
     ].forEach(function(id) { el[id] = document.getElementById(id); });
@@ -670,6 +736,44 @@
       window.clearTimeout(showToast.timer);
       showToast.timer = window.setTimeout(function() { el.toast.className = 'toast'; }, 4200);
     }
+
+    // Modal konfirmasi/PIN kustom (standar GASPro: tanpa dialog native).
+    // Mengembalikan Promise: null bila batal; string PIN bila pinLabel diisi; true bila tanpa PIN.
+    let confirmResolver = null;
+    function askConfirm(options) {
+      document.getElementById('confirmTitle').textContent = options.title || 'Konfirmasi';
+      document.getElementById('confirmMessage').textContent = options.message || '';
+      const pinField = document.getElementById('confirmPinField');
+      const pinInput = document.getElementById('confirmPin');
+      pinField.classList.toggle('hidden', !options.pinLabel);
+      document.getElementById('confirmPinLabel').textContent = options.pinLabel || 'PIN admin';
+      pinInput.value = '';
+      const okButton = document.getElementById('confirmOk');
+      okButton.textContent = options.confirmText || 'Ya, Lanjutkan';
+      okButton.className = 'button ' + (options.danger ? 'danger' : 'primary');
+      document.getElementById('confirmModal').classList.add('show');
+      (options.pinLabel ? pinInput : okButton).focus();
+      return new Promise(function(resolve) { confirmResolver = resolve; });
+    }
+    function closeConfirm(result) {
+      document.getElementById('confirmModal').classList.remove('show');
+      if (confirmResolver) { const resolve = confirmResolver; confirmResolver = null; resolve(result); }
+    }
+    document.getElementById('confirmCancel').addEventListener('click', function() { closeConfirm(null); });
+    document.getElementById('confirmForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const pinField = document.getElementById('confirmPinField');
+      if (!pinField.classList.contains('hidden')) {
+        const pin = document.getElementById('confirmPin').value.trim();
+        if (!pin) { showToast('Isi PIN admin terlebih dahulu.', true); return; }
+        closeConfirm(pin);
+      } else {
+        closeConfirm(true);
+      }
+    });
+    document.getElementById('confirmModal').addEventListener('click', function(event) {
+      if (event.target === event.currentTarget) closeConfirm(null);
+    });
 
     function setBusy(button, busy, busyText) {
       if (!button) return;
@@ -1174,7 +1278,7 @@
           : 'Belum disimpan · semua siswa sudah ditandai';
         el.saveState.className = 'save-state';
       } else if (state.attendanceSaved) {
-        el.saveState.textContent = '✓ Presensi pertemuan ini sudah tersimpan';
+        el.saveState.textContent = 'Presensi pertemuan ini sudah tersimpan';
         el.saveState.className = 'save-state saved';
       } else {
         el.saveState.textContent = 'Pertemuan ini belum ada presensi tersimpan';
@@ -1182,9 +1286,29 @@
       }
     }
 
+    function studentMatchesSearch(student, query) {
+      if (!query) return true;
+      const haystack = (student.nama + ' ' + student.nomor + ' ' + (student.keterangan || '')).toLowerCase();
+      return haystack.indexOf(query.toLowerCase()) !== -1;
+    }
+
     function renderAttendanceList() {
       el.attendanceEmpty.classList.toggle('hidden', state.students.length > 0);
-      el.attendanceList.innerHTML = state.students.map(function(student) {
+      // Pencarian + filter status; hitungan ringkasan tetap untuk seluruh kelas.
+      const visibleStudents = state.students.filter(function(student) {
+        if (!studentMatchesSearch(student, state.attendanceSearch)) return false;
+        if (!state.attendanceStatusFilter) return true;
+        const record = state.attendance[student.id];
+        const status = record && record.status ? record.status : 'Belum';
+        return status === state.attendanceStatusFilter;
+      });
+      el.attendanceNoMatch.classList.toggle('hidden',
+        !(state.students.length && !visibleStudents.length));
+      el.attendanceFilterInfo.textContent = state.students.length &&
+        visibleStudents.length !== state.students.length
+        ? 'Menampilkan ' + visibleStudents.length + ' dari ' + state.students.length + ' siswa.'
+        : '';
+      el.attendanceList.innerHTML = visibleStudents.map(function(student) {
         const record = state.attendance[student.id] || { status: '', catatan: '' };
         const buttons = STATUS_OPTIONS.map(function(option) {
           return '<button class="status-button" type="button" data-student-id="' + escapeHtml(student.id) +
@@ -1213,7 +1337,12 @@
       el.studentCount.textContent = state.students.length ? '(' + state.students.length + ' siswa)' : '';
       el.studentEmpty.classList.toggle('hidden', state.students.length > 0);
       el.clearDemoButton.classList.toggle('hidden', !state.adaDataContoh);
-      el.studentManageList.innerHTML = state.students.map(function(student) {
+      const visibleStudents = state.students.filter(function(student) {
+        return studentMatchesSearch(student, state.studentSearch);
+      });
+      el.studentNoMatch.classList.toggle('hidden',
+        !(state.students.length && !visibleStudents.length));
+      el.studentManageList.innerHTML = visibleStudents.map(function(student) {
         return '<article class="manage-row">' +
           '<div class="student-head" style="margin:0">' +
             '<span class="student-number">' + escapeHtml(student.nomor) + '</span>' +
@@ -1511,10 +1640,14 @@
           showToast('Isi PIN admin untuk mengganti seluruh daftar siswa.', true);
           return;
         }
-        if (!window.confirm('Ganti seluruh daftar siswa dengan ' + selected.length +
-            ' siswa dari berkas ini? Siswa yang tidak ada di berkas akan dihapus beserta presensinya.')) {
-          return;
-        }
+        const confirmed = await askConfirm({
+          title: 'Ganti seluruh daftar siswa?',
+          message: 'Daftar siswa diganti dengan ' + selected.length +
+            ' siswa dari berkas ini. Siswa yang tidak ada di berkas akan dihapus beserta presensinya.',
+          confirmText: 'Ya, Ganti Daftar',
+          danger: true
+        });
+        if (!confirmed) return;
       }
 
       const button = document.getElementById('saveImportButton');
@@ -1589,6 +1722,18 @@
       renderAttendanceList();
     });
     el.saveAttendanceButton.addEventListener('click', saveAttendance);
+    el.attendanceSearch.addEventListener('input', function() {
+      state.attendanceSearch = el.attendanceSearch.value.trim();
+      renderAttendanceList();
+    });
+    el.attendanceStatusFilter.addEventListener('change', function() {
+      state.attendanceStatusFilter = el.attendanceStatusFilter.value;
+      renderAttendanceList();
+    });
+    el.studentSearch.addEventListener('input', function() {
+      state.studentSearch = el.studentSearch.value.trim();
+      renderStudentManageList();
+    });
 
     el.attendanceList.addEventListener('click', function(event) {
       const button = event.target.closest('.status-button');
@@ -1677,7 +1822,13 @@
         openStudentForm(student);
         return;
       }
-      const pin = window.prompt('Menghapus siswa juga menghapus seluruh presensinya.\nMasukkan PIN admin untuk menghapus "' + student.nama + '":');
+      const pin = await askConfirm({
+        title: 'Hapus siswa "' + student.nama + '"?',
+        message: 'Menghapus siswa juga menghapus seluruh catatan presensinya. Tindakan ini tidak dapat dibatalkan.',
+        pinLabel: 'PIN admin untuk menghapus',
+        confirmText: 'Ya, Hapus Siswa',
+        danger: true
+      });
       if (pin === null) return;
       setBusy(button, true, 'Menghapus...');
       try {
@@ -1693,9 +1844,14 @@
 
     el.clearDemoButton.addEventListener('click', async function(event) {
       const button = event.currentTarget;
-      const pin = window.prompt('Masukkan PIN admin untuk menghapus data contoh:');
+      const pin = await askConfirm({
+        title: 'Hapus data contoh?',
+        message: 'Semua siswa contoh beserta presensi contohnya akan dihapus. Data asli tidak ikut terhapus.',
+        pinLabel: 'PIN admin untuk menghapus data contoh',
+        confirmText: 'Ya, Hapus Data Contoh',
+        danger: true
+      });
       if (pin === null) return;
-      if (!window.confirm('Hapus semua siswa contoh beserta presensi contohnya? Data asli tidak ikut terhapus.')) return;
       setBusy(button, true, 'Menghapus...');
       try {
         const result = await callServer('clearDemoData', pin.trim());

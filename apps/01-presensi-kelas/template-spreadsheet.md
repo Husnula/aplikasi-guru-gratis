@@ -19,7 +19,7 @@ Selama status di bawah belum berubah, aplikasi **belum** boleh diklaim bisa disa
    ke manifest proyek (runtime V8, zona waktu `Asia/Jakarta`,
    `executeAs: USER_DEPLOYING`, akses `MYSELF`,
    izin hanya `spreadsheets.currentonly`).
-3. Jalankan `setupSpreadsheet()` satu kali dari editor dan setujui izinnya.
+3. Jalankan `setupDatabase()` satu kali dari editor dan setujui izinnya.
    Pastikan sheet `MULAI DI SINI`, `SISWA`, `PRESENSI`, dan `PENGATURAN`
    terbentuk, berisi 8 siswa contoh dan 2 pertemuan contoh.
 4. **Deploy → New deployment → Web app** dengan akses *Only myself*.
@@ -35,7 +35,7 @@ Selama status di bawah belum berubah, aplikasi **belum** boleh diklaim bisa disa
    - import berkas `.csv` contoh [`template-import-siswa.csv`](template-import-siswa.csv);
    - tempel daftar nama, tambah/ubah/hapus satu siswa;
    - rekap bulan ini tampil dan cetak rekap terbaca rapi;
-   - hapus data contoh, jalankan `setupSpreadsheet()` lagi, pastikan data
+   - hapus data contoh, jalankan `setupDatabase()` lagi, pastikan data
      contoh **tidak** muncul kembali — lalu buat ulang template dari awal
      agar salinan guru tetap menerima data contoh. (Template yang diterbitkan
      harus dalam keadaan baru: data contoh ada, PIN masih `1234`,

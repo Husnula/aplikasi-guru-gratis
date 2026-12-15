@@ -30,7 +30,7 @@ Untuk pemakaian manual:
 2. Buat Spreadsheet template baru.
 3. Buka **Ekstensi → Apps Script**.
 4. Salin isi `Code.gs` dan `Index.html`.
-5. Jalankan `setupSpreadsheet()` satu kali.
+5. Jalankan `setupDatabase()` satu kali.
 6. Terbitkan sebagai aplikasi web.
 
 ## Bagian yang harus disesuaikan

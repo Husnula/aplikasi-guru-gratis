@@ -1,5 +1,12 @@
 # Changelog — Presensi Kelas Tap Nama
 
+## [1.1.0] - Belum dirilis
+
+### Diubah
+
+- Standar GASPro diterapkan: `setupDatabase()` menjadi fungsi setup kanonis (alias `setupSpreadsheet()` tetap ada), `doGet` memakai `ALLOWALL` agar bisa di-embed, dialog native diganti modal kustom + toast, simbol panah/centang di UI dihilangkan, navigasi bawah tetap di HP.
+- Pencarian siswa di tab Presensi dan Siswa, plus filter status presensi (termasuk Belum ditandai).
+
 ## [1.0.0] - Belum dirilis
 
 ### Ditambahkan

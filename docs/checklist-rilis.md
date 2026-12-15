@@ -14,7 +14,7 @@ Satu aplikasi belum siap dibagikan hanya karena kodenya berjalan.
 
 ## Spreadsheet dan Apps Script
 
-- [ ] Fungsi `setupSpreadsheet` dapat dijalankan berulang tanpa merusak data.
+- [ ] Fungsi `setupDatabase` dapat dijalankan berulang tanpa merusak data.
 - [ ] Nama sheet dan judul kolom sesuai kode.
 - [ ] Izin OAuth seminimal mungkin.
 - [ ] PIN bawaan tidak dikirim ke browser.

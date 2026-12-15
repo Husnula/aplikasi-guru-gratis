@@ -2,6 +2,8 @@
 
 Panduan ini untuk pengembang seri **2 Aplikasi Guru Tiap Pekan**.
 
+Standar wajib tiap aplikasi (adaptasi GASPro: `setupDatabase()`, ALLOWALL, tanpa dialog native/emoji, pencarian/filter, statistik, uji mock) ada di [Standar GASPro](standar-gaspro.md). Baca dan ikuti checklist-nya sebelum membangun.
+
 ## 1. Buat folder dari boilerplate
 
 ```bash
@@ -16,9 +18,9 @@ NN-nama-aplikasi-dengan-tanda-hubung
 
 Contoh: `01-presensi-kelas`, `02-buku-tamu-izin-siswa`.
 
-## 2. Tentukan batas MVP
+## 2. Tentukan batas MVP (PRD singkat)
 
-Tulis dulu di README aplikasi:
+Sebelum menulis kode, tulis PRD singkat di README aplikasi:
 
 - Siapa pengguna utamanya?
 - Masalah apa yang selesai dalam satu kali pakai?
@@ -76,7 +78,7 @@ Boilerplate sengaja berupa satu `Code.gs` dan satu `Index.html` agar mudah disal
 1. Buat Spreadsheet baru dari akun pengembang.
 2. Buka **Ekstensi → Apps Script**.
 3. Salin `Code.gs` dan `Index.html`.
-4. Jalankan fungsi `setupSpreadsheet` satu kali.
+4. Jalankan fungsi `setupDatabase` satu kali.
 5. Periksa sheet, data contoh, dan pengaturan.
 6. Terbitkan deployment demo dengan data fiktif.
 7. Buat tautan salin template dari URL Spreadsheet.

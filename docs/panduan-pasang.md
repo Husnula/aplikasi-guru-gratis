@@ -51,7 +51,7 @@ Periksa hal berikut:
 1. Apakah Anda masuk dengan akun Google yang sama dengan pemilik Spreadsheet?
 2. Apakah deployment sudah dibuat sebagai **Aplikasi web**?
 3. Apakah akses deployment tidak lebih terbatas daripada orang yang membuka tautan?
-4. Apakah fungsi `setupSpreadsheet` sudah pernah dijalankan dari editor Apps Script?
+4. Apakah fungsi `setupDatabase` sudah pernah dijalankan dari editor Apps Script?
 5. Coba buat deployment baru dan gunakan URL terbarunya.
 
 Bila masih gagal, catat nama aplikasi, versi, langkah terakhir, dan pesan errornya. Jangan mengirim kata sandi atau tautan Spreadsheet pribadi saat meminta bantuan.

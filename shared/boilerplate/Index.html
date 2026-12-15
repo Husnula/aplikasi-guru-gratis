@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Versi: 0.2.0 - Standar GASPro: modal kustom tanpa dialog native/emoji, pencarian + filter, statistik. -->
 <html lang="id">
 <head>
   <base target="_top">
@@ -29,6 +30,7 @@
     }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
+    .hidden { display: none !important; }
     .wrap { width: min(1040px, calc(100% - 28px)); margin: 0 auto; padding: 22px 0 40px; }
     .topbar {
       display: flex;
@@ -377,6 +379,23 @@
     </form>
   </div>
 
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <form class="modal" id="confirmForm">
+      <h2 id="confirmTitle">Konfirmasi</h2>
+      <p class="hint" id="confirmMessage"></p>
+      <div class="form-grid hidden" id="confirmPinField">
+        <div class="field">
+          <label for="confirmPin" id="confirmPinLabel">PIN admin</label>
+          <input class="input" id="confirmPin" type="password" inputmode="numeric" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="button" id="confirmCancel">Batal</button>
+        <button class="button primary" type="submit" id="confirmOk">Ya, Lanjutkan</button>
+      </div>
+    </form>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -390,7 +409,7 @@
     const localDemo = {
       app: {
         name: document.title,
-        version: '0.1.0',
+        version: '0.2.0',
         description: 'Aplikasi gratis untuk guru dan sekolah dengan database Spreadsheet milik pengguna.',
         seriesName: '2 Aplikasi Guru Tiap Pekan',
         footerLabel: 'pakhusnul.id',
@@ -582,6 +601,44 @@
       }
     }
 
+    // Modal konfirmasi/PIN kustom (standar GASPro: tanpa dialog native).
+    // Mengembalikan Promise: null bila batal; string PIN bila pinLabel diisi; true bila tanpa PIN.
+    let confirmResolver = null;
+    function askConfirm(options) {
+      document.getElementById('confirmTitle').textContent = options.title || 'Konfirmasi';
+      document.getElementById('confirmMessage').textContent = options.message || '';
+      const pinField = document.getElementById('confirmPinField');
+      const pinInput = document.getElementById('confirmPin');
+      pinField.classList.toggle('hidden', !options.pinLabel);
+      document.getElementById('confirmPinLabel').textContent = options.pinLabel || 'PIN admin';
+      pinInput.value = '';
+      const okButton = document.getElementById('confirmOk');
+      okButton.textContent = options.confirmText || 'Ya, Lanjutkan';
+      okButton.className = 'button ' + (options.danger ? 'danger' : 'primary');
+      document.getElementById('confirmModal').classList.add('show');
+      (options.pinLabel ? pinInput : okButton).focus();
+      return new Promise((resolve) => { confirmResolver = resolve; });
+    }
+    function closeConfirm(result) {
+      document.getElementById('confirmModal').classList.remove('show');
+      if (confirmResolver) { const resolve = confirmResolver; confirmResolver = null; resolve(result); }
+    }
+    document.getElementById('confirmCancel').addEventListener('click', () => closeConfirm(null));
+    document.getElementById('confirmForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const pinField = document.getElementById('confirmPinField');
+      if (!pinField.classList.contains('hidden')) {
+        const pin = document.getElementById('confirmPin').value.trim();
+        if (!pin) { showToast('Isi PIN admin terlebih dahulu.', true); return; }
+        closeConfirm(pin);
+      } else {
+        closeConfirm(true);
+      }
+    });
+    document.getElementById('confirmModal').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeConfirm(null);
+    });
+
     function openModal(id) {
       document.getElementById(id).classList.add('show');
       const firstInput = document.querySelector('#' + id + ' input, #' + id + ' textarea, #' + id + ' select');
@@ -638,7 +695,13 @@
         return;
       }
 
-      if (!window.confirm('Hapus data "' + item.nama + '"? Tindakan ini tidak dapat dibatalkan.')) return;
+      const confirmed = await askConfirm({
+        title: 'Hapus data "' + item.nama + '"?',
+        message: 'Tindakan ini tidak dapat dibatalkan.',
+        confirmText: 'Ya, Hapus Data',
+        danger: true
+      });
+      if (!confirmed) return;
       setBusy(button, true, 'Menghapus...');
       try {
         await callServer('deleteItem', item.id);
@@ -711,9 +774,14 @@
 
     document.getElementById('clearDemoButton').addEventListener('click', async (event) => {
       const button = event.currentTarget;
-      const pin = window.prompt('Masukkan PIN admin untuk menghapus data contoh:');
+      const pin = await askConfirm({
+        title: 'Hapus data contoh?',
+        message: 'Semua data contoh akan dihapus. Data asli tidak ikut terhapus.',
+        pinLabel: 'PIN admin untuk menghapus data contoh',
+        confirmText: 'Ya, Hapus Data Contoh',
+        danger: true
+      });
       if (pin === null) return;
-      if (!window.confirm('Hapus semua data contoh? Data asli tidak ikut terhapus.')) return;
 
       setBusy(button, true, 'Menghapus...');
       try {

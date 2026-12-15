@@ -27,9 +27,9 @@ Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daft
 
 ### Import siswa dari Excel (alur lengkap)
 
-1. Di tab **Siswa**, klik **⬇ Unduh Template Excel**. Berkas `template-import-siswa.xlsx` terunduh dengan sheet *Data Siswa* (kolom **Nomor**, **Nama Siswa**, **Keterangan**) dan sheet *Petunjuk*.
+1. Di tab **Siswa**, klik **Unduh Template Excel**. Berkas `template-import-siswa.xlsx` terunduh dengan sheet *Data Siswa* (kolom **Nomor**, **Nama Siswa**, **Keterangan**) dan sheet *Petunjuk*.
 2. Isi dari daftar hadir atau buku induk sekolah. Kolom Nomor dan Keterangan boleh dikosongkan. **Jangan** menambahkan NISN, NIK, atau data sensitif lain — aplikasi ini tidak membutuhkannya.
-3. Simpan berkas, kembali ke aplikasi, klik **⬆ Import dari Excel/CSV**, pilih berkasnya. Berkas `.xlsx`, `.xls`, dan `.csv` diterima; isinya dibaca di browser Bapak/Ibu dan belum dikirim ke mana pun.
+3. Simpan berkas, kembali ke aplikasi, klik **Import dari Excel/CSV**, pilih berkasnya. Berkas `.xlsx`, `.xls`, dan `.csv` diterima; isinya dibaca di browser Bapak/Ibu dan belum dikirim ke mana pun.
 4. Periksa **pratinjau**: jumlah siswa terbaca, tanda nama yang sudah ada/duplikat, dan hilangkan centang pada baris yang tidak ingin ikut.
 5. Pilih mode:
    - **Tambahkan ke daftar** — nama yang sudah ada dilewati. Cocok untuk siswa baru/pindahan.
@@ -45,7 +45,7 @@ Catatan teknis: template `.xlsx` dibuat langsung di browser memakai pustaka Shee
 1. Buat Spreadsheet baru, buka **Ekstensi → Apps Script**.
 2. Salin [`Code.gs`](Code.gs) dan [`Index.html`](Index.html) ke proyek tersebut.
 3. Salin isi [`appsscript.json`](appsscript.json) ke manifest proyek (aktifkan tampilan berkas manifest di pengaturan editor bila belum terlihat).
-4. Jalankan fungsi `setupSpreadsheet()` satu kali dan setujui izinnya.
+4. Jalankan fungsi `setupDatabase()` satu kali dan setujui izinnya.
 5. **Deploy → New deployment → Web app**, akses *Only myself*, lalu buka URL-nya.
 6. Langkah menerbitkan template siap salin dan demo ada di [`template-spreadsheet.md`](template-spreadsheet.md).
 
