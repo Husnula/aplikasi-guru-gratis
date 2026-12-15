@@ -41,7 +41,7 @@ body:
   - type: checkboxes
     id: batas
     attributes:
-      label: Batas seri aplikasi
+      label: Batas aplikasi
       options:
         - label: Aplikasi ini dapat memakai database Spreadsheet milik pengguna
           required: true

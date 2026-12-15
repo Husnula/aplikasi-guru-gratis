@@ -3,7 +3,7 @@
 Isi berkas ini setelah template Spreadsheet diterbitkan dan diuji dari akun Google lain.
 Selama status di bawah belum berubah, aplikasi **belum** boleh diklaim bisa disalin guru.
 
-- **Versi:** 1.0.0
+- **Versi:** 1.1.1
 - **Status:** Belum diterbitkan
 - **Tautan demo:** Belum tersedia
 - **Tautan salin Spreadsheet:** Belum tersedia
@@ -13,7 +13,7 @@ Selama status di bawah belum berubah, aplikasi **belum** boleh diklaim bisa disa
 ## Langkah membuat template Spreadsheet dari kode ini
 
 1. Masuk ke akun Google penerbit, buat Spreadsheet baru bernama
-   **Template Presensi Kelas Tap Nama — 2 Aplikasi Guru Tiap Pekan**.
+   **Template Presensi Kelas Tap Nama — Aplikasi Guru Gratis**.
 2. Buka **Ekstensi → Apps Script**, salin isi [`Code.gs`](Code.gs) dan
    [`Index.html`](Index.html), lalu salin [`appsscript.json`](appsscript.json)
    ke manifest proyek (runtime V8, zona waktu `Asia/Jakarta`,

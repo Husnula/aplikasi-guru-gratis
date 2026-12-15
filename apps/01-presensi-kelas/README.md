@@ -1,6 +1,6 @@
 # Presensi Kelas Tap Nama
 
-Aplikasi presensi kelas gratis untuk guru, bagian dari seri **2 Aplikasi Guru Tiap Pekan**. Presensi satu kelas cukup tap nama dari HP — tap **Semua Hadir**, ubah yang Izin/Sakit/Alpa, simpan. Rekap per siswa dan per bulan tersusun sendiri dan siap dicetak.
+Aplikasi presensi kelas gratis untuk guru, bagian dari **Aplikasi Guru Gratis**. Presensi satu kelas cukup tap nama dari HP — tap **Semua Hadir**, ubah yang Izin/Sakit/Alpa, simpan. Rekap per siswa dan per bulan tersusun sendiri dan siap dicetak.
 
 Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daftar akun baru, tidak ada server yang harus dibayar, dan data siswa tidak dikirim ke mana pun.
 
@@ -82,4 +82,4 @@ Jangan mengubah nama sheet atau baris judul kolom.
 
 MIT — bebas dipakai dan diubah untuk kebutuhan pendidikan. Lihat [`../../LICENSE`](../../LICENSE).
 
-Bagian dari seri **2 Aplikasi Guru Tiap Pekan** · [pakhusnul.id](https://pakhusnul.id)
+Bagian dari **Aplikasi Guru Gratis** · [pakhusnul.id](https://pakhusnul.id)

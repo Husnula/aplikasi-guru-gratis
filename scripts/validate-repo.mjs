@@ -183,7 +183,7 @@ async function validateCatalog() {
   }
 
   if (apps.length !== 16) {
-    warnings.push(`Katalog berisi ${apps.length} aplikasi; roadmap awal berisi 16 aplikasi.`);
+    warnings.push(`Katalog berisi ${apps.length} aplikasi; katalog awal berisi 16 aplikasi.`);
   }
 
   const numbers = new Set();
@@ -272,7 +272,7 @@ for (const entry of appEntries) {
 
 await scanForSecrets();
 
-console.log('\nValidasi repo 2 Aplikasi Guru Tiap Pekan');
+console.log('\nValidasi repo Aplikasi Guru Gratis');
 console.log(`- Folder aplikasi terdeteksi: ${appCount}`);
 console.log(`- Peringatan: ${warnings.length}`);
 warnings.forEach((warning) => console.log(`  ! ${warning}`));

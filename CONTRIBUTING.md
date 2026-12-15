@@ -12,7 +12,7 @@ Terima kasih sudah ingin membantu guru dan sekolah Indonesia.
 
 ## Sebelum membuat aplikasi baru
 
-Aplikasi dalam seri ini dibatasi agar mudah dipasang dan dirawat:
+Aplikasi dalam repo ini dibatasi agar mudah dipasang dan dirawat:
 
 - Maksimal 5 fitur utama.
 - Satu peran pengguna utama.

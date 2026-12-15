@@ -24,7 +24,7 @@ Panduan ini untuk guru dan petugas sekolah. Tidak perlu bisa coding.
     - **Siapa saja yang memiliki tautan** hanya untuk form atau halaman yang memang perlu dibuka orang lain.
 11. Klik **Terapkan**.
 12. Google mungkin menampilkan layar otorisasi. Pilih akun yang sama dengan pemilik Spreadsheet.
-13. Bila muncul peringatan aplikasi belum terverifikasi, klik **Lanjutan**, lalu lanjutkan hanya bila Spreadsheet ini memang berasal dari katalog resmi seri ini.
+13. Bila muncul peringatan aplikasi belum terverifikasi, klik **Lanjutan**, lalu lanjutkan hanya bila Spreadsheet ini memang berasal dari katalog resmi Aplikasi Guru Gratis.
 14. Salin URL aplikasi web yang diberikan Google dan simpan di tempat yang mudah ditemukan.
 
 ## Setelah aplikasi terbuka

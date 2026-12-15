@@ -1,6 +1,6 @@
 # {{APP_NAME}}
 
-Boilerplate aplikasi Google Apps Script untuk seri **2 Aplikasi Guru Tiap Pekan**.
+Boilerplate aplikasi Google Apps Script untuk **Aplikasi Guru Gratis**.
 
 Boilerplate ini menyediakan:
 

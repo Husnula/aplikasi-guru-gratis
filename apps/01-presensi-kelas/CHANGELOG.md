@@ -1,5 +1,11 @@
 # Changelog — Presensi Kelas Tap Nama
 
+## [1.1.1] - Belum dirilis
+
+### Diubah
+
+- Nama publik menjadi **Aplikasi Guru Gratis** pada tampilan aplikasi dan dokumen.
+
 ## [1.1.0] - Belum dirilis
 
 ### Diubah

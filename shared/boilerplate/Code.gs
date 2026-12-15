@@ -1,7 +1,7 @@
 /**
- * Versi: 0.2.0 - Standar GASPro: setupDatabase, ALLOWALL, modal kustom tanpa dialog native.
+ * Versi: 0.2.1 - Nama publik Aplikasi Guru Gratis.
  *
- * Boilerplate 2 Aplikasi Guru Tiap Pekan
+ * Boilerplate Aplikasi Guru Gratis
  *
  * Cara memakai:
  * 1. Salin berkas ini ke proyek Apps Script yang terikat pada Spreadsheet template.
@@ -16,11 +16,11 @@
 
 const CONFIG = Object.freeze({
   APP_NAME: '{{APP_NAME}}',
-  APP_VERSION: '0.2.0',
+  APP_VERSION: '0.2.1',
   APP_DESCRIPTION: 'Aplikasi gratis untuk guru dan sekolah dengan database Spreadsheet milik pengguna.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
-  SERIES_NAME: '2 Aplikasi Guru Tiap Pekan',
+  SERIES_NAME: 'Aplikasi Guru Gratis',
   DEFAULT_ADMIN_PIN: '1234'
 });
 

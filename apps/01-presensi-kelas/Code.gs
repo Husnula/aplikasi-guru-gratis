@@ -1,7 +1,7 @@
 /**
- * Versi: 1.1.0 - Standar GASPro: setupDatabase, ALLOWALL, modal kustom, pencarian siswa.
+ * Versi: 1.1.1 - Nama publik Aplikasi Guru Gratis.
  *
- * Presensi Kelas Tap Nama — seri 2 Aplikasi Guru Tiap Pekan.
+ * Presensi Kelas Tap Nama — Aplikasi Guru Gratis.
  *
  * Satu salinan Spreadsheet = satu kelas / satu mata pelajaran.
  * Mengajar kelas lain? Buat salinan template terpisah untuk kelas itu.
@@ -15,11 +15,11 @@
 
 const CONFIG = Object.freeze({
   APP_NAME: 'Presensi Kelas Tap Nama',
-  APP_VERSION: '1.1.0',
+  APP_VERSION: '1.1.1',
   APP_DESCRIPTION: 'Presensi kelas cukup tap nama dari HP. Rekap per siswa dan per bulan tersusun sendiri di Spreadsheet milik Bapak/Ibu.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
-  SERIES_NAME: '2 Aplikasi Guru Tiap Pekan',
+  SERIES_NAME: 'Aplikasi Guru Gratis',
   DEFAULT_ADMIN_PIN: '1234'
 });
 

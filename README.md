@@ -1,10 +1,10 @@
-# 2 Aplikasi Guru Tiap Pekan
+# Aplikasi Guru Gratis
 
 Aplikasi gratis untuk guru dan sekolah berbasis **Google Apps Script** dengan database **Google Spreadsheet** milik pengguna sendiri.
 
 > Tinggal salin Spreadsheet-nya, data tersimpan di Google Drive Bapak/Ibu sendiri. Tidak perlu daftar akun baru dan tidak perlu membayar server.
 
-Repo ini adalah gudang kode untuk seri **2 Aplikasi Guru Tiap Pekan** oleh [Pak Husnul](https://pakhusnul.id). Etalase untuk guru berada di folder [`katalog/`](katalog/) dan dapat diterbitkan dengan GitHub Pages.
+Repo ini adalah gudang kode **Aplikasi Guru Gratis** oleh [Pak Husnul](https://pakhusnul.id). Etalase untuk guru berada di folder [`katalog/`](katalog/) dan dapat diterbitkan dengan GitHub Pages.
 
 ## Cara memakai aplikasi
 
@@ -16,20 +16,28 @@ Repo ini adalah gudang kode untuk seri **2 Aplikasi Guru Tiap Pekan** oleh [Pak 
 
 Setiap guru/sekolah memakai salinan Spreadsheet-nya sendiri. Data tidak dikirim ke server Pak Husnul.
 
-## Roadmap 8 pekan pertama
+## Daftar aplikasi
 
-| Pekan | Senin — Aplikasi Guru | Kamis — Aplikasi Sekolah | Status |
+| No | Aplikasi | Kategori | Status |
 |---|---|---|---|
-| 1 | Presensi Kelas Tap Nama | Buku Tamu & Izin Siswa | Direncanakan |
-| 2 | Generator Sertifikat Massal | Inventaris & Peminjaman Alat | Direncanakan |
-| 3 | Jurnal Mengajar Harian | Agenda & Penomoran Surat TU | Direncanakan |
-| 4 | Rubrik Penilaian Cepat | Booking Ruangan & Lab | Direncanakan |
-| 5 | Catatan Wali Kelas & Deskripsi Rapor | Perpustakaan Mini | Direncanakan |
-| 6 | Pembagi Kelompok & Undian Nama | Daftar Hadir Pelatihan & MGMP | Direncanakan |
-| 7 | Rekap Setoran Hafalan | Kas Kelas Transparan | Direncanakan |
-| 8 | Portofolio Siswa | Papan Pengumuman Digital Sekolah | Direncanakan |
+| 1 | Presensi Kelas Tap Nama | Guru | Segera |
+| 2 | Buku Tamu & Izin Siswa | Sekolah | Segera |
+| 3 | Generator Sertifikat Massal | Guru | Segera |
+| 4 | Inventaris & Peminjaman Alat | Sekolah | Segera |
+| 5 | Jurnal Mengajar Harian | Guru | Segera |
+| 6 | Agenda & Penomoran Surat TU | Sekolah | Segera |
+| 7 | Rubrik Penilaian Cepat | Guru | Segera |
+| 8 | Booking Ruangan & Lab | Sekolah | Segera |
+| 9 | Catatan Wali Kelas & Deskripsi Rapor | Guru | Segera |
+| 10 | Perpustakaan Mini | Sekolah | Segera |
+| 11 | Pembagi Kelompok & Undian Nama | Guru | Segera |
+| 12 | Daftar Hadir Pelatihan & MGMP | Sekolah | Segera |
+| 13 | Rekap Setoran Hafalan | Guru | Segera |
+| 14 | Kas Kelas Transparan | Sekolah | Segera |
+| 15 | Portofolio Siswa | Guru | Segera |
+| 16 | Papan Pengumuman Digital Sekolah | Sekolah | Segera |
 
-Status di tabel ini harus diperbarui bersamaan dengan data katalog di `katalog/index.html`. Rincian fitur, skema sheet, risiko, dan ritme produksinya ada di [Roadmap 8 Pekan](docs/roadmap-8-pekan.md).
+Status di tabel ini harus diperbarui bersamaan dengan data katalog di `katalog/index.html`.
 
 ## Struktur repo
 

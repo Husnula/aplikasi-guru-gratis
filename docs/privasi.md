@@ -2,7 +2,7 @@
 
 ## Prinsip utama
 
-Aplikasi dalam seri ini dirancang agar data tetap berada di Spreadsheet dan Google Drive pengguna. Pengembang tidak menyediakan database pusat untuk data siswa.
+Aplikasi dalam repo ini dirancang agar data tetap berada di Spreadsheet dan Google Drive pengguna. Pengembang tidak menyediakan database pusat untuk data siswa.
 
 Prinsip itu tidak otomatis membuat setiap pemasangan aman. Keamanan tetap bergantung pada pengaturan akses yang dipilih pengguna.
 

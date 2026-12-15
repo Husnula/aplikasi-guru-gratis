@@ -4,9 +4,13 @@ Semua perubahan penting pada repo ini dicatat di berkas ini.
 
 ## [0.1.0] - Belum dirilis
 
+### Diubah
+
+- Nama publik repo menjadi **Aplikasi Guru Gratis**.
+
 ### Ditambahkan
 
-- Struktur awal repo 2 Aplikasi Guru Tiap Pekan.
+- Struktur awal repo Aplikasi Guru Gratis.
 - Boilerplate Google Apps Script dengan database Spreadsheet.
 - Halaman katalog statis untuk GitHub Pages.
 - Generator folder aplikasi baru.

@@ -1,6 +1,6 @@
 # Membuat Aplikasi Baru
 
-Panduan ini untuk pengembang seri **2 Aplikasi Guru Tiap Pekan**.
+Panduan ini untuk pengembang **Aplikasi Guru Gratis**.
 
 Standar wajib tiap aplikasi (adaptasi GASPro: `setupDatabase()`, ALLOWALL, tanpa dialog native/emoji, pencarian/filter, statistik, uji mock) ada di [Standar GASPro](standar-gaspro.md). Baca dan ikuti checklist-nya sebelum membangun.
 

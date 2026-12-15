@@ -2,7 +2,7 @@
 
 Isi berkas ini setelah template Spreadsheet diterbitkan dan diuji.
 
-- **Versi:** 0.1.0
+- **Versi:** 0.2.1
 - **Status:** Belum diterbitkan
 - **Tautan demo:** Belum tersedia
 - **Tautan salin Spreadsheet:** Belum tersedia

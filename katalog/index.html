@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Katalog aplikasi gratis untuk guru dan sekolah berbasis Google Apps Script dan Spreadsheet milik pengguna.">
-  <title>2 Aplikasi Guru Tiap Pekan</title>
+  <title>Aplikasi Guru Gratis</title>
   <style>
     :root {
       --bg: #faf9f5;
@@ -271,14 +271,14 @@
 <body>
   <header class="wrap">
     <div class="brand">
-      <a href="./"><span class="brand-mark" aria-hidden="true">2×</span>2 Aplikasi Guru Tiap Pekan</a>
+      <a href="./"><span class="brand-mark" aria-hidden="true">AG</span>Aplikasi Guru Gratis</a>
       <a href="panduan.html">Panduan Pasang</a>
     </div>
 
     <section class="hero">
       <span class="eyebrow">Gratis untuk guru &amp; sekolah</span>
       <h1>Aplikasi kecil yang langsung kepakai di sekolah.</h1>
-      <p>Dua aplikasi baru setiap pekan. Tinggal salin Spreadsheet-nya, lalu data tersimpan di Google Drive Bapak/Ibu sendiri — tanpa daftar akun baru dan tanpa membayar server.</p>
+      <p>Koleksi aplikasi gratis untuk guru dan sekolah. Tinggal salin Spreadsheet-nya, lalu data tersimpan di Google Drive Bapak/Ibu sendiri — tanpa daftar akun baru dan tanpa membayar server.</p>
       <div class="hero-actions">
         <a class="button primary" href="#katalog">Lihat Katalog</a>
         <a class="button" href="panduan.html">Cara Memasang</a>
@@ -327,22 +327,22 @@
       Ubah status menjadi "tersedia" hanya setelah tautan diuji dari akun Google lain.
     */
     const APPS = [
-      { number: 1, week: 1, day: "Senin", category: "guru", name: "Presensi Kelas Tap Nama", audience: "Guru kelas & guru mapel", description: "Tap status siswa, rekap kehadiran bulanan jadi otomatis dan siap cetak.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 2, week: 1, day: "Kamis", category: "sekolah", name: "Buku Tamu & Izin Siswa", audience: "Guru piket & TU", description: "Catat tamu dan siswa yang izin keluar, terlihat siapa yang belum kembali.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 3, week: 2, day: "Senin", category: "guru", name: "Generator Sertifikat Massal", audience: "Guru & panitia kegiatan", description: "Tempel daftar nama, sertifikat peserta dibuat menjadi PDF sekaligus.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 4, week: 2, day: "Kamis", category: "sekolah", name: "Inventaris & Peminjaman Alat", audience: "Laboran, TU & pengelola sarana", description: "Ketahui stok, kondisi, dan siapa yang sedang meminjam setiap alat.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 5, week: 3, day: "Senin", category: "guru", name: "Jurnal Mengajar Harian", audience: "Guru kelas & guru mapel", description: "Catat materi, kegiatan, refleksi, dan tindak lanjut setelah mengajar.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 6, week: 3, day: "Kamis", category: "sekolah", name: "Agenda & Penomoran Surat TU", audience: "TU & operator sekolah", description: "Nomor surat keluar dibuat berurutan dan disposisi mudah dilacak.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 7, week: 4, day: "Senin", category: "guru", name: "Rubrik Penilaian Cepat", audience: "Guru proyek, presentasi & praktik", description: "Tap level pada setiap kriteria, nilai akhir terhitung sendiri.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 8, week: 4, day: "Kamis", category: "sekolah", name: "Booking Ruangan & Lab", audience: "Sekolah & pengelola fasilitas", description: "Jadwal lab, aula, dan ruang multimedia tanpa bentrok.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 9, week: 5, day: "Senin", category: "guru", name: "Catatan Wali Kelas & Deskripsi Rapor", audience: "Wali kelas", description: "Catat kejadian selama semester dan susun deskripsi rapor dari bank kalimat.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 10, week: 5, day: "Kamis", category: "sekolah", name: "Perpustakaan Mini", audience: "Perpustakaan & pojok baca", description: "Katalog, peminjaman, pengembalian, dan daftar buku terlambat.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 11, week: 6, day: "Senin", category: "guru", name: "Pembagi Kelompok & Undian Nama", audience: "Semua guru", description: "Bagi kelompok dan undi nama secara adil, hasilnya tersimpan.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 12, week: 6, day: "Kamis", category: "sekolah", name: "Daftar Hadir Pelatihan & MGMP", audience: "Panitia pelatihan & komunitas guru", description: "Peserta mengisi form, rekap dan data sertifikat langsung rapi.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 13, week: 7, day: "Senin", category: "guru", name: "Rekap Setoran Hafalan", audience: "Guru tahfidz, PAI & madrasah", description: "Pantau antrean setoran, capaian, dan siswa yang perlu mengulang.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 14, week: 7, day: "Kamis", category: "sekolah", name: "Kas Kelas Transparan", audience: "Wali kelas, bendahara & OSIS", description: "Pemasukan, pengeluaran, saldo, dan laporan kas kelas yang terbuka.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 15, week: 8, day: "Senin", category: "guru", name: "Portofolio Siswa", audience: "Guru kelas & wali kelas", description: "Kumpulkan tautan karya siswa dalam satu halaman per siswa.", status: "segera", demoUrl: "", copyUrl: "" },
-      { number: 16, week: 8, day: "Kamis", category: "sekolah", name: "Papan Pengumuman Digital Sekolah", audience: "Sekolah & TU", description: "Perbarui pengumuman dari HP untuk ditampilkan di layar sekolah.", status: "segera", demoUrl: "", copyUrl: "" }
+      { number: 1, category: "guru", name: "Presensi Kelas Tap Nama", audience: "Guru kelas & guru mapel", description: "Tap status siswa, rekap kehadiran bulanan jadi otomatis dan siap cetak.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 2, category: "sekolah", name: "Buku Tamu & Izin Siswa", audience: "Guru piket & TU", description: "Catat tamu dan siswa yang izin keluar, terlihat siapa yang belum kembali.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 3, category: "guru", name: "Generator Sertifikat Massal", audience: "Guru & panitia kegiatan", description: "Tempel daftar nama, sertifikat peserta dibuat menjadi PDF sekaligus.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 4, category: "sekolah", name: "Inventaris & Peminjaman Alat", audience: "Laboran, TU & pengelola sarana", description: "Ketahui stok, kondisi, dan siapa yang sedang meminjam setiap alat.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 5, category: "guru", name: "Jurnal Mengajar Harian", audience: "Guru kelas & guru mapel", description: "Catat materi, kegiatan, refleksi, dan tindak lanjut setelah mengajar.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 6, category: "sekolah", name: "Agenda & Penomoran Surat TU", audience: "TU & operator sekolah", description: "Nomor surat keluar dibuat berurutan dan disposisi mudah dilacak.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 7, category: "guru", name: "Rubrik Penilaian Cepat", audience: "Guru proyek, presentasi & praktik", description: "Tap level pada setiap kriteria, nilai akhir terhitung sendiri.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 8, category: "sekolah", name: "Booking Ruangan & Lab", audience: "Sekolah & pengelola fasilitas", description: "Jadwal lab, aula, dan ruang multimedia tanpa bentrok.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 9, category: "guru", name: "Catatan Wali Kelas & Deskripsi Rapor", audience: "Wali kelas", description: "Catat kejadian selama semester dan susun deskripsi rapor dari bank kalimat.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 10, category: "sekolah", name: "Perpustakaan Mini", audience: "Perpustakaan & pojok baca", description: "Katalog, peminjaman, pengembalian, dan daftar buku terlambat.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 11, category: "guru", name: "Pembagi Kelompok & Undian Nama", audience: "Semua guru", description: "Bagi kelompok dan undi nama secara adil, hasilnya tersimpan.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 12, category: "sekolah", name: "Daftar Hadir Pelatihan & MGMP", audience: "Panitia pelatihan & komunitas guru", description: "Peserta mengisi form, rekap dan data sertifikat langsung rapi.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 13, category: "guru", name: "Rekap Setoran Hafalan", audience: "Guru tahfidz, PAI & madrasah", description: "Pantau antrean setoran, capaian, dan siswa yang perlu mengulang.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 14, category: "sekolah", name: "Kas Kelas Transparan", audience: "Wali kelas, bendahara & OSIS", description: "Pemasukan, pengeluaran, saldo, dan laporan kas kelas yang terbuka.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 15, category: "guru", name: "Portofolio Siswa", audience: "Guru kelas & wali kelas", description: "Kumpulkan tautan karya siswa dalam satu halaman per siswa.", status: "segera", demoUrl: "", copyUrl: "" },
+      { number: 16, category: "sekolah", name: "Papan Pengumuman Digital Sekolah", audience: "Sekolah & TU", description: "Perbarui pengumuman dari HP untuk ditampilkan di layar sekolah.", status: "segera", demoUrl: "", copyUrl: "" }
     ];
 
     const grid = document.getElementById("appGrid");
@@ -383,7 +383,7 @@
             <span class="number" aria-label="Aplikasi nomor ${app.number}">${String(app.number).padStart(2, "0")}</span>
             <span class="status ${app.status === "tersedia" ? "ready" : ""}">${app.status === "tersedia" ? "Sudah tersedia" : "Segera"}</span>
           </div>
-          <p class="meta">Pekan ${app.week} · ${escapeHtml(app.day)} · ${app.category === "guru" ? "Guru" : "Sekolah"}</p>
+          <p class="meta">${app.category === "guru" ? "Guru" : "Sekolah"}</p>
           <h2>${escapeHtml(app.name)}</h2>
           <p>${escapeHtml(app.description)}</p>
           <p class="audience"><strong>Untuk:</strong> ${escapeHtml(app.audience)}</p>

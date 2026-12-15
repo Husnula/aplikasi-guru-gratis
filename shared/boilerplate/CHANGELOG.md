@@ -1,5 +1,11 @@
 # Changelog — {{APP_NAME}}
 
+## [0.2.1] - Belum dirilis
+
+### Diubah
+
+- Nama publik menjadi **Aplikasi Guru Gratis** pada tampilan boilerplate dan dokumen.
+
 ## [0.2.0] - Belum dirilis
 
 ### Diubah
@@ -10,4 +16,4 @@
 
 ### Ditambahkan
 
-- Fondasi aplikasi dari boilerplate 2 Aplikasi Guru Tiap Pekan.
+- Fondasi aplikasi dari boilerplate Aplikasi Guru Gratis.

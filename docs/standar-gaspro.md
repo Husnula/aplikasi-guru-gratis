@@ -1,7 +1,7 @@
-# Standar GASPro — Adaptasi untuk 2 Aplikasi Guru Tiap Pekan
+# Standar GASPro — Adaptasi untuk Aplikasi Guru Gratis
 
 Dokumen ini mengadaptasi skill **GASPro Web App Builder** milik Pak Husnul ke
-proyek seri **2 Aplikasi Guru Tiap Pekan**. GASPro awalnya ditulis untuk
+proyek **Aplikasi Guru Gratis**. GASPro awalnya ditulis untuk
 konsultan AI yang membangun aplikasi Apps Script lewat Canvas; proyek ini
 membangun aplikasi sebagai berkas repo yang disalin guru lewat template
 Spreadsheet. Aturan yang melindungi data dan memudahkan guru awam diterapkan
@@ -14,7 +14,7 @@ prioritas tertinggi**, di atas tampilan dan kecepatan rilis.
 
 | Aturan GASPro asli | Keputusan | Alasan / bentuk di proyek ini |
 |---|---|---|
-| Keamanan data & logika kode prioritas tertinggi | **Terapkan** | Fondasi seri ini: data siswa tinggal di Spreadsheet guru sendiri. |
+| Keamanan data & logika kode prioritas tertinggi | **Terapkan** | Fondasi proyek ini: data siswa tinggal di Spreadsheet guru sendiri. |
 | Revisi kode selalu utuh, tanpa placeholder, jangan menghapus blok yang jalan | **Terapkan** | Kode hidup sebagai berkas repo (`Code.gs`, `Index.html`); setiap revisi mengedit berkas utuh dan diuji ulang, bukan potongan tempel. |
 | Kode hanya di Canvas/artifact, chat hanya konsultasi | **Adaptasi** | Canvas diganti berkas repo + ringkasan chat. Guru tidak pernah melihat kode mentah di chat; pengembang bekerja di repo. |
 | UI Tailwind/Bootstrap CDN, terang modern, dark mode bila bisa | **Adaptasi** | CSS kustom neobrutalism (cream, border hitam, shadow offset, oranye/kuning) agar ringan, konsisten brand katalog, dan tidak bergantung CDN untuk tampilan. CDN hanya untuk pustaka fungsional (mis. SheetJS untuk Excel) dan **wajib ada fallback** (CSV/tempel nama). Dark mode opsional fase berikutnya, bukan syarat rilis. |
@@ -24,11 +24,11 @@ prioritas tertinggi**, di atas tampilan dan kecepatan rilis.
 | `doGet` wajib `.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)` | **Terapkan** | Agar aplikasi bisa di-embed (Google Sites, pakhusnul.id) tanpa layar kosong. Catatan keamanan: ALLOWALL hanya aman karena deployment bawaan aksesnya "hanya saya" (MYSELF); aplikasi formulir publik harus dirancang per kasus. |
 | Diagnosis error: layar kosong → cek ALLOWALL; "Script error" → cek sheet/header, URL, otorisasi deploy | **Terapkan** | Masuk panduan pasang & troubleshooting tiap aplikasi dengan bahasa guru awam. |
 | Meta viewport, mobile-first, tabel dalam wrapper `overflow-x-auto` | **Terapkan** | Guru membuka dari HP di depan kelas. |
-| Desktop sidebar; mobile bottom navigation (≤5 menu) / hamburger (>5 menu) | **Adaptasi** | Menu seri ini ≤5, jadi navigasi bawah tetap di HP. Sidebar desktop ditunda: aplikasi satu kolom maks. ±880px sudah terbaca baik; ditinjau lagi bila ada aplikasi ber-menu banyak. |
+| Desktop sidebar; mobile bottom navigation (≤5 menu) / hamburger (>5 menu) | **Adaptasi** | Menu aplikasi di proyek ini ≤5, jadi navigasi bawah tetap di HP. Sidebar desktop ditunda: aplikasi satu kolom maks. ±880px sudah terbaca baik; ditinjau lagi bila ada aplikasi ber-menu banyak. |
 | Daftar data wajib Search, Filter, Pagination | **Adaptasi** | Pencarian + filter **wajib** pada daftar yang bisa panjang. Pagination wajib bila data berpotensi >50 baris; daftar kelas ±36 siswa cukup pencarian + filter status — pagination justru mengganggu tap presensi. |
 | Dashboard admin wajib statistik/ringkasan | **Terapkan** | Ringkasan angka di layar utama (mis. hitungan H/I/S/A/Belum, total data per status). Visual kompleks tidak wajib; angka yang benar lebih penting. |
 | Data dua arah: input + tampil kembali (riwayat/dashboard) | **Terapkan** | Setiap aplikasi punya layar baca/rekap, bukan hanya formulir tulis. |
-| Multi-role + halaman login bila butuh autentikasi | **Adaptasi** | Default seri ini: satu pemilik + PIN pengunci pengaturan + akses deployment MYSELF — lebih aman daripada halaman login buatan sendiri di Apps Script. Login multi-role hanya bila aplikasi memang butuh peran berbeda; formulir publik dirancang per kasus (validasi server, batasi data yang dikumpulkan). |
+| Multi-role + halaman login bila butuh autentikasi | **Adaptasi** | Default proyek ini: satu pemilik + PIN pengunci pengaturan + akses deployment MYSELF — lebih aman daripada halaman login buatan sendiri di Apps Script. Login multi-role hanya bila aplikasi memang butuh peran berbeda; formulir publik dirancang per kasus (validasi server, batasi data yang dikumpulkan). |
 | Validasi input di server, jangan `eval()` input pengguna | **Terapkan** | Ditambah standar proyek: perlindungan formula injection (`= + - @`), `LockService` untuk penulisan, escape HTML saat render, PIN tidak pernah dikirim ke browser, izin OAuth seminimal mungkin (`spreadsheets.currentonly` bila cukup). |
 | Komentar Bahasa Indonesia di baris penting + catatan versi di kepala berkas | **Terapkan** | Kepala `Code.gs`/`Index.html` memuat `Versi: x.y.z - ringkasan perubahan`; `CONFIG.APP_VERSION` dan CHANGELOG ikut naik. |
 | Bahasa komunikasi bersih, ramah, sabar, minim jargon | **Terapkan** | Bahasa Indonesia untuk guru awam di UI, README, dan panduan. |
