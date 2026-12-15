@@ -16,6 +16,30 @@ Repo ini adalah gudang kode **Aplikasi Guru Gratis** oleh [Pak Husnul](https://p
 
 Setiap guru/sekolah memakai salinan Spreadsheet-nya sendiri. Data tidak dikirim ke server Pak Husnul.
 
+### Bapak/Ibu tidak perlu PowerShell dan tidak perlu clone
+
+Untuk memakai aplikasi, Bapak/Ibu **tidak perlu** membuka PowerShell/Terminal, tidak perlu menginstal Git, dan tidak perlu mengunduh kode dari GitHub. Cukup klik **Salin Spreadsheet** dari katalog, lalu ikuti [Panduan Pasang](docs/panduan-pasang.md) — semuanya dilakukan dari browser dengan akun Google.
+
+GitHub di sini hanya gudang kode sumbernya. Bagian di bawah ini hanya untuk yang ingin melihat atau mengubah kode.
+
+### Mengunduh kode tanpa PowerShell (cara paling mudah)
+
+1. Buka halaman utama repo ini di GitHub.
+2. Klik tombol hijau **Code**.
+3. Klik **Download ZIP**.
+4. Ekstrak berkas ZIP yang terunduh. Folder aplikasi Presensi ada di `apps/01-presensi-kelas` di dalamnya.
+
+### Clone dengan Git (untuk pengembang)
+
+Clone selalu memakai alamat repo utuh, **bukan** alamat folder di dalam repo. Alamat seperti `.../tree/main/apps/01-presensi-kelas` adalah alamat halaman web folder, jadi akan gagal bila di-clone (`repository not found`).
+
+```powershell
+git clone https://github.com/Husnula/aplikasi-guru-gratis.git
+cd aplikasi-guru-gratis\apps\01-presensi-kelas
+```
+
+Perintah pertama mengunduh seluruh repo; folder tiap aplikasi ikut terbawa di dalam folder `apps`.
+
 ## Daftar aplikasi
 
 | No | Aplikasi | Kategori | Status |

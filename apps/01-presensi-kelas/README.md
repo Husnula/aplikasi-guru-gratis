@@ -42,6 +42,13 @@ Catatan teknis: template `.xlsx` dibuat langsung di browser memakai pustaka Shee
 
 ### Untuk pengembang / membuat template sendiri
 
+Guru pengguna aplikasi tidak perlu bagian ini — cukup **Salin Spreadsheet** dari katalog, tanpa PowerShell/Git/clone. Untuk mengambil kode: di halaman utama repo klik **Code → Download ZIP** lalu ekstrak, atau clone repo utuhnya (alamat folder seperti `.../tree/main/apps/01-presensi-kelas` tidak bisa di-clone):
+
+```powershell
+git clone https://github.com/Husnula/aplikasi-guru-gratis.git
+cd aplikasi-guru-gratis\apps\01-presensi-kelas
+```
+
 1. Buat Spreadsheet baru, buka **Ekstensi → Apps Script**.
 2. Salin [`Code.gs`](Code.gs) dan [`Index.html`](Index.html) ke proyek tersebut.
 3. Salin isi [`appsscript.json`](appsscript.json) ke manifest proyek (aktifkan tampilan berkas manifest di pengaturan editor bila belum terlihat).

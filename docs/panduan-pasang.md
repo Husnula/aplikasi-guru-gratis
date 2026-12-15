@@ -2,6 +2,8 @@
 
 Panduan ini untuk guru dan petugas sekolah. Tidak perlu bisa coding.
 
+> **Tidak perlu PowerShell, Terminal, Git, atau clone.** Memakai aplikasi cukup dari browser: klik **Salin Spreadsheet** dari katalog, lalu ikuti langkah di bawah. GitHub hanya tempat menyimpan kode sumbernya; Bapak/Ibu tidak perlu mengunduh kode apa pun untuk memakai aplikasi.
+
 ## Yang dibutuhkan
 
 - Akun Google.
