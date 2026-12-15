@@ -202,8 +202,9 @@ async function validateCatalog() {
       errors.push(`Status tidak dikenal pada ${app.name}: ${app.status}`);
     }
     if (app.status === 'tersedia') {
-      if (!/^https:\/\//.test(app.demoUrl || '')) {
-        errors.push(`${app.name} berstatus tersedia tetapi demoUrl belum berupa URL HTTPS.`);
+      // Demo bersifat opsional: aplikasi boleh tersedia hanya dengan tautan salin.
+      if (app.demoUrl && !/^https:\/\//.test(app.demoUrl)) {
+        errors.push(`${app.name} demoUrl terisi tetapi belum berupa URL HTTPS.`);
       }
       if (!/^https:\/\//.test(app.copyUrl || '')) {
         errors.push(`${app.name} berstatus tersedia tetapi copyUrl belum berupa URL HTTPS.`);

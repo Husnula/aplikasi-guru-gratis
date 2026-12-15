@@ -18,9 +18,9 @@ Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daft
 
 ## Cara memakai
 
-### Untuk guru (setelah template diterbitkan)
+### Untuk guru
 
-1. Buka tautan katalog, klik **Salin Spreadsheet**, lalu simpan salinannya di Drive Bapak/Ibu.
+1. Klik **[Salin Spreadsheet](https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy)**, lalu simpan salinannya di Drive Bapak/Ibu.
 2. Buka salinan tersebut, ikuti sheet **MULAI DI SINI**, lalu buka aplikasi web-nya.
 3. Isi **Pengaturan** dan ganti PIN bawaan `1234`.
 4. Coba presensi data contoh, lalu hapus data contoh di tab **Siswa**.

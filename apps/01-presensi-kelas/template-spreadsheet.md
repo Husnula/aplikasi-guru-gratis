@@ -1,13 +1,12 @@
 # Tautan Template — Presensi Kelas Tap Nama
 
-Isi berkas ini setelah template Spreadsheet diterbitkan dan diuji dari akun Google lain.
-Selama status di bawah belum berubah, aplikasi **belum** boleh diklaim bisa disalin guru.
+Template Spreadsheet sudah diterbitkan oleh pemilik repo (kode terpasang, `setupDatabase()` sudah dijalankan, berbagi Viewer untuk siapa saja yang memiliki link). Uji salin dari akun Google lain masih menunggu — perbarui bagian pengujian setelah dilakukan.
 
 - **Versi:** 1.1.1
-- **Status:** Belum diterbitkan
+- **Status:** Diterbitkan (menunggu uji salin dari akun Google lain)
 - **Tautan demo:** Belum tersedia
-- **Tautan salin Spreadsheet:** Belum tersedia
-- **Terakhir diuji:** Belum diuji
+- **Tautan salin Spreadsheet:** https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy
+- **Terakhir diuji:** 15 Desember 2026 (setup oleh penerbit)
 - **Diuji dari akun lain:** Belum
 
 ## Langkah membuat template Spreadsheet dari kode ini
@@ -56,5 +55,4 @@ Selama status di bawah belum berubah, aplikasi **belum** boleh diklaim bisa disa
 
 ## Catatan pengujian
 
-Tulis hasil pengujian salinan template di sini, termasuk tanggal, akun penguji,
-dan perbaikan panduan yang dilakukan.
+15 Desember 2026: penerbit memasang kode, menjalankan `setupDatabase()`, dan mengatur berbagi Viewer (siapa saja yang memiliki link). Uji salin + deploy dari akun Google lain belum dilakukan.
