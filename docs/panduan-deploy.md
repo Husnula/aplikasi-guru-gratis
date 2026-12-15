@@ -27,7 +27,7 @@ Tidak perlu bisa coding. Waktu sekitar 3–5 menit, sekali saja per kelas.
 3. Di editor Apps Script, klik **Terapkan** (Deploy) → **Deployment baru**
    (New deployment).
 4. Klik ikon roda gigi, lalu pilih **Aplikasi web** (Web app).
-5. Isi deskripsi, misalnya `Presensi Kelas v1.3.0`.
+5. Isi deskripsi, misalnya `Presensi Kelas`.
 6. Pada **Jalankan sebagai** (Execute as), pilih **Saya** (Me).
 7. Pada **Siapa yang memiliki akses** (Who has access), pilih
    **Siapa saja** (Anyone).
@@ -38,7 +38,7 @@ Tidak perlu bisa coding. Waktu sekitar 3–5 menit, sekali saja per kelas.
    dari katalog resmi Aplikasi Guru Gratis.
 10. Salin **URL aplikasi web** yang diberikan Google. URL-nya berakhiran
     `/exec`, contoh: `https://script.google.com/macros/s/AKfyc.../exec`.
-11. Buka alamat frontend aplikasi (tautan dari katalog/pakhusnul.id).
+11. Buka alamat frontend aplikasi: [https://presensi-kelas-3rf.pages.dev/](https://presensi-kelas-3rf.pages.dev/) (juga tertaut dari katalog/pakhusnul.id).
 12. Tempel URL `/exec` tadi dan isi PIN. PIN bawaan adalah `1234`.
     Klik **Hubungkan**.
 13. Setelah masuk, buka **Pengaturan**, isi identitas sekolah/kelas, lalu
@@ -47,6 +47,12 @@ Tidak perlu bisa coding. Waktu sekitar 3–5 menit, sekali saja per kelas.
 Selesai. Koneksi tersimpan di browser HP/laptop Bapak/Ibu, jadi langkah
 tempel URL + PIN hanya dilakukan sekali per perangkat. Simpan URL `/exec`
 dan PIN di tempat aman, misalnya catatan pribadi.
+
+**Pasang di layar utama HP (disarankan):** setelah aplikasi terbuka di HP,
+buka menu browser lalu pilih **Tambahkan ke layar utama** (Chrome Android:
+menu titik tiga; Safari iPhone: tombol Bagikan). Ikon **Presensi Kelas**
+muncul seperti aplikasi biasa — sekali ketuk langsung ke layar presensi,
+tanpa mencari tautan lagi.
 
 ### Kenapa aksesnya "Siapa saja"? Apakah data saya aman?
 

@@ -23,7 +23,7 @@ Database-nya adalah Spreadsheet di akun Google Bapak/Ibu sendiri. Tidak ada daft
 
 1. Klik **[Salin Spreadsheet](https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy)**, lalu simpan salinannya di Drive Bapak/Ibu.
 2. Deploy API dari salinan itu mengikuti [Panduan Deploy](../../docs/panduan-deploy.md): **Ekstensi → Apps Script → Terapkan → Deployment baru → Aplikasi web**, Jalankan sebagai **Saya**, akses **Siapa saja**, salin URL `/exec`.
-3. Buka alamat frontend Presensi Kelas, tempel URL `/exec` + PIN (bawaan `1234`), klik **Hubungkan**. Tanpa login Google, jadi aman di HP yang tertaut banyak akun Google.
+3. Buka alamat frontend Presensi Kelas di [https://presensi-kelas-3rf.pages.dev/](https://presensi-kelas-3rf.pages.dev/), tempel URL `/exec` + PIN (bawaan `1234`), klik **Hubungkan**. Tanpa login Google, jadi aman di HP yang tertaut banyak akun Google.
 4. Isi **Pengaturan** dan ganti PIN bawaan `1234`.
 5. Coba presensi data contoh, lalu hapus data contoh di tab **Siswa**.
 6. Masukkan siswa asli: import dari Excel/CSV atau tempel daftar nama.
