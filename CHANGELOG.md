@@ -10,6 +10,12 @@ Semua perubahan penting pada repo ini dicatat di berkas ini.
 
 ### Ditambahkan
 
+- Generator Sertifikat Massal v1.2.0: nomor sertifikat rata tengah di
+  bawah nama sekolah, 5 gaya huruf (Klasik Resmi, Modern Bersih, Islami
+  Anggun, Ceria Anak, Premium Mewah) dari Google Fonts dengan fallback
+  lokal, reposisi teks per elemen (slider kiri-kanan/naik-turun + reset)
+  tersimpan JSON di `PENGATURAN` dan divalidasi server.
+
 - Generator Sertifikat Massal v1.1.0: galeri 11 desain (3 klasik + 8 latar
   bergambar di `frontend/desain/`), upload desain sendiri dari Canva ke
   Drive pemilik salinan (scope `drive.file`, otorisasi ulang satu kali

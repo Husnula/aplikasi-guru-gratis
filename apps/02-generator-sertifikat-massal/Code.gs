@@ -1,5 +1,5 @@
 /**
- * Versi: 1.1.0 - Galeri 11 desain (3 CSS + 8 latar AI), upload desain sendiri ke Drive pemilik salinan, pengaturan teks di atas latar.
+ * Versi: 1.2.0 - Nomor sertifikat rata tengah, 5 gaya huruf (font pairing), reposisi teks per elemen.
  *
  * Generator Sertifikat Massal — Aplikasi Guru Gratis.
  *
@@ -26,7 +26,7 @@
 
 const CONFIG = Object.freeze({
   APP_NAME: 'Generator Sertifikat Massal',
-  APP_VERSION: '1.1.0',
+  APP_VERSION: '1.2.0',
   APP_DESCRIPTION: 'Buat sertifikat kegiatan, lomba, atau pelatihan untuk banyak penerima sekaligus dari satu daftar nama. Datanya tersimpan di Spreadsheet milik Bapak/Ibu sendiri.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
@@ -56,8 +56,16 @@ const PUBLIC_SETTING_KEYS = Object.freeze([
   'tempat_tanggal', 'nama_penandatangan', 'jabatan_penandatangan',
   'desain', 'pakai_nomor', 'awalan_nomor', 'nomor_mulai',
   'warna_teks', 'tampil_judul', 'tampil_isi', 'tampil_penandatangan',
-  'geser_teks'
+  'geser_teks', 'font_pairing', 'posisi_elemen'
 ]);
+// Lima pasangan huruf sertifikat (frontend memuatnya dari Google Fonts).
+const FONT_PAIRING_LIST = Object.freeze(['klasik', 'modern', 'islami', 'ceria', 'premium']);
+// Elemen teks yang bisa digeser satu-satu; offset persen halaman.
+const ELEMEN_TEKS_LIST = Object.freeze([
+  'sekolah', 'judul', 'nomor', 'penerima', 'isi', 'tanggal', 'penandatangan'
+]);
+const BATAS_GESER_X = 20; // kiri-kanan, persen lebar halaman
+const BATAS_GESER_Y = 15; // naik-turun, persen tinggi halaman
 // Batas unggah desain sendiri: 5 MB berkas asli (payload base64 lebih besar).
 const CUSTOM_DESIGN_MAX_BYTES = 5 * 1024 * 1024;
 const CUSTOM_DESIGN_MIME = Object.freeze(['image/png', 'image/jpeg']);
@@ -76,6 +84,8 @@ const DEFAULT_SETTINGS = Object.freeze([
   { kunci: 'tampil_isi', nilai: true, keterangan: 'Tampilkan teks isi sertifikat (true/false)' },
   { kunci: 'tampil_penandatangan', nilai: true, keterangan: 'Tampilkan blok penandatangan (true/false)' },
   { kunci: 'geser_teks', nilai: 0, keterangan: 'Geser blok teks naik/turun, -10 sampai 10 persen' },
+  { kunci: 'font_pairing', nilai: 'klasik', keterangan: 'Gaya huruf sertifikat: klasik, modern, islami, ceria, atau premium' },
+  { kunci: 'posisi_elemen', nilai: '{}', keterangan: 'Geser per elemen teks (JSON). Diatur dari aplikasi, jangan diubah manual.' },
   { kunci: 'desain_sendiri_file_id', nilai: '', keterangan: 'ID berkas desain sendiri di Drive pemilik salinan. Diisi otomatis saat unggah, jangan diubah.' },
   { kunci: 'desain_sendiri_nama', nilai: '', keterangan: 'Nama berkas desain sendiri yang diunggah. Diisi otomatis.' },
   { kunci: 'pakai_nomor', nilai: true, keterangan: 'Nomor sertifikat otomatis berurutan (true/false)' },
@@ -592,6 +602,11 @@ function saveSettings(payload, currentPin) {
       throw new Error('Geser blok teks harus antara -10 dan 10 persen.');
     }
     geserTeks = Math.round(geserTeks);
+    const fontPairing = cleanText_(input.font_pairing, 20) || 'klasik';
+    if (FONT_PAIRING_LIST.indexOf(fontPairing) === -1) {
+      throw new Error('Gaya huruf tidak dikenal. Pilih salah satu gaya huruf yang tersedia.');
+    }
+    const posisiElemen = normalisasiPosisiElemen_(input.posisi_elemen, true);
     const nomorMulai = parseOptionalNumber_(input.nomor_mulai);
     const updates = {
       nama_sekolah: requireText_(input.nama_sekolah, 'Nama sekolah/lembaga', 160),
@@ -607,6 +622,8 @@ function saveSettings(payload, currentPin) {
       tampil_isi: input.tampil_isi === undefined ? true : toBoolean_(input.tampil_isi),
       tampil_penandatangan: input.tampil_penandatangan === undefined ? true : toBoolean_(input.tampil_penandatangan),
       geser_teks: geserTeks,
+      font_pairing: fontPairing,
+      posisi_elemen: JSON.stringify(posisiElemen),
       pakai_nomor: toBoolean_(input.pakai_nomor),
       awalan_nomor: cleanText_(input.awalan_nomor, 60),
       nomor_mulai: nomorMulai || 1
@@ -938,6 +955,49 @@ function getSettingsMap_() {
   return settings;
 }
 
+/**
+ * Menormalisasi offset per elemen. Bentuk simpan di sheet: JSON string,
+ * misalnya {"judul":{"x":2,"y":-3}}. Mode ketat (simpan) menolak elemen
+ * tidak dikenal / angka di luar batas; mode baca membuang yang rusak.
+ */
+function normalisasiPosisiElemen_(value, ketat) {
+  let obj = value;
+  if (obj === undefined || obj === null || obj === '') return {};
+  if (typeof obj === 'string') {
+    try { obj = JSON.parse(obj); }
+    catch (error) {
+      if (ketat) throw new Error('Posisi elemen tidak terbaca. Atur ulang geser elemen lalu simpan lagi.');
+      return {};
+    }
+  }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    if (ketat) throw new Error('Posisi elemen tidak terbaca. Atur ulang geser elemen lalu simpan lagi.');
+    return {};
+  }
+  const hasil = {};
+  Object.keys(obj).forEach(function(kunci) {
+    if (ELEMEN_TEKS_LIST.indexOf(kunci) === -1) {
+      if (ketat) throw new Error('Elemen teks tidak dikenal: ' + kunci + '.');
+      return;
+    }
+    const item = obj[kunci] || {};
+    const x = Number(item.x);
+    const y = Number(item.y);
+    if (!isFinite(x) || !isFinite(y) ||
+        x < -BATAS_GESER_X || x > BATAS_GESER_X ||
+        y < -BATAS_GESER_Y || y > BATAS_GESER_Y) {
+      if (ketat) {
+        throw new Error('Geser elemen harus kiri-kanan -20 sampai 20 dan naik-turun -15 sampai 15 persen.');
+      }
+      return;
+    }
+    const bulatX = Math.round(x);
+    const bulatY = Math.round(y);
+    if (bulatX || bulatY) hasil[kunci] = { x: bulatX, y: bulatY };
+  });
+  return hasil;
+}
+
 function pickPublicSettings_(settings) {
   const picked = {};
   PUBLIC_SETTING_KEYS.forEach(function(key) {
@@ -954,6 +1014,9 @@ function pickPublicSettings_(settings) {
       if (!isFinite(value) || value < -10 || value > 10) value = 0;
     }
     if (key === 'desain' && DESIGN_LIST.indexOf(String(value || '')) === -1) value = 'navy';
+    // Salinan lama belum punya kunci v1.2.0; beri nilai bawaan yang aman.
+    if (key === 'font_pairing' && FONT_PAIRING_LIST.indexOf(String(value || '')) === -1) value = 'klasik';
+    if (key === 'posisi_elemen') value = normalisasiPosisiElemen_(value, false);
     picked[key] = value == null ? '' : value;
   });
   return picked;

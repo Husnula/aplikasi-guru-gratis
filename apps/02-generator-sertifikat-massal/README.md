@@ -39,13 +39,23 @@ Bagian dari seri **Aplikasi Guru Gratis** · [pakhusnul.id](https://pakhusnul.id
    kosong tanpa teks nama, maksimal 5 MB) dan teks penerima tetap diisi
    otomatis. Berkas desain sendiri tersimpan di Google Drive pemilik
    salinan dan tidak dibuka publik. Warna teks, tampil/sembunyi
-   judul/nomor/isi/penandatangan, dan geser blok teks naik/turun bisa
-   diatur agar pas di atas latar.
-4. **Generate massal** — cetak semua penerima sekaligus (satu halaman per
+   judul/nomor/isi/penandatangan, geser blok teks naik/turun, dan geser
+   tiap elemen satu-satu (sekolah/judul/nomor/penerima/isi/tanggal/
+   penandatangan, ada reset per elemen + reset semua) bisa diatur agar
+   pas di atas latar. Nomor sertifikat tampil rata tengah di bawah nama
+   sekolah.
+4. **Lima gaya huruf** dengan kartu contoh + keterangan kecocokan:
+   Klasik Resmi (penghargaan resmi, lomba, wisuda), Modern Bersih
+   (pelatihan, workshop, MGMP), Islami Anggun (madrasah, pesantren,
+   PHBI, tahfidz), Ceria Anak (PAUD/TK, lomba anak, apresiasi kelas),
+   Premium Mewah (narasumber, apresiasi guru, juara umum). Huruf dari
+   Google Fonts, ada huruf cadangan lokal bila offline, dan cetak
+   menunggu huruf termuat.
+5. **Generate massal** — cetak semua penerima sekaligus (satu halaman per
    sertifikat, siap simpan PDF), cetak per kategori, atau cetak per
    penerima. Nomor sertifikat otomatis berurutan (opsional, awalan dan
    nomor mulai bisa diatur).
-5. **Dashboard ringkasan** — total penerima, jumlah kategori, desain
+6. **Dashboard ringkasan** — total penerima, jumlah kategori, desain
    terpilih, grafik batang penerima per kategori/prestasi, penerima terbaru.
 
 ### Skema Spreadsheet

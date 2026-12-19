@@ -1,5 +1,33 @@
 # Changelog — Generator Sertifikat Massal
 
+## 1.2.0 — 19 Desember 2026
+
+- Nomor sertifikat kini baris sendiri **rata tengah** di bawah nama
+  sekolah (sebelumnya rata kanan sebaris nama sekolah sehingga terlihat
+  tidak rata tengah). Semua elemen teks diaudit: nama sekolah, nomor,
+  judul, "Diberikan kepada", nama penerima, dan teks isi rata tengah;
+  tempat/tanggal kiri bawah dan blok penandatangan kanan bawah dengan
+  garis bawah sejajar. Berlaku di 11 desain bawaan + desain sendiri.
+- **Lima gaya huruf (font pairing)** siap pakai dengan kartu contoh +
+  keterangan kecocokan: Klasik Resmi (Playfair Display + Lora —
+  penghargaan resmi, lomba, wisuda), Modern Bersih (Montserrat + Inter —
+  pelatihan, workshop, MGMP), Islami Anggun (Amiri + Lora — madrasah,
+  pesantren, PHBI, tahfidz), Ceria Anak (Baloo 2 + Nunito — PAUD/TK,
+  lomba anak, apresiasi kelas), Premium Mewah (Cinzel + Montserrat —
+  narasumber, apresiasi guru, juara umum). Huruf dimuat dari Google
+  Fonts dengan fallback stack lokal bila offline; cetak menunggu huruf
+  termuat (`document.fonts`) agar PDF tidak memakai huruf cadangan.
+- **Reposisi per elemen**: selain geser blok teks global, tiap elemen
+  (nama sekolah, judul, nomor, nama penerima, teks isi, tanggal,
+  penandatangan) bisa digeser sendiri kiri-kanan (-20..20%) dan
+  naik-turun (-15..15%) lewat slider, dengan tombol reset elemen ini
+  dan reset semua posisi. Offset tersimpan sebagai JSON di
+  `PENGATURAN` (`posisi_elemen`), divalidasi server (elemen tidak
+  dikenal / di luar batas ditolak), berlaku pratinjau + cetak massal.
+- Pilihan gaya huruf tersimpan di `PENGATURAN` (`font_pairing`),
+  divalidasi server; salinan lama mendapat nilai bawaan aman
+  (Klasik Resmi, posisi kosong) tanpa perlu setup ulang data.
+
 ## 1.1.0 — 19 Desember 2026
 
 - Galeri pilihan desain: 3 desain klasik (navy, hijau, marun emas) + 8 latar
