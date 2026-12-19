@@ -58,7 +58,7 @@ template terpisah agar daftar penerima tidak tercampur.
    [panduan deploy](../../docs/panduan-deploy.md): Ekstensi → Apps Script →
    Terapkan → Deployment baru → Aplikasi web → Jalankan sebagai **Saya** →
    akses **Siapa saja** → salin URL `/exec`.
-3. Buka alamat frontend aplikasi ini, tempel URL `/exec` dan PIN
+3. Buka alamat frontend aplikasi ini di [https://generator-sertifikat-massal.pages.dev/](https://generator-sertifikat-massal.pages.dev/), tempel URL `/exec` dan PIN
    (bawaan `1234`), klik **Hubungkan**, lalu **ganti PIN** di tab Acara.
 4. Isi pengaturan acara, tambahkan penerima, pilih desain, periksa
    pratinjau, lalu **Cetak / Simpan PDF**. Aktifkan "Grafis latar belakang"
