@@ -30,8 +30,17 @@ Bagian dari seri **Aplikasi Guru Gratis** · [pakhusnul.id](https://pakhusnul.id
    (Penghargaan/Keikutsertaan/dll), nama kegiatan, teks isi dengan
    placeholder `{nama}`, `{kategori}`, `{kegiatan}`, tempat/tanggal, nama
    dan jabatan penandatangan, PIN aplikasi.
-3. **Tiga desain sertifikat** clean corporate (navy, hijau, marun emas)
-   ukuran A4 landscape dengan pratinjau langsung per penerima.
+3. **Sebelas desain sertifikat** A4 landscape dengan pratinjau langsung per
+   penerima: 3 desain klasik (navy, hijau, marun emas) + 8 latar bergambar
+   (Klasik Navy Emas, Hijau Islami Geometris, Marun Emas Kerajaan, Batik
+   Cokelat, Biru Modern Minimalis, Ungu Pastel Anak, Hitam Emas Premium,
+   Merah Putih Nasionalis), ditambah **desain sendiri**: unggah latar
+   PNG/JPG dari Canva (A4 landscape, minimal 1754 x 1240 piksel, tengah
+   kosong tanpa teks nama, maksimal 5 MB) dan teks penerima tetap diisi
+   otomatis. Berkas desain sendiri tersimpan di Google Drive pemilik
+   salinan dan tidak dibuka publik. Warna teks, tampil/sembunyi
+   judul/nomor/isi/penandatangan, dan geser blok teks naik/turun bisa
+   diatur agar pas di atas latar.
 4. **Generate massal** — cetak semua penerima sekaligus (satu halaman per
    sertifikat, siap simpan PDF), cetak per kategori, atau cetak per
    penerima. Nomor sertifikat otomatis berurutan (opsional, awalan dan
@@ -60,9 +69,26 @@ template terpisah agar daftar penerima tidak tercampur.
    akses **Siapa saja** → salin URL `/exec`.
 3. Buka alamat frontend aplikasi ini di [https://generator-sertifikat-massal.pages.dev/](https://generator-sertifikat-massal.pages.dev/), tempel URL `/exec` dan PIN
    (bawaan `1234`), klik **Hubungkan**, lalu **ganti PIN** di tab Acara.
-4. Isi pengaturan acara, tambahkan penerima, pilih desain, periksa
-   pratinjau, lalu **Cetak / Simpan PDF**. Aktifkan "Grafis latar belakang"
-   pada dialog cetak agar warna desain ikut tercetak.
+4. Isi pengaturan acara, tambahkan penerima, pilih desain dari galeri
+   (atau unggah desain sendiri dari Canva), atur warna/posisi teks bila
+   perlu, periksa pratinjau, lalu **Cetak / Simpan PDF**. Aktifkan "Grafis
+   latar belakang" pada dialog cetak agar warna desain ikut tercetak.
+
+Catatan desain sendiri: siapkan gambar latar A4 landscape minimal
+1754 x 1240 piksel dengan bagian tengah kosong tanpa teks nama — dari
+Canva, kosongkan teks tengahnya lalu **Bagikan → Unduh → PNG** halaman
+kosong tersebut. Unggah lewat kartu **Desain sendiri dari Canva** di tab
+Buat Sertifikat (maksimal 5 MB, berkas sangat besar diperkecil otomatis).
+Gambar tersimpan di Google Drive Bapak/Ibu sendiri; aplikasi hanya
+meminta izin `drive.file` (berkas yang dibuat aplikasi ini saja) dan
+gambar diambil kembali lewat API ber-PIN, tidak dibuka untuk publik.
+Karena izin Drive ini baru di v1.1.0, pemilik salinan lama perlu
+**menyetujui otorisasi ulang satu kali** setelah memperbarui kode dan
+`appsscript.json` di salinannya (jalankan `setupDatabase()` atau deploy
+ulang, lalu setujui layar izin Google yang muncul). Delapan desain
+bergambar dan upload desain sendiri hanya tersedia lewat frontend;
+halaman cadangan Apps Script (`Index.html`) tetap menyediakan 3 desain
+klasik.
 
 Tidak perlu PowerShell, Terminal, Git, atau clone. Bapak/Ibu cukup memakai
 browser.
@@ -73,23 +99,29 @@ browser.
   semua action data wajib PIN benar; `doGet?action=ping` tanpa data) dan
   `setupDatabase()` idempoten yang membuat sheet + header + pengaturan awal
   + data contoh fiktif yang bisa dihapus dan tidak hidup lagi.
-- `frontend/index.html` — frontend statis satu berkas siap Cloudflare Pages
-  (tanpa build), layar hubungkan URL `/exec` + PIN, mode contoh tampilan,
-  manifest + ikon layar utama. Tanpa login Google di HP, jadi tidak error
+- `frontend/index.html` — frontend statis siap Cloudflare Pages (tanpa
+  build), layar hubungkan URL `/exec` + PIN, mode contoh tampilan,
+  manifest + ikon layar utama, galeri desain dengan thumbnail. Delapan
+  latar bergambar ada di `frontend/desain/desain-01.js` sampai
+  `desain-08.js` (data URI JPEG A4) dan hanya dimuat saat desainnya
+  dipilih/dipakai cetak. Tanpa login Google di HP, jadi tidak error
   meski banyak akun Google tertaut.
 - `Index.html` — UI cadangan Apps Script (ALLOWALL), tampilan sama dengan
   frontend.
 - Import Excel memakai SheetJS dari CDN; bila CDN gagal, template/import
   CSV dan tempel daftar nama tetap jalan.
-- Keamanan: validasi server-side, anti formula injection, `LockService`,
-  escape HTML, PIN tidak dikirim ke browser, izin OAuth
-  `spreadsheets.currentonly`.
+- Keamanan: validasi server-side (termasuk tipe PNG/JPG dari isi berkas
+  dan batas 5 MB untuk desain sendiri), anti formula injection,
+  `LockService`, escape HTML, PIN tidak dikirim ke browser, izin OAuth
+  minimal `spreadsheets.currentonly` + `drive.file` (hanya berkas desain
+  sendiri yang dibuat aplikasi ini di Drive pemilik salinan).
 
 ## Untuk pengembang
 
 Berkas aplikasi: `Code.gs`, `Index.html`, `appsscript.json`,
-`frontend/index.html`, `frontend/manifest.webmanifest`,
-`template-import-penerima.csv`, `template-spreadsheet.md`, `CHANGELOG.md`.
+`frontend/index.html`, `frontend/desain/desain-01.js`–`desain-08.js`,
+`frontend/manifest.webmanifest`, `template-import-penerima.csv`,
+`template-spreadsheet.md`, `CHANGELOG.md`.
 
 Guru tidak perlu bagian ini. Bila ingin melihat kode: tombol hijau
 **Code → Download ZIP** di halaman repo, ekstrak, folder aplikasi ini ada di

@@ -10,6 +10,10 @@ Semua perubahan penting pada repo ini dicatat di berkas ini.
 
 ### Ditambahkan
 
+- Generator Sertifikat Massal v1.1.0: galeri 11 desain (3 klasik + 8 latar
+  bergambar di `frontend/desain/`), upload desain sendiri dari Canva ke
+  Drive pemilik salinan (scope `drive.file`, otorisasi ulang satu kali
+  untuk salinan lama), pengaturan warna/tampil/geser teks di atas latar.
 - Aplikasi kedua **Generator Sertifikat Massal**
   (`apps/02-generator-sertifikat-massal/`, v1.0.0): import penerima
   Excel/CSV + tempel nama, pengaturan acara/penandatangan, tiga desain

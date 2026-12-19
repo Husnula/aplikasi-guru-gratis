@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generator Sertifikat Massal - frontend statis Cloudflare Pages / UI cadangan Apps Script. Versi: 1.0.0 -->
+<!-- Generator Sertifikat Massal - frontend statis Cloudflare Pages / UI cadangan Apps Script. Versi: 1.1.0 -->
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -7,7 +7,7 @@
   <title>Generator Sertifikat Massal — Aplikasi Guru Gratis</title>
   <meta name="description" content="Buat sertifikat kegiatan, lomba, atau pelatihan untuk banyak penerima sekaligus. Data tersimpan di Google Spreadsheet milik Bapak/Ibu sendiri.">
   <meta name="theme-color" content="#16365c">
-  <!-- UI cadangan Apps Script; tampilan utama ada di frontend/ Cloudflare Pages. -->
+  <!-- UI cadangan Apps Script; tampilan utama ada di frontend/ Cloudflare Pages. 8 desain bergambar + upload desain sendiri hanya tersedia lewat frontend. -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root{--bg:#f4f6f9;--surface:#fff;--ink:#1a2433;--muted:#5b6b7f;--navy:#16365c;--navy-hover:#102a47;--blue:#1d4ed8;--blue-bg:#e8effc;--green:#15803d;--green-bg:#e8f6ee;--amber:#b45309;--amber-bg:#fdf3e0;--red:#b91c1c;--red-bg:#fdecec;--line:#d9e1ec;--line-soft:#e6ecf3;--border:1px solid var(--line);--shadow:0 1px 3px rgba(16,42,67,.08),0 4px 14px rgba(16,42,67,.05);--radius:12px}
@@ -60,11 +60,23 @@
     .icon-btn{width:44px;height:44px;display:grid;place-items:center;border:var(--border);border-radius:10px;background:#fff;color:var(--navy)}
     .icon-btn:hover{background:var(--blue-bg)}.icon-btn.danger{color:var(--red)}
     .empty{text-align:center;color:var(--muted);padding:28px 12px}
-    .design-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-    .design-option{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;min-height:64px}
+    .design-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
+    .design-option{min-width:0;border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;text-align:left;min-height:64px;position:relative}
     .design-option.active{border-color:var(--navy);background:var(--blue-bg)}
-    .swatch{display:block;height:14px;border-radius:6px;margin-bottom:8px}
-    .swatch.navy{background:linear-gradient(90deg,#16365c 70%,#d4af37)}.swatch.hijau{background:linear-gradient(90deg,#14532d 70%,#d4af37)}.swatch.marun{background:linear-gradient(90deg,#6d1220 70%,#d4af37)}
+    .design-option:disabled{opacity:.55;cursor:not-allowed}
+    .design-thumb{display:block;width:100%;max-width:100%;aspect-ratio:297/210;object-fit:cover;border-radius:8px;border:1px solid var(--line-soft);margin-bottom:8px;background:#eef2f8}
+    .design-badge{position:absolute;top:14px;right:14px;background:var(--navy);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+    .swatch{display:block;aspect-ratio:297/210;border-radius:8px;margin-bottom:8px;border:1px solid var(--line-soft);box-shadow:inset 0 0 0 6px #fffdf7,inset 0 0 0 8px rgba(212,175,55,.85)}
+    .swatch.navy{background:linear-gradient(135deg,#16365c 72%,#d4af37)}.swatch.hijau{background:linear-gradient(135deg,#14532d 72%,#d4af37)}.swatch.marun{background:linear-gradient(135deg,#6d1220 72%,#d4af37)}
+    .swatch.sendiri{background:repeating-linear-gradient(45deg,#eef2f8 0 10px,#e2e9f4 10px 20px);display:grid;place-items:center;color:var(--navy);font-weight:700;font-size:14px;box-shadow:none}
+    .color-presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+    .color-swatch{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0}
+    .color-swatch.active{border-color:var(--navy);outline:2px solid var(--blue);outline-offset:2px}
+    input[type="color"].color-input{width:64px;height:50px;border:var(--border);border-radius:10px;background:#fff;padding:4px}
+    input[type="range"].range-input{width:100%;min-height:44px;accent-color:var(--navy)}
+    .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+    .upload-preview{margin-top:14px}.upload-preview img{width:min(420px,100%);aspect-ratio:297/210;object-fit:cover;border:var(--border);border-radius:10px;display:block}
+    .guide-list{margin:8px 0;padding-left:20px}.guide-list li{margin:4px 0}
     .connect-wrap{width:min(560px,calc(100% - 32px));margin:0 auto;padding:28px 0 60px}
     .connect-card{background:var(--surface);border:var(--border);border-top:4px solid var(--navy);border-radius:16px;box-shadow:var(--shadow);padding:28px}
     .connect-card h1{margin:10px 0 8px;font-size:clamp(26px,6vw,34px);line-height:1.15;color:var(--navy)}
@@ -86,8 +98,17 @@
     th{background:#eef2f8;color:var(--navy);font-size:14px}.warn{color:var(--amber);font-weight:650}
     .row-check{width:22px;height:22px;accent-color:var(--navy)}
     /* Sertifikat A4 landscape; ukuran huruf memakai cqw agar pratinjau dan cetak sama proporsinya */
-    .cert{container-type:inline-size;position:relative;width:100%;aspect-ratio:297/210;background:#fffdf7;color:#1a2433;overflow:hidden;border:1px solid var(--line);border-radius:6px;font-family:Georgia,"Times New Roman",serif}
-    .cert-inner{position:absolute;inset:3.2cqw;border:.55cqw solid var(--cert-main);outline:.16cqw solid var(--cert-gold);outline-offset:-1.5cqw;padding:4.5cqw 6cqw;text-align:center;display:flex;flex-direction:column;align-items:center}
+    .cert{container-type:inline-size;position:relative;width:100%;aspect-ratio:297/210;background:#fffdf7;color:var(--cert-text,#1a2433);overflow:hidden;border:1px solid var(--line);border-radius:6px;font-family:Georgia,"Times New Roman",serif}
+    .cert-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+    .cert-frame{position:absolute;inset:3.2cqw;border:.55cqw solid var(--cert-main);outline:.16cqw solid var(--cert-gold);outline-offset:-1.5cqw;pointer-events:none}
+    .cert-content{position:absolute;inset:0;padding:7.7cqw 9.2cqw;text-align:center;display:flex;flex-direction:column;align-items:center}
+    .cert.img .cert-content{padding:6cqw 10cqw 7.8cqw}
+    .cert.img .cert-title{font-size:5.3cqw;margin-top:1.6cqw}
+    .cert.img .cert-rule{margin:1.8cqw 0}
+    .cert.img .cert-name{font-size:5cqw}
+    .cert.img .cert-sign .space{height:4.5cqw}
+    .cert.img .cert-number{top:9.8cqw;right:13cqw}
+    .cert-placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:8cqw;text-align:center;background:#eef2f8;color:#5b6b7f;font-family:"Segoe UI",sans-serif;font-size:2.6cqw}
     .cert.navy{--cert-main:#16365c;--cert-gold:#d4af37}.cert.hijau{--cert-main:#14532d;--cert-gold:#d4af37}.cert.marun{--cert-main:#6d1220;--cert-gold:#c9a227}
     .cert-corner{position:absolute;width:9cqw;height:9cqw;border-color:var(--cert-gold);border-style:solid}
     .cert-corner.tl{top:1.2cqw;left:1.2cqw;border-width:.5cqw 0 0 .5cqw}.cert-corner.tr{top:1.2cqw;right:1.2cqw;border-width:.5cqw .5cqw 0 0}
@@ -96,9 +117,12 @@
     .cert-title{font-size:6.2cqw;line-height:1.08;color:var(--cert-main);font-weight:800;margin-top:2.2cqw;text-transform:uppercase}
     .cert-rule{width:26cqw;height:.45cqw;background:var(--cert-gold);border-radius:999px;margin:2.4cqw 0}
     .cert-given{font-size:2.3cqw;color:#5b6b7f;font-style:italic}
-    .cert-name{font-size:5.4cqw;line-height:1.15;font-weight:800;color:#1a2433;margin-top:1cqw;max-width:92%}
+    .cert-name{font-size:5.4cqw;line-height:1.15;font-weight:800;color:var(--cert-text,#1a2433);margin-top:1cqw;max-width:92%}
+    .cert.img .cert-school,.cert.img .cert-title,.cert.img .cert-given,.cert.img .cert-number,.cert.img .cert-place{color:var(--cert-text,#1a2433)}
+    .cert.img .cert-rule{background:var(--cert-text,#1a2433);opacity:.55}
+    .cert-body,.cert-foot{color:var(--cert-text,#1a2433)}
     .cert-body{font-size:2.55cqw;line-height:1.55;max-width:86%;margin-top:2cqw}
-    .cert-number{position:absolute;top:5.2cqw;right:6.5cqw;font-size:1.9cqw;color:#5b6b7f;font-family:"Segoe UI",sans-serif}
+    .cert-number{position:absolute;top:8.4cqw;right:9.7cqw;font-size:1.9cqw;color:#5b6b7f;font-family:"Segoe UI",sans-serif}
     .cert-foot{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;font-family:"Segoe UI",sans-serif}
     .cert-place{font-size:2.3cqw;text-align:left;color:#334155}
     .cert-sign{text-align:center;min-width:30cqw;font-size:2.4cqw}
@@ -115,14 +139,15 @@
       .sticky-bar{bottom:calc(84px + env(safe-area-inset-bottom));width:calc(100% - 24px)}
       .toast{bottom:calc(168px + env(safe-area-inset-bottom))}
       .series-name{display:none}
-      .design-picker{grid-template-columns:1fr 1fr 1fr;gap:8px}.design-option{padding:10px;font-size:14px}
+      .design-picker{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.design-option{padding:6px;font-size:13px}
+      .check-grid{grid-template-columns:1fr}
       .recipient{align-items:flex-start}.recipient .actions{flex-direction:column}
       .bar-row{grid-template-columns:minmax(76px,110px) 1fr 38px}
     }
     @media print{
       @page{size:A4 landscape;margin:0}
       body{background:#fff}
-      .wrap,.connect-wrap,.toast,.modal-backdrop{display:none!important}
+      .wrap,.connect-wrap,.toast,.modal-backdrop,.sticky-bar{display:none!important}
       #printArea{display:block}
       .cert{width:297mm;height:210mm;aspect-ratio:auto;border:0;border-radius:0;page-break-after:always;break-after:page}
       .cert:last-child{page-break-after:auto;break-after:auto}
@@ -199,11 +224,9 @@
         <h2>Buat sertifikat</h2>
         <p class="muted" id="buatContext">Memuat pengaturan acara...</p>
         <h3 style="margin-top:18px">Pilih desain</h3>
-        <div class="design-picker" id="designPicker">
-          <button class="design-option" type="button" data-design="navy"><span class="swatch navy"></span><strong>Navy</strong><br><span class="muted small-text">Resmi sekolah</span></button>
-          <button class="design-option" type="button" data-design="hijau"><span class="swatch hijau"></span><strong>Hijau</strong><br><span class="muted small-text">Segar &amp; madrasah</span></button>
-          <button class="design-option" type="button" data-design="marun"><span class="swatch marun"></span><strong>Marun Emas</strong><br><span class="muted small-text">Lomba &amp; prestasi</span></button>
-        </div>
+        <p class="muted small-text">Ada 11 desain bawaan: 3 desain klasik dan 8 latar bergambar, ditambah desain sendiri dari Canva. Ketuk desain untuk memakai dan menyimpannya.</p>
+        <div class="notice info hidden" id="designNoteAppsScript">Di halaman cadangan Apps Script ini hanya 3 desain klasik yang tersedia. Untuk 8 desain bergambar dan upload desain sendiri, buka alamat frontend aplikasi ini (Cloudflare Pages) lalu hubungkan dengan URL /exec + PIN yang sama.</div>
+        <div class="design-picker" id="designPicker"></div>
         <div class="grid-2">
           <div class="field">
             <label for="previewRecipient">Pratinjau penerima</label>
@@ -215,6 +238,53 @@
           </div>
         </div>
         <p class="muted small-text">Ukuran sertifikat A4 landscape. Saat mencetak, pilih tujuan <strong>Simpan sebagai PDF</strong> bila ingin berkas PDF, dan aktifkan <strong>Grafis latar belakang</strong> agar warna desain ikut tercetak.</p>
+      </div>
+      <div class="card" id="uploadDesignCard">
+        <h2>Desain sendiri dari Canva</h2>
+        <p class="muted">Punya desain sertifikat sendiri? Unggah gambar latarnya, teks nama penerima tetap diisi otomatis oleh aplikasi. Berkas tersimpan di Google Drive Bapak/Ibu sendiri dan tidak dibuka untuk publik.</p>
+        <ul class="guide-list muted">
+          <li>Ukuran A4 landscape, minimal <strong>1754 x 1240 piksel</strong>.</li>
+          <li>Bagian tengah <strong>kosong tanpa teks nama</strong> — nama, judul, dan isi ditambahkan aplikasi di atasnya.</li>
+          <li>Dari Canva: buat desain sertifikat, kosongkan teks tengahnya, lalu <strong>Bagikan &rarr; Unduh &rarr; PNG</strong> halaman kosong tersebut.</li>
+          <li>Berkas PNG/JPG maksimal 5 MB. Berkas yang sangat besar diperkecil otomatis sebelum diunggah.</li>
+        </ul>
+        <div class="notice info hidden" id="uploadNoteAppsScript">Upload desain sendiri hanya tersedia lewat frontend aplikasi ini, bukan halaman cadangan Apps Script.</div>
+        <p class="small-text hidden" id="customDesignStatus"></p>
+        <div class="toolbar">
+          <button class="button" type="button" id="chooseDesignButton"><span data-icon="upload"></span><span>Pilih Gambar Latar</span></button>
+          <input type="file" id="customDesignFile" accept="image/png,image/jpeg,.png,.jpg,.jpeg" class="hidden">
+          <button class="button danger hidden" type="button" id="deleteDesignButton"><span data-icon="trash"></span><span>Hapus Desain Sendiri</span></button>
+        </div>
+        <div class="upload-preview hidden" id="uploadPreview">
+          <img id="uploadPreviewImg" alt="Pratinjau desain sendiri yang akan diunggah">
+          <p class="small-text muted" id="uploadPreviewInfo"></p>
+          <button class="button primary" type="button" id="uploadDesignButton"><span data-icon="save"></span><span>Unggah &amp; Pakai Desain Ini</span></button>
+        </div>
+      </div>
+      <div class="card" id="textSettingsCard">
+        <h2>Teks di atas desain</h2>
+        <p class="muted">Atur warna dan posisi teks agar pas di atas latar pilihan Bapak/Ibu. Perubahan langsung terlihat di pratinjau dan tersimpan otomatis.</p>
+        <h3>Warna teks</h3>
+        <div class="color-presets" id="colorPresets"></div>
+        <div class="field" style="max-width:220px">
+          <label for="textColorInput">Warna lain</label>
+          <input type="color" class="color-input" id="textColorInput" value="#1a2433">
+        </div>
+        <h3 style="margin-top:16px">Tampilkan elemen</h3>
+        <div class="check-grid">
+          <label class="checkline"><input type="checkbox" id="showTitle"> Judul sertifikat</label>
+          <label class="checkline"><input type="checkbox" id="showNumber"> Nomor sertifikat</label>
+          <label class="checkline"><input type="checkbox" id="showBody"> Teks isi</label>
+          <label class="checkline"><input type="checkbox" id="showSigner"> Penandatangan</label>
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label for="textShift">Geser blok teks naik/turun: <span id="textShiftValue">0%</span></label>
+          <input type="range" class="range-input" id="textShift" min="-10" max="10" step="1" value="0">
+          <span class="muted small-text">Geser ke kiri untuk menaikkan teks, ke kanan untuk menurunkan, maksimal 10 persen tinggi halaman.</span>
+        </div>
+        <div class="toolbar">
+          <button class="button primary" type="button" id="saveDesignButton"><span data-icon="save"></span><span>Simpan Desain &amp; Teks</span></button>
+        </div>
       </div>
       <div class="card">
         <h2>Pratinjau langsung</h2>
@@ -299,7 +369,8 @@
 
   <script>
     'use strict';
-    /* Generator Sertifikat Massal v1.0.0 — frontend Cloudflare Pages + API Apps Script ber-PIN.
+    /* Generator Sertifikat Massal v1.1.0 — frontend Cloudflare Pages + API Apps Script ber-PIN.
+       Galeri 11 desain (3 CSS + 8 latar AI di berkas desain/) + upload desain sendiri ke Drive pemilik salinan.
        Berkas yang sama dipakai sebagai Index.html cadangan Apps Script (google.script.run). */
     const STORAGE_API = 'sertifikatMassalApiUrl';
     const STORAGE_PIN = 'sertifikatMassalPin';
@@ -332,8 +403,33 @@
       tempat_tanggal: 'Jakarta, 20 Desember 2026',
       nama_penandatangan: 'Bu Guru Contoh, S.Pd.',
       jabatan_penandatangan: 'Kepala Sekolah',
-      desain: 'navy', pakai_nomor: true, awalan_nomor: 'SERT/2026/', nomor_mulai: 1
+      desain: 'navy', pakai_nomor: true, awalan_nomor: 'SERT/2026/', nomor_mulai: 1,
+      warna_teks: '#1a2433', tampil_judul: true, tampil_isi: true,
+      tampil_penandatangan: true, geser_teks: 0
     };
+    const DESAIN_GALERI = [
+      { id: 'navy', nama: 'Navy Klasik', singkat: 'Navy', ket: 'Resmi sekolah', jenis: 'css' },
+      { id: 'hijau', nama: 'Hijau Klasik', singkat: 'Hijau', ket: 'Segar & madrasah', jenis: 'css' },
+      { id: 'marun', nama: 'Marun Emas Klasik', singkat: 'Marun', ket: 'Lomba & prestasi', jenis: 'css' },
+      { id: 'ai-1', nama: 'Klasik Navy Emas', singkat: 'AI 1', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'ai-2', nama: 'Hijau Islami Geometris', singkat: 'AI 2', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'ai-3', nama: 'Marun Emas Kerajaan', singkat: 'AI 3', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'ai-4', nama: 'Batik Cokelat', singkat: 'AI 4', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'ai-5', nama: 'Biru Modern Minimalis', singkat: 'AI 5', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'ai-6', nama: 'Ungu Pastel Anak', singkat: 'AI 6', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'ai-7', nama: 'Hitam Emas Premium', singkat: 'AI 7', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'ai-8', nama: 'Merah Putih Nasionalis', singkat: 'AI 8', ket: 'Latar bergambar', jenis: 'ai' },
+      { id: 'sendiri', nama: 'Desain Sendiri', singkat: 'Sendiri', ket: 'Unggah dari Canva', jenis: 'sendiri' }
+    ];
+    /* Thumbnail kecil galeri (320px) agar langsung tampil; gambar penuh
+       dimuat dari berkas desain/ hanya saat desain dipilih/dipakai cetak. */
+    const THUMBNAIL_DESAIN = {}; // Cadangan Apps Script: thumbnail desain bergambar hanya ada di frontend.
+    const WARNA_TEKS_PRESET = [
+      { warna: '#1a2433', nama: 'Hitam kebiruan' }, { warna: '#16365c', nama: 'Navy' },
+      { warna: '#14532d', nama: 'Hijau tua' }, { warna: '#6d1220', nama: 'Marun' },
+      { warna: '#5b3a1e', nama: 'Cokelat tua' }, { warna: '#3b2d5c', nama: 'Ungu tua' },
+      { warna: '#ffffff', nama: 'Putih (latar gelap)' }, { warna: '#f3d27a', nama: 'Emas muda (latar gelap)' }
+    ];
     const DEMO_NAMES = [
       ['Alya Prameswari', 'Juara 1'], ['Bima Aditya', 'Juara 2'], ['Citra Lestari', 'Juara 3'],
       ['Dimas Prasetyo', 'Peserta'], ['Eka Nuraini', 'Peserta'], ['Fajar Ramadhan', 'Peserta'],
@@ -345,9 +441,17 @@
       recipients: [],
       pinMasihBawaan: false,
       adaDataContoh: false,
+      adaDesainSendiri: false,
+      namaDesainSendiri: '',
+      customDesignDataUri: '',
+      designLoadError: '',
       demoMode: false,
       tab: 'buat'
     };
+    const designImageCache = {};
+    const designImagePending = {};
+    let pendingUpload = null;
+    let persistTimer = null;
     const connection = { apiUrl: '', pin: '' };
     const isAppsScript = Boolean(window.google && google.script && google.script.run);
     const $ = function(id) { return document.getElementById(id); };
@@ -434,6 +538,9 @@
           case 'deleteRecipient': run.deleteRecipient(input.id, pin); break;
           case 'saveSettings': run.saveSettings(input, pin); break;
           case 'clearDemoData': run.clearDemoData(pin); break;
+          case 'uploadCustomDesign': run.uploadCustomDesign(input, pin); break;
+          case 'getCustomDesign': run.getCustomDesign(pin); break;
+          case 'deleteCustomDesign': run.deleteCustomDesign(pin); break;
           default: reject(new Error('Action tidak dikenal: ' + action));
         }
       });
@@ -498,10 +605,45 @@
         return { ok: true, ditambahkan: added, diperbarui: 0, dilewati: skipped, duplikatDiBerkas: 0, dihapus: deleted, recipients: state.recipients.slice() };
       }
       if (action === 'saveSettings') {
+        if (!DESAIN_GALERI.some(function(d) { return d.id === input.desain; })) {
+          throw new Error('Desain sertifikat tidak dikenal. Pilih salah satu desain dari galeri.');
+        }
+        if (input.desain === 'sendiri' && !state.adaDesainSendiri) {
+          throw new Error('Desain sendiri belum diunggah. Unggah gambar latar terlebih dahulu, lalu pilih Desain Sendiri.');
+        }
+        if (input.warna_teks && !/^#[0-9a-fA-F]{6}$/.test(input.warna_teks)) {
+          throw new Error('Warna teks tidak dikenal. Pilih warna dari pilihan yang tersedia.');
+        }
+        if (input.geser_teks !== undefined &&
+            (!isFinite(Number(input.geser_teks)) || Number(input.geser_teks) < -10 || Number(input.geser_teks) > 10)) {
+          throw new Error('Geser blok teks harus antara -10 dan 10 persen.');
+        }
         Object.keys(DEFAULT_SETTINGS).forEach(function(k) {
           if (input[k] !== undefined) state.settings[k] = input[k];
         });
         return { ok: true, settings: Object.assign({}, state.settings), pinMasihBawaan: false };
+      }
+      if (action === 'uploadCustomDesign') {
+        // Mode contoh: unggahan disimulasikan lokal, tidak ke server/Drive mana pun.
+        if (['image/png', 'image/jpeg'].indexOf(input.mimeType) === -1) {
+          throw new Error('Desain sendiri harus berkas PNG atau JPG.');
+        }
+        state.adaDesainSendiri = true;
+        state.namaDesainSendiri = input.namaBerkas || 'desain-sendiri';
+        state.customDesignDataUri = input.dataUri || '';
+        state.settings.desain = 'sendiri';
+        return { ok: true, adaDesainSendiri: true, namaDesainSendiri: state.namaDesainSendiri, settings: Object.assign({}, state.settings) };
+      }
+      if (action === 'getCustomDesign') {
+        if (!state.customDesignDataUri) throw new Error('Desain sendiri belum diunggah.');
+        return { ok: true, namaDesainSendiri: state.namaDesainSendiri, dataUri: state.customDesignDataUri };
+      }
+      if (action === 'deleteCustomDesign') {
+        state.adaDesainSendiri = false;
+        state.namaDesainSendiri = '';
+        state.customDesignDataUri = '';
+        if (state.settings.desain === 'sendiri') state.settings.desain = 'navy';
+        return { ok: true, adaDesainSendiri: false, namaDesainSendiri: '', settings: Object.assign({}, state.settings) };
       }
       if (action === 'clearDemoData') return { ok: true, dihapus: 0, recipients: state.recipients.slice() };
       throw new Error('Action tidak dikenal: ' + action);
@@ -527,8 +669,65 @@
     }
 
     /* ------------------------------ Render ------------------------------ */
-    function designLabel(desain) {
-      return { navy: 'Navy', hijau: 'Hijau', marun: 'Marun Emas' }[desain] || 'Navy';
+    function designInfo(desain) {
+      return DESAIN_GALERI.find(function(d) { return d.id === desain; }) || DESAIN_GALERI[0];
+    }
+    function designLabel(desain) { return designInfo(desain).singkat; }
+    function designNama(desain) { return designInfo(desain).nama; }
+    function isImageDesign(desain) { return designInfo(desain).jenis !== 'css'; }
+
+    /* Gambar latar penuh dimuat malas: berkas desain/desain-0X.js hanya
+       diambil saat desain AI dipilih/dipakai cetak, lalu di-cache di memori.
+       Desain sendiri diambil lewat API ber-PIN (Drive tidak dibuka publik). */
+    function ensureDesignImage(desain) {
+      const info = designInfo(desain);
+      if (info.jenis === 'css') return Promise.resolve('');
+      if (isAppsScript) return Promise.resolve(''); // cadangan: fallback desain klasik
+      if (info.jenis === 'sendiri') {
+        if (state.customDesignDataUri) return Promise.resolve(state.customDesignDataUri);
+        if (!state.adaDesainSendiri) {
+          return Promise.reject(new Error('Desain sendiri belum diunggah. Unggah gambar latar terlebih dahulu.'));
+        }
+        if (!designImagePending.sendiri) {
+          designImagePending.sendiri = apiCall('getCustomDesign', {})
+            .then(function(result) {
+              state.customDesignDataUri = result.dataUri || '';
+              delete designImagePending.sendiri;
+              return state.customDesignDataUri;
+            })
+            .catch(function(error) { delete designImagePending.sendiri; throw error; });
+        }
+        return designImagePending.sendiri;
+      }
+      if (designImageCache[desain]) return Promise.resolve(designImageCache[desain]);
+      if (window.DESAIN_AI && window.DESAIN_AI[desain]) {
+        designImageCache[desain] = window.DESAIN_AI[desain];
+        return Promise.resolve(designImageCache[desain]);
+      }
+      if (!designImagePending[desain]) {
+        designImagePending[desain] = new Promise(function(resolve, reject) {
+          const nomor = desain.replace('ai-', '');
+          const script = document.createElement('script');
+          script.src = 'desain/desain-0' + nomor + '.js';
+          script.onload = function() {
+            delete designImagePending[desain];
+            const dataUri = window.DESAIN_AI && window.DESAIN_AI[desain];
+            if (dataUri) { designImageCache[desain] = dataUri; resolve(dataUri); }
+            else reject(new Error('Gambar desain gagal dimuat. Periksa koneksi internet lalu coba lagi.'));
+          };
+          script.onerror = function() {
+            delete designImagePending[desain];
+            reject(new Error('Gambar desain gagal dimuat. Periksa koneksi internet lalu coba lagi.'));
+          };
+          document.head.appendChild(script);
+        });
+      }
+      return designImagePending[desain];
+    }
+    function designImageDataUri(desain) {
+      if (desain === 'sendiri') return state.customDesignDataUri || '';
+      return designImageCache[desain] ||
+        (window.DESAIN_AI && window.DESAIN_AI[desain]) || '';
     }
     function categories() {
       const seen = [];
@@ -553,23 +752,46 @@
     }
     function buildCert(recipient, index) {
       const s = state.settings;
-      const desain = ['navy', 'hijau', 'marun'].indexOf(s.desain) >= 0 ? s.desain : 'navy';
-      return '<div class="cert ' + desain + '">' +
-        '<div class="cert-inner">' +
+      const info = designInfo(s.desain);
+      // Di cadangan Apps Script desain bergambar tidak tersedia: pakai klasik navy.
+      const pakaiGambar = info.jenis !== 'css' && !isAppsScript;
+      const kelasCss = info.jenis === 'css' ? info.id : 'navy';
+      const warna = /^#[0-9a-fA-F]{6}$/.test(s.warna_teks || '') ? s.warna_teks : '#1a2433';
+      const geser = Math.max(-10, Math.min(10, Number(s.geser_teks) || 0));
+      // Geser persen tinggi halaman; tinggi A4 landscape = 70,7% lebar (cqw).
+      const geserCqw = (geser * 0.707).toFixed(2);
+      const dataUri = pakaiGambar ? designImageDataUri(info.id) : '';
+      let latar = '';
+      if (pakaiGambar && dataUri) {
+        // img (bukan background CSS) agar gambar latar pasti ikut tercetak.
+        latar = '<img class="cert-bg" src="' + dataUri + '" alt="">';
+      } else if (pakaiGambar) {
+        latar = '<div class="cert-placeholder">' +
+          esc(state.designLoadError || 'Memuat gambar desain...') + '</div>';
+      } else {
+        latar = '<div class="cert-frame">' +
           '<span class="cert-corner tl"></span><span class="cert-corner tr"></span>' +
-          '<span class="cert-corner bl"></span><span class="cert-corner br"></span>' +
-          (certNumber(index) ? '<div class="cert-number">' + esc(certNumber(index)) + '</div>' : '') +
+          '<span class="cert-corner bl"></span><span class="cert-corner br"></span></div>';
+      }
+      const tampilJudul = s.tampil_judul !== false;
+      const tampilIsi = s.tampil_isi !== false;
+      const tampilPenandatangan = s.tampil_penandatangan !== false;
+      return '<div class="cert ' + (pakaiGambar ? 'img' : kelasCss) +
+        '" style="--cert-text:' + esc(warna) + '">' + latar +
+        (certNumber(index) ? '<div class="cert-number" >' + esc(certNumber(index)) + '</div>' : '') +
+        '<div class="cert-content" style="transform:translateY(' + geserCqw + 'cqw)">' +
           '<div class="cert-school">' + esc(s.nama_sekolah) + '</div>' +
-          '<div class="cert-title">' + esc(s.judul_sertifikat) + '</div>' +
-          '<div class="cert-rule"></div>' +
+          (tampilJudul ? '<div class="cert-title">' + esc(s.judul_sertifikat) + '</div><div class="cert-rule"></div>' : '') +
           '<div class="cert-given">Diberikan kepada</div>' +
           '<div class="cert-name">' + esc(recipient.nama) + '</div>' +
-          '<div class="cert-body">' + esc(certBody(recipient)) + '</div>' +
+          (tampilIsi ? '<div class="cert-body">' + esc(certBody(recipient)) + '</div>' : '') +
           '<div class="cert-foot">' +
             '<div class="cert-place">' + esc(s.tempat_tanggal) + '</div>' +
-            '<div class="cert-seal">AG</div>' +
-            '<div class="cert-sign"><div>' + esc(s.jabatan_penandatangan) + '</div>' +
-            '<div class="space"></div><div class="signer">' + esc(s.nama_penandatangan) + '</div></div>' +
+            (pakaiGambar ? '<div></div>' : '<div class="cert-seal">AG</div>') +
+            (tampilPenandatangan
+              ? '<div class="cert-sign"><div>' + esc(s.jabatan_penandatangan) + '</div>' +
+                '<div class="space"></div><div class="signer">' + esc(s.nama_penandatangan) + '</div></div>'
+              : '<div class="cert-sign"></div>') +
           '</div>' +
         '</div></div>';
     }
@@ -649,13 +871,138 @@
         btn.addEventListener('click', function() { confirmDeleteRecipient(btn.dataset.delete); });
       });
     }
+    function renderGallery() {
+      $('designPicker').innerHTML = DESAIN_GALERI.map(function(d) {
+        const nonaktif = isAppsScript && d.jenis !== 'css';
+        let gambar = '';
+        if (d.jenis === 'css') {
+          gambar = '<span class="swatch ' + d.id + '"></span>';
+        } else if (d.jenis === 'ai' && THUMBNAIL_DESAIN[d.id]) {
+          gambar = '<img class="design-thumb" src="' + THUMBNAIL_DESAIN[d.id] + '" alt="Contoh desain ' + esc(d.nama) + '">';
+        } else if (d.jenis === 'sendiri' && state.customDesignDataUri) {
+          gambar = '<img class="design-thumb" src="' + state.customDesignDataUri + '" alt="Desain sendiri Bapak/Ibu">';
+        } else {
+          gambar = '<span class="swatch sendiri">' + (d.jenis === 'sendiri' ? 'Unggah' : 'Frontend') + '</span>';
+        }
+        return '<button class="design-option" type="button" data-design="' + d.id + '"' +
+          (nonaktif ? ' disabled title="Tersedia lewat frontend aplikasi"' : '') + '>' + gambar +
+          '<span class="design-badge hidden">Dipakai</span>' +
+          '<strong>' + esc(d.nama) + '</strong><br><span class="muted small-text">' +
+          esc(nonaktif ? 'Lewat frontend aplikasi' : d.ket) + '</span></button>';
+      }).join('');
+      document.querySelectorAll('#designPicker .design-option').forEach(function(btn) {
+        btn.addEventListener('click', function() { pilihDesain(btn.dataset.design); });
+      });
+    }
+    function renderColorPresets() {
+      $('colorPresets').innerHTML = WARNA_TEKS_PRESET.map(function(preset) {
+        return '<button class="color-swatch" type="button" data-warna="' + preset.warna +
+          '" style="background:' + preset.warna + '" aria-label="Warna teks ' + esc(preset.nama) +
+          '" title="' + esc(preset.nama) + '"></button>';
+      }).join('');
+      document.querySelectorAll('#colorPresets .color-swatch').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          state.settings.warna_teks = btn.dataset.warna;
+          syncTextControls(); renderPreview(); schedulePersist();
+        });
+      });
+    }
+    function syncTextControls() {
+      const s = state.settings;
+      if (!$('colorPresets').children.length) renderColorPresets();
+      document.querySelectorAll('#colorPresets .color-swatch').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.warna === String(s.warna_teks || '').toLowerCase());
+      });
+      const colorInput = $('textColorInput');
+      if (document.activeElement !== colorInput && /^#[0-9a-fA-F]{6}$/.test(s.warna_teks || '')) {
+        colorInput.value = s.warna_teks;
+      }
+      $('showTitle').checked = s.tampil_judul !== false;
+      $('showNumber').checked = Boolean(s.pakai_nomor);
+      $('showBody').checked = s.tampil_isi !== false;
+      $('showSigner').checked = s.tampil_penandatangan !== false;
+      const slider = $('textShift');
+      if (document.activeElement !== slider) slider.value = Number(s.geser_teks) || 0;
+      $('textShiftValue').textContent = (Number(s.geser_teks) || 0) + '%';
+    }
+    function settingsPayload() {
+      const payload = {};
+      Object.keys(DEFAULT_SETTINGS).forEach(function(k) { payload[k] = state.settings[k]; });
+      payload.pin_baru = '';
+      return payload;
+    }
+    function persistSettings(pesanSukses) {
+      if (state.settings.desain === 'sendiri' && !state.adaDesainSendiri) {
+        toast('Unggah desain sendiri terlebih dahulu agar pilihan desain bisa disimpan.', true);
+        return Promise.resolve(null);
+      }
+      return askPin('Masukkan PIN', 'PIN dibutuhkan untuk menyimpan desain dan pengaturan teks.')
+        .then(function(pin) {
+          if (!pin) return null;
+          const payload = settingsPayload();
+          payload.pin = pin;
+          return apiCall('saveSettings', payload);
+        })
+        .then(function(result) {
+          if (!result) return null;
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, result.settings || {});
+          state.pinMasihBawaan = Boolean(result.pinMasihBawaan);
+          renderBuat(); renderDashboardLocal();
+          if (pesanSukses) toast(pesanSukses);
+          return result;
+        })
+        .catch(function(error) { toast(error.message, true); return null; });
+    }
+    function schedulePersist() {
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(function() {
+        persistSettings('Desain dan pengaturan teks tersimpan.');
+      }, 800);
+    }
+    function pilihDesain(desain) {
+      state.settings.desain = desain;
+      state.designLoadError = '';
+      renderBuat(); renderDashboardLocal();
+      if (desain === 'sendiri' && !state.adaDesainSendiri) {
+        toast('Unggah gambar latar desain sendiri di bawah ini, lalu desain langsung terpakai.');
+        $('uploadDesignCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      ensureDesignImage(desain)
+        .then(function() {
+          renderPreview();
+          if (desain === 'sendiri') renderGallery();
+          renderBuat();
+          return persistSettings('Desain ' + designNama(desain) + ' dipilih dan tersimpan.');
+        })
+        .catch(function(error) {
+          state.designLoadError = error.message;
+          renderPreview();
+          toast(error.message, true);
+        });
+    }
     function renderBuat() {
       const s = state.settings;
       $('buatContext').textContent = s.judul_sertifikat + ' untuk kegiatan "' + s.nama_kegiatan +
-        '" · ' + state.recipients.length + ' penerima · desain ' + designLabel(s.desain) + '.';
+        '" · ' + state.recipients.length + ' penerima · desain ' + designNama(s.desain) + '.';
+      if (!$('designPicker').children.length) renderGallery();
       document.querySelectorAll('#designPicker .design-option').forEach(function(btn) {
-        btn.classList.toggle('active', btn.dataset.design === s.desain);
+        const aktif = btn.dataset.design === s.desain;
+        btn.classList.toggle('active', aktif);
+        const badge = btn.querySelector('.design-badge');
+        if (badge) badge.classList.toggle('hidden', !aktif);
       });
+      $('designNoteAppsScript').classList.toggle('hidden', !isAppsScript);
+      $('uploadNoteAppsScript').classList.toggle('hidden', !isAppsScript);
+      $('chooseDesignButton').disabled = isAppsScript;
+      const statusSendiri = $('customDesignStatus');
+      statusSendiri.classList.toggle('hidden', !state.adaDesainSendiri);
+      statusSendiri.textContent = state.adaDesainSendiri
+        ? 'Desain sendiri terunggah: ' + (state.namaDesainSendiri || 'gambar latar') +
+          '. Unggah gambar baru untuk menggantinya.'
+        : '';
+      $('deleteDesignButton').classList.toggle('hidden', !state.adaDesainSendiri || isAppsScript);
+      syncTextControls();
       const previewSelect = $('previewRecipient');
       const currentPreview = previewSelect.value;
       previewSelect.innerHTML = state.recipients.length
@@ -691,6 +1038,18 @@
       $('certPreview').innerHTML = recipient
         ? buildCert(recipient, state.recipients.indexOf(recipient))
         : '<div class="empty">Belum ada penerima. Tambahkan nama lewat tab Penerima, pratinjau sertifikat akan muncul di sini.</div>';
+      const desain = state.settings.desain;
+      if (recipient && isImageDesign(desain) && !isAppsScript && !designImageDataUri(desain) &&
+          !(desain === 'sendiri' && !state.adaDesainSendiri)) {
+        ensureDesignImage(desain)
+          .then(function() {
+            if (state.settings.desain === desain) { renderPreview(); if (desain === 'sendiri') { renderGallery(); renderBuat(); } }
+          })
+          .catch(function(error) {
+            state.designLoadError = error.message;
+            if (state.settings.desain === desain) renderPreview();
+          });
+      }
     }
     function renderPenerima() {
       const filter = $('filterKategori');
@@ -722,11 +1081,20 @@
     }
     function printCertificates(list) {
       if (!list.length) { toast('Belum ada penerima untuk dicetak.', true); return; }
-      $('printArea').innerHTML = list.map(function(r) {
-        return buildCert(r, state.recipients.indexOf(r));
-      }).join('');
-      toast('Menyiapkan ' + list.length + ' sertifikat. Pilih Simpan sebagai PDF atau printer Bapak/Ibu.');
-      setTimeout(function() { window.print(); }, 250);
+      if (state.settings.desain === 'sendiri' && !state.adaDesainSendiri && !isAppsScript) {
+        toast('Desain sendiri belum diunggah. Unggah gambar latar terlebih dahulu atau pilih desain lain.', true);
+        return;
+      }
+      // Tunggu gambar latar termuat agar pratinjau dan hasil cetak sama.
+      ensureDesignImage(state.settings.desain)
+        .then(function() {
+          $('printArea').innerHTML = list.map(function(r) {
+            return buildCert(r, state.recipients.indexOf(r));
+          }).join('');
+          toast('Menyiapkan ' + list.length + ' sertifikat. Pilih Simpan sebagai PDF atau printer Bapak/Ibu.');
+          setTimeout(function() { window.print(); }, 350);
+        })
+        .catch(function(error) { toast(error.message, true); });
     }
 
     function switchTab(tab) {
@@ -1067,17 +1435,146 @@
       }
     }
 
+    /* --------------------------- Desain sendiri --------------------------- */
+    function handleCustomDesignFile(file) {
+      const mimeType = file.type === 'image/png' || /\.png$/i.test(file.name) ? 'image/png'
+        : (file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name) ? 'image/jpeg' : '');
+      if (!mimeType) {
+        toast('Desain sendiri harus berkas PNG atau JPG. Ekspor ulang dari Canva sebagai PNG.', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = function() { toast('Berkas gambar tidak bisa dibaca. Coba berkas lain.', true); };
+      reader.onload = function() {
+        const dataUriAwal = String(reader.result || '');
+        const img = new Image();
+        img.onerror = function() { toast('Berkas gambar tidak bisa dibaca. Coba berkas PNG/JPG lain.', true); };
+        img.onload = function() {
+          const selesai = function(dataUri, mime, nama, catatan) {
+            pendingUpload = { dataUri: dataUri, mimeType: mime, namaBerkas: nama };
+            $('uploadPreviewImg').src = dataUri;
+            const ukuranKb = Math.round(dataUri.length * 3 / 4 / 1024);
+            let info = nama + ' · ' + img.naturalWidth + ' x ' + img.naturalHeight +
+              ' piksel · sekitar ' + ukuranKb + ' KB.';
+            if (img.naturalWidth < 1754 || img.naturalHeight < 1240) {
+              info += ' Ukuran ini lebih kecil dari saran 1754 x 1240, hasil cetak A4 mungkin kurang tajam.';
+            }
+            if (catatan) info += ' ' + catatan;
+            $('uploadPreviewInfo').textContent = info;
+            $('uploadPreview').classList.remove('hidden');
+            $('uploadPreview').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+          // Berkas sangat besar diperkecil otomatis agar lolos batas 5 MB server.
+          if (file.size > 4.8 * 1024 * 1024 || img.naturalWidth > 2480) {
+            const skala = Math.min(1, 2480 / img.naturalWidth);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.naturalWidth * skala);
+            canvas.height = Math.round(img.naturalHeight * skala);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            selesai(canvas.toDataURL('image/jpeg', 0.87), 'image/jpeg',
+              file.name.replace(/\.(png|jpe?g)$/i, '') + '.jpg',
+              'Berkas diperkecil otomatis agar mudah diunggah.');
+          } else {
+            selesai(dataUriAwal, mimeType, file.name, '');
+          }
+        };
+        img.src = dataUriAwal;
+      };
+      reader.readAsDataURL(file);
+    }
+    function uploadCustomDesign() {
+      if (!pendingUpload) { toast('Pilih gambar latar terlebih dahulu.', true); return; }
+      askPin('Masukkan PIN', 'PIN dibutuhkan untuk mengunggah desain sendiri ke Drive Bapak/Ibu.')
+        .then(function(pin) {
+          if (!pin) return null;
+          setBusy($('uploadDesignButton'), true, 'Mengunggah...');
+          return apiCall('uploadCustomDesign', {
+            namaBerkas: pendingUpload.namaBerkas,
+            mimeType: pendingUpload.mimeType,
+            dataBase64: pendingUpload.dataUri.split(',')[1] || '',
+            dataUri: pendingUpload.dataUri,
+            pin: pin
+          });
+        })
+        .then(function(result) {
+          setBusy($('uploadDesignButton'), false);
+          if (!result) return;
+          state.adaDesainSendiri = true;
+          state.namaDesainSendiri = result.namaDesainSendiri || pendingUpload.namaBerkas;
+          state.customDesignDataUri = pendingUpload.dataUri;
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, result.settings || {}, { desain: 'sendiri' });
+          pendingUpload = null;
+          $('uploadPreview').classList.add('hidden');
+          renderGallery(); renderAll();
+          toast(state.demoMode
+            ? 'Desain sendiri terpasang di mode contoh (tidak diunggah ke mana pun).'
+            : 'Desain sendiri terunggah ke Drive Bapak/Ibu dan langsung terpakai.');
+        })
+        .catch(function(error) {
+          setBusy($('uploadDesignButton'), false);
+          toast(error.message, true);
+        });
+    }
+    function deleteCustomDesign() {
+      confirmModal('Hapus desain sendiri?',
+        'Gambar latar "' + (state.namaDesainSendiri || 'desain sendiri') +
+        '" akan dibuang ke sampah Google Drive Bapak/Ibu dan desain kembali ke Navy Klasik.',
+        'Ya, hapus desain')
+        .then(function(ok) { if (ok) return askPin('Masukkan PIN', 'PIN dibutuhkan untuk menghapus desain sendiri.'); })
+        .then(function(pin) {
+          if (!pin) return null;
+          return apiCall('deleteCustomDesign', { pin: pin });
+        })
+        .then(function(result) {
+          if (!result) return;
+          state.adaDesainSendiri = false;
+          state.namaDesainSendiri = '';
+          state.customDesignDataUri = '';
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, result.settings || {});
+          renderGallery(); renderAll();
+          toast('Desain sendiri dihapus.');
+        })
+        .catch(function(error) { toast(error.message, true); });
+    }
+
     /* ------------------------------ Kejadian ------------------------------ */
     document.querySelectorAll('.tab').forEach(function(btn) {
       btn.addEventListener('click', function() { switchTab(btn.dataset.tab); });
     });
-    document.querySelectorAll('#designPicker .design-option').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        state.settings.desain = btn.dataset.design;
-        renderBuat(); renderDashboardLocal();
-        toast('Desain ' + designLabel(btn.dataset.design) + ' dipilih. Simpan di tab Acara agar permanen.');
+    $('textColorInput').addEventListener('input', function(event) {
+      state.settings.warna_teks = event.target.value;
+      syncTextControls(); renderPreview(); schedulePersist();
+    });
+    [['showTitle', 'tampil_judul'], ['showBody', 'tampil_isi'],
+     ['showSigner', 'tampil_penandatangan']].forEach(function(pair) {
+      $(pair[0]).addEventListener('change', function(event) {
+        state.settings[pair[1]] = event.target.checked;
+        renderPreview(); schedulePersist();
       });
     });
+    $('showNumber').addEventListener('change', function(event) {
+      state.settings.pakai_nomor = event.target.checked;
+      $('setPakaiNomor').checked = event.target.checked;
+      renderPreview(); schedulePersist();
+    });
+    $('textShift').addEventListener('input', function(event) {
+      state.settings.geser_teks = Number(event.target.value) || 0;
+      $('textShiftValue').textContent = state.settings.geser_teks + '%';
+      renderPreview(); schedulePersist();
+    });
+    $('saveDesignButton').addEventListener('click', function() {
+      setBusy($('saveDesignButton'), true, 'Menyimpan...');
+      persistSettings('Desain dan pengaturan teks tersimpan.')
+        .then(function() { setBusy($('saveDesignButton'), false); });
+    });
+    $('chooseDesignButton').addEventListener('click', function() { $('customDesignFile').click(); });
+    $('customDesignFile').addEventListener('change', function(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (file) handleCustomDesignFile(file);
+    });
+    $('uploadDesignButton').addEventListener('click', uploadCustomDesign);
+    $('deleteDesignButton').addEventListener('click', deleteCustomDesign);
     $('previewRecipient').addEventListener('change', renderPreview);
     $('printFilter').addEventListener('change', renderBuat);
     $('printAllButton').addEventListener('click', function() { printCertificates(printSelection()); });
@@ -1123,6 +1620,11 @@
         nomor_mulai: Number($('setNomorMulai').value) || 1,
         pakai_nomor: $('setPakaiNomor').checked,
         desain: state.settings.desain,
+        warna_teks: state.settings.warna_teks,
+        tampil_judul: state.settings.tampil_judul,
+        tampil_isi: state.settings.tampil_isi,
+        tampil_penandatangan: state.settings.tampil_penandatangan,
+        geser_teks: state.settings.geser_teks,
         pin_baru: $('setPinBaru').value.trim()
       };
       askPin('Masukkan PIN', 'PIN dibutuhkan untuk menyimpan pengaturan acara.')
@@ -1135,7 +1637,7 @@
         .then(function(result) {
           setBusy($('saveSettingsButton'), false);
           if (!result) return;
-          state.settings = result.settings;
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, result.settings || {});
           state.pinMasihBawaan = Boolean(result.pinMasihBawaan);
           if (payload.pin_baru) {
             connection.pin = payload.pin_baru;
@@ -1166,12 +1668,21 @@
       $('disconnectButton').classList.toggle('hidden', isAppsScript);
       renderAll();
       switchTab('buat');
+      // Muat gambar desain terpilih di latar agar pratinjau/cetak siap.
+      if (isImageDesign(state.settings.desain)) {
+        ensureDesignImage(state.settings.desain)
+          .then(function() { renderPreview(); if (state.settings.desain === 'sendiri') { renderGallery(); renderBuat(); } })
+          .catch(function(error) { state.designLoadError = error.message; renderPreview(); });
+      }
     }
     function applyBootstrap(data) {
       state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
       state.recipients = data.recipients || [];
       state.pinMasihBawaan = Boolean(data.pinMasihBawaan);
       state.adaDataContoh = Boolean(data.adaDataContoh);
+      state.adaDesainSendiri = Boolean(data.adaDesainSendiri);
+      state.namaDesainSendiri = data.namaDesainSendiri || '';
+      if (!state.adaDesainSendiri) state.customDesignDataUri = '';
     }
     function startDemo() {
       state.demoMode = true;
@@ -1181,6 +1692,10 @@
       });
       state.pinMasihBawaan = false;
       state.adaDataContoh = false;
+      state.adaDesainSendiri = false;
+      state.namaDesainSendiri = '';
+      state.customDesignDataUri = '';
+      renderGallery();
       enterApp();
     }
     $('demoButton').addEventListener('click', startDemo);

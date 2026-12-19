@@ -1,5 +1,5 @@
 /**
- * Versi: 1.0.0 - Rilis pertama Generator Sertifikat Massal.
+ * Versi: 1.1.0 - Galeri 11 desain (3 CSS + 8 latar AI), upload desain sendiri ke Drive pemilik salinan, pengaturan teks di atas latar.
  *
  * Generator Sertifikat Massal — Aplikasi Guru Gratis.
  *
@@ -15,11 +15,18 @@
  *    berkas ini sebagai API ber-PIN, jadi guru tidak perlu login Google
  *    di HP (menghindari error banyak akun Google tertaut).
  *    Panduan lengkap: docs/panduan-deploy.md di repo.
+ *
+ * Catatan v1.1.0: desain sendiri yang diunggah guru disimpan sebagai berkas
+ * di Google Drive pemilik salinan (scope drive.file, hanya berkas yang dibuat
+ * aplikasi ini). Karena scope baru, pemilik salinan lama perlu menyetujui
+ * otorisasi ulang satu kali setelah memperbarui kode + appsscript.json.
+ * Berkas Drive tidak dibuka publik; frontend mengambil gambarnya lewat
+ * action getCustomDesign yang wajib PIN benar.
  */
 
 const CONFIG = Object.freeze({
   APP_NAME: 'Generator Sertifikat Massal',
-  APP_VERSION: '1.0.0',
+  APP_VERSION: '1.1.0',
   APP_DESCRIPTION: 'Buat sertifikat kegiatan, lomba, atau pelatihan untuk banyak penerima sekaligus dari satu daftar nama. Datanya tersimpan di Spreadsheet milik Bapak/Ibu sendiri.',
   FOOTER_LABEL: 'pakhusnul.id',
   FOOTER_URL: 'https://pakhusnul.id',
@@ -38,12 +45,22 @@ const HEADERS = Object.freeze({
   SETTINGS: ['kunci', 'nilai', 'keterangan']
 });
 
-const DESIGN_LIST = Object.freeze(['navy', 'hijau', 'marun']);
+// 3 desain CSS bawaan + 8 latar AI (berkas frontend/desain/) + desain sendiri.
+const DESIGN_LIST = Object.freeze([
+  'navy', 'hijau', 'marun',
+  'ai-1', 'ai-2', 'ai-3', 'ai-4', 'ai-5', 'ai-6', 'ai-7', 'ai-8',
+  'sendiri'
+]);
 const PUBLIC_SETTING_KEYS = Object.freeze([
   'nama_sekolah', 'judul_sertifikat', 'nama_kegiatan', 'teks_isi',
   'tempat_tanggal', 'nama_penandatangan', 'jabatan_penandatangan',
-  'desain', 'pakai_nomor', 'awalan_nomor', 'nomor_mulai'
+  'desain', 'pakai_nomor', 'awalan_nomor', 'nomor_mulai',
+  'warna_teks', 'tampil_judul', 'tampil_isi', 'tampil_penandatangan',
+  'geser_teks'
 ]);
+// Batas unggah desain sendiri: 5 MB berkas asli (payload base64 lebih besar).
+const CUSTOM_DESIGN_MAX_BYTES = 5 * 1024 * 1024;
+const CUSTOM_DESIGN_MIME = Object.freeze(['image/png', 'image/jpeg']);
 
 const DEFAULT_SETTINGS = Object.freeze([
   { kunci: 'nama_sekolah', nilai: 'SD Contoh Nusantara', keterangan: 'Nama sekolah atau lembaga penyelenggara' },
@@ -53,7 +70,14 @@ const DEFAULT_SETTINGS = Object.freeze([
   { kunci: 'tempat_tanggal', nilai: 'Jakarta, 20 Desember 2026', keterangan: 'Tempat dan tanggal terbit sertifikat' },
   { kunci: 'nama_penandatangan', nilai: 'Bu Guru Contoh, S.Pd.', keterangan: 'Nama penandatangan sertifikat' },
   { kunci: 'jabatan_penandatangan', nilai: 'Kepala Sekolah', keterangan: 'Jabatan penandatangan' },
-  { kunci: 'desain', nilai: 'navy', keterangan: 'Desain sertifikat: navy, hijau, atau marun' },
+  { kunci: 'desain', nilai: 'navy', keterangan: 'Desain sertifikat: navy, hijau, marun, ai-1 sampai ai-8, atau sendiri' },
+  { kunci: 'warna_teks', nilai: '#1a2433', keterangan: 'Warna teks di atas latar, format heksadesimal misalnya #1a2433' },
+  { kunci: 'tampil_judul', nilai: true, keterangan: 'Tampilkan judul sertifikat (true/false)' },
+  { kunci: 'tampil_isi', nilai: true, keterangan: 'Tampilkan teks isi sertifikat (true/false)' },
+  { kunci: 'tampil_penandatangan', nilai: true, keterangan: 'Tampilkan blok penandatangan (true/false)' },
+  { kunci: 'geser_teks', nilai: 0, keterangan: 'Geser blok teks naik/turun, -10 sampai 10 persen' },
+  { kunci: 'desain_sendiri_file_id', nilai: '', keterangan: 'ID berkas desain sendiri di Drive pemilik salinan. Diisi otomatis saat unggah, jangan diubah.' },
+  { kunci: 'desain_sendiri_nama', nilai: '', keterangan: 'Nama berkas desain sendiri yang diunggah. Diisi otomatis.' },
   { kunci: 'pakai_nomor', nilai: true, keterangan: 'Nomor sertifikat otomatis berurutan (true/false)' },
   { kunci: 'awalan_nomor', nilai: 'SERT/2026/', keterangan: 'Awalan nomor sertifikat, misalnya SERT/2026/' },
   { kunci: 'nomor_mulai', nilai: 1, keterangan: 'Nomor urut sertifikat pertama' },
@@ -127,7 +151,8 @@ function doPost(e) {
 function parseApiRequest_(e) {
   const raw = e && e.postData && e.postData.contents ? String(e.postData.contents) : '';
   if (!raw) throw new Error('Permintaan kosong. Periksa alamat API dan coba lagi.');
-  if (raw.length > 500000) throw new Error('Permintaan terlalu besar.');
+  // Batas longgar untuk unggah desain sendiri (maks 5 MB berkas, base64 ~6,7 juta karakter).
+  if (raw.length > 7500000) throw new Error('Permintaan terlalu besar.');
   let parsed;
   try {
     parsed = JSON.parse(raw);
@@ -162,6 +187,12 @@ function dispatchApiAction_(action, payload, pin) {
       return saveSettings(input, pin);
     case 'clearDemoData':
       return clearDemoData(pin);
+    case 'uploadCustomDesign':
+      return uploadCustomDesign(input, pin);
+    case 'getCustomDesign':
+      return getCustomDesign(pin);
+    case 'deleteCustomDesign':
+      return deleteCustomDesign(pin);
     default:
       throw new Error('Action tidak dikenal: ' + action);
   }
@@ -236,6 +267,8 @@ function getBootstrap() {
     },
     settings: pickPublicSettings_(settings),
     pinMasihBawaan: String(settings.admin_pin || '') === CONFIG.DEFAULT_ADMIN_PIN,
+    adaDesainSendiri: Boolean(cleanText_(settings.desain_sendiri_file_id, 200)),
+    namaDesainSendiri: cleanText_(settings.desain_sendiri_nama, 160),
     recipients: recipients,
     adaDataContoh: recipients.some(function(r) { return demoIds.indexOf(r.id) !== -1; })
   };
@@ -544,8 +577,21 @@ function saveSettings(payload, currentPin) {
     assertAdminPin_(currentPin);
     const desain = cleanText_(input.desain, 20) || 'navy';
     if (DESIGN_LIST.indexOf(desain) === -1) {
-      throw new Error('Desain sertifikat tidak dikenal. Pilih navy, hijau, atau marun.');
+      throw new Error('Desain sertifikat tidak dikenal. Pilih salah satu desain dari galeri.');
     }
+    if (desain === 'sendiri' && !cleanText_(getSettingsMap_().desain_sendiri_file_id, 200)) {
+      throw new Error('Desain sendiri belum diunggah. Unggah gambar latar terlebih dahulu, lalu pilih Desain Sendiri.');
+    }
+    const warnaTeks = cleanText_(input.warna_teks, 20) || '#1a2433';
+    if (!/^#[0-9a-fA-F]{6}$/.test(warnaTeks)) {
+      throw new Error('Warna teks tidak dikenal. Pilih warna dari pilihan yang tersedia.');
+    }
+    let geserTeks = Number(input.geser_teks);
+    if (input.geser_teks === '' || input.geser_teks == null) geserTeks = 0;
+    if (!isFinite(geserTeks) || geserTeks < -10 || geserTeks > 10) {
+      throw new Error('Geser blok teks harus antara -10 dan 10 persen.');
+    }
+    geserTeks = Math.round(geserTeks);
     const nomorMulai = parseOptionalNumber_(input.nomor_mulai);
     const updates = {
       nama_sekolah: requireText_(input.nama_sekolah, 'Nama sekolah/lembaga', 160),
@@ -556,6 +602,11 @@ function saveSettings(payload, currentPin) {
       nama_penandatangan: cleanText_(input.nama_penandatangan, 120),
       jabatan_penandatangan: cleanText_(input.jabatan_penandatangan, 120),
       desain: desain,
+      warna_teks: warnaTeks.toLowerCase(),
+      tampil_judul: input.tampil_judul === undefined ? true : toBoolean_(input.tampil_judul),
+      tampil_isi: input.tampil_isi === undefined ? true : toBoolean_(input.tampil_isi),
+      tampil_penandatangan: input.tampil_penandatangan === undefined ? true : toBoolean_(input.tampil_penandatangan),
+      geser_teks: geserTeks,
       pakai_nomor: toBoolean_(input.pakai_nomor),
       awalan_nomor: cleanText_(input.awalan_nomor, 60),
       nomor_mulai: nomorMulai || 1
@@ -574,6 +625,124 @@ function saveSettings(payload, currentPin) {
     ok: true, settings: saved,
     pinMasihBawaan: String(settings.admin_pin || '') === CONFIG.DEFAULT_ADMIN_PIN
   };
+}
+
+/**
+ * Mengunggah desain sendiri (latar PNG/JPG A4 landscape) ke Google Drive
+ * pemilik salinan. Membutuhkan PIN yang benar. Berkas tidak dibagikan ke
+ * siapa pun; frontend mengambilnya kembali lewat getCustomDesign ber-PIN.
+ * payload: { namaBerkas, mimeType, dataBase64 }
+ */
+function uploadCustomDesign(payload, currentPin) {
+  const input = payload || {};
+  ensureReady_();
+  let result = null;
+  withLock_(function() {
+    assertAdminPin_(currentPin);
+    const mimeType = cleanText_(input.mimeType, 40).toLowerCase();
+    if (CUSTOM_DESIGN_MIME.indexOf(mimeType) === -1) {
+      throw new Error('Desain sendiri harus berkas PNG atau JPG. Ekspor ulang dari Canva sebagai PNG lalu unggah lagi.');
+    }
+    const dataBase64 = String(input.dataBase64 || '').replace(/\s/g, '');
+    if (!dataBase64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(dataBase64)) {
+      throw new Error('Berkas desain tidak terbaca. Pilih berkas PNG/JPG lalu coba lagi.');
+    }
+    const perkiraanBytes = Math.floor(dataBase64.length * 3 / 4);
+    if (perkiraanBytes > CUSTOM_DESIGN_MAX_BYTES) {
+      throw new Error('Berkas desain terlalu besar (maksimal 5 MB). Perkecil ukuran ekspor, misalnya lebar 1754 piksel, lalu unggah lagi.');
+    }
+    let bytes;
+    try {
+      bytes = Utilities.base64Decode(dataBase64);
+    } catch (error) {
+      throw new Error('Berkas desain tidak terbaca. Pilih berkas PNG/JPG lalu coba lagi.');
+    }
+    if (!bytes || bytes.length > CUSTOM_DESIGN_MAX_BYTES) {
+      throw new Error('Berkas desain terlalu besar (maksimal 5 MB). Perkecil ukuran ekspor lalu unggah lagi.');
+    }
+    // Periksa tanda awal berkas agar tipe tidak bisa dipalsukan dari nama/mime.
+    const byteAt = function(index) { return bytes[index] & 0xff; };
+    const isPng = bytes.length > 8 && byteAt(0) === 0x89 && byteAt(1) === 0x50 &&
+      byteAt(2) === 0x4e && byteAt(3) === 0x47;
+    const isJpeg = bytes.length > 3 && byteAt(0) === 0xff && byteAt(1) === 0xd8 && byteAt(2) === 0xff;
+    if ((mimeType === 'image/png' && !isPng) || (mimeType === 'image/jpeg' && !isJpeg)) {
+      throw new Error('Isi berkas tidak sesuai PNG/JPG. Ekspor ulang desain sebagai PNG atau JPG lalu unggah lagi.');
+    }
+    const namaBerkas = cleanText_(input.namaBerkas, 120) ||
+      ('desain-sertifikat-sendiri' + (mimeType === 'image/png' ? '.png' : '.jpg'));
+    const blob = Utilities.newBlob(bytes, mimeType, namaBerkas);
+    const file = DriveApp.createFile(blob);
+    const settingsLama = getSettingsMap_();
+    const fileIdLama = cleanText_(settingsLama.desain_sendiri_file_id, 200);
+    upsertSetting_('desain_sendiri_file_id', file.getId());
+    upsertSetting_('desain_sendiri_nama', namaBerkas);
+    upsertSetting_('desain', 'sendiri');
+    // Berkas lama dibuang ke sampah Drive agar tidak menumpuk; gagal tidak fatal.
+    if (fileIdLama && fileIdLama !== file.getId()) {
+      try { DriveApp.getFileById(fileIdLama).setTrashed(true); } catch (error) { /* abaikan */ }
+    }
+    result = {
+      ok: true,
+      adaDesainSendiri: true,
+      namaDesainSendiri: namaBerkas,
+      settings: pickPublicSettings_(getSettingsMap_())
+    };
+  });
+  return result;
+}
+
+/** Mengambil gambar desain sendiri sebagai data URI; wajib PIN benar. */
+function getCustomDesign(currentPin) {
+  ensureReady_();
+  assertAdminPin_(currentPin);
+  const settings = getSettingsMap_();
+  const fileId = cleanText_(settings.desain_sendiri_file_id, 200);
+  if (!fileId) {
+    throw new Error('Desain sendiri belum diunggah. Unggah gambar latar terlebih dahulu.');
+  }
+  let blob;
+  try {
+    blob = DriveApp.getFileById(fileId).getBlob();
+  } catch (error) {
+    throw new Error('Berkas desain sendiri tidak ditemukan di Drive. Unggah ulang gambar latarnya.');
+  }
+  const mimeType = String(blob.getContentType() || '').toLowerCase();
+  if (CUSTOM_DESIGN_MIME.indexOf(mimeType) === -1) {
+    throw new Error('Berkas desain sendiri di Drive bukan PNG/JPG. Unggah ulang gambar latarnya.');
+  }
+  const bytes = blob.getBytes();
+  if (bytes.length > CUSTOM_DESIGN_MAX_BYTES) {
+    throw new Error('Berkas desain sendiri lebih dari 5 MB. Unggah ulang versi yang lebih kecil.');
+  }
+  return {
+    ok: true,
+    namaDesainSendiri: cleanText_(settings.desain_sendiri_nama, 160),
+    dataUri: 'data:' + mimeType + ';base64,' + Utilities.base64Encode(bytes)
+  };
+}
+
+/** Menghapus desain sendiri dari Drive pemilik salinan; wajib PIN benar. */
+function deleteCustomDesign(currentPin) {
+  ensureReady_();
+  let result = null;
+  withLock_(function() {
+    assertAdminPin_(currentPin);
+    const settings = getSettingsMap_();
+    const fileId = cleanText_(settings.desain_sendiri_file_id, 200);
+    if (fileId) {
+      try { DriveApp.getFileById(fileId).setTrashed(true); } catch (error) { /* sudah hilang, lanjut */ }
+    }
+    upsertSetting_('desain_sendiri_file_id', '');
+    upsertSetting_('desain_sendiri_nama', '');
+    if (cleanText_(settings.desain, 20) === 'sendiri') upsertSetting_('desain', 'navy');
+    result = {
+      ok: true,
+      adaDesainSendiri: false,
+      namaDesainSendiri: '',
+      settings: pickPublicSettings_(getSettingsMap_())
+    };
+  });
+  return result;
 }
 
 /** Menghapus data contoh fiktif; membutuhkan PIN yang benar. */
@@ -685,7 +854,7 @@ function setupStartSheet_(sheet) {
     ['2. Hubungkan dengan URL deployment Apps Script salinan ini dan PIN. PIN bawaan 1234, segera ganti.'],
     ['3. Isi pengaturan acara dan penandatangan di tab Acara.'],
     ['4. Tambahkan penerima lewat import Excel/CSV, tempel daftar nama, atau tambah manual.'],
-    ['5. Pilih desain, periksa pratinjau, lalu cetak semua sertifikat sekaligus atau per penerima.'],
+    ['5. Pilih desain (11 desain bawaan atau unggah desain sendiri dari Canva), atur teksnya, periksa pratinjau, lalu cetak semua sertifikat sekaligus atau per penerima.'],
     [''],
     ['Data contoh fiktif tersedia untuk mencoba dan bisa dihapus dari aplikasi.'],
     ['Jangan mengubah judul kolom pada sheet PENERIMA dan PENGATURAN.'],
@@ -773,8 +942,18 @@ function pickPublicSettings_(settings) {
   const picked = {};
   PUBLIC_SETTING_KEYS.forEach(function(key) {
     let value = settings[key];
-    if (key === 'pakai_nomor') value = toBoolean_(value);
+    if (key === 'pakai_nomor') value = value === undefined ? true : toBoolean_(value);
     if (key === 'nomor_mulai') value = Number(value) || 1;
+    // Salinan lama belum punya kunci teks v1.1.0; beri nilai bawaan yang aman.
+    if (key === 'warna_teks' && !/^#[0-9a-fA-F]{6}$/.test(String(value || ''))) value = '#1a2433';
+    if (key === 'tampil_judul' || key === 'tampil_isi' || key === 'tampil_penandatangan') {
+      value = value === undefined ? true : toBoolean_(value);
+    }
+    if (key === 'geser_teks') {
+      value = Number(value);
+      if (!isFinite(value) || value < -10 || value > 10) value = 0;
+    }
+    if (key === 'desain' && DESIGN_LIST.indexOf(String(value || '')) === -1) value = 'navy';
     picked[key] = value == null ? '' : value;
   });
   return picked;
