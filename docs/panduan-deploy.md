@@ -19,7 +19,9 @@ Pages, sekali untuk semua guru).
 
 ## A. Untuk guru: deploy API dari salinan Spreadsheet
 
-Tidak perlu bisa coding. Waktu sekitar 3–5 menit, sekali saja per kelas.
+Tidak perlu bisa coding. Waktu sekitar 3–5 menit, sekali saja per salinan
+(untuk Presensi Kelas: per kelas/mapel; untuk Generator Sertifikat Massal:
+per acara).
 
 1. Klik **Salin Spreadsheet** pada aplikasi yang dibutuhkan, lalu klik
    **Buat salinan**. Salinan masuk ke Google Drive Bapak/Ibu sendiri.
@@ -27,7 +29,8 @@ Tidak perlu bisa coding. Waktu sekitar 3–5 menit, sekali saja per kelas.
 3. Di editor Apps Script, klik **Terapkan** (Deploy) → **Deployment baru**
    (New deployment).
 4. Klik ikon roda gigi, lalu pilih **Aplikasi web** (Web app).
-5. Isi deskripsi, misalnya `Presensi Kelas`.
+5. Isi deskripsi, misalnya nama aplikasinya (`Presensi Kelas` atau
+   `Generator Sertifikat Massal`).
 6. Pada **Jalankan sebagai** (Execute as), pilih **Saya** (Me).
 7. Pada **Siapa yang memiliki akses** (Who has access), pilih
    **Siapa saja** (Anyone).
@@ -38,11 +41,18 @@ Tidak perlu bisa coding. Waktu sekitar 3–5 menit, sekali saja per kelas.
    dari katalog resmi Aplikasi Guru Gratis.
 10. Salin **URL aplikasi web** yang diberikan Google. URL-nya berakhiran
     `/exec`, contoh: `https://script.google.com/macros/s/AKfyc.../exec`.
-11. Buka alamat frontend aplikasi: [https://presensi-kelas-3rf.pages.dev/](https://presensi-kelas-3rf.pages.dev/) (juga tertaut dari katalog/pakhusnul.id).
+11. Buka alamat frontend aplikasi yang dibutuhkan (juga tertaut dari
+    katalog/pakhusnul.id):
+    - Presensi Kelas: [https://presensi-kelas-3rf.pages.dev/](https://presensi-kelas-3rf.pages.dev/)
+    - Generator Sertifikat Massal: alamat frontend diumumkan setelah
+      penerbit men-deploy folder `apps/02-generator-sertifikat-massal/frontend`
+      ke Cloudflare Pages dan template Spreadsheet-nya teruji.
 12. Tempel URL `/exec` tadi dan isi PIN. PIN bawaan adalah `1234`.
     Klik **Hubungkan**.
-13. Setelah masuk, buka **Pengaturan**, isi identitas sekolah/kelas, lalu
-    **ganti PIN bawaan** dengan PIN Bapak/Ibu sendiri.
+13. Setelah masuk, buka tab pengaturan aplikasi (Presensi Kelas:
+    **Pengaturan**; Generator Sertifikat Massal: **Acara**), isi identitas
+    sekolah/kelas atau acara, lalu **ganti PIN bawaan** dengan PIN
+    Bapak/Ibu sendiri.
 
 Selesai. Koneksi tersimpan di browser HP/laptop Bapak/Ibu, jadi langkah
 tempel URL + PIN hanya dilakukan sekali per perangkat. Simpan URL `/exec`
@@ -50,9 +60,9 @@ dan PIN di tempat aman, misalnya catatan pribadi.
 
 **Pasang di layar utama HP (disarankan):** setelah aplikasi terbuka di HP,
 buka menu browser lalu pilih **Tambahkan ke layar utama** (Chrome Android:
-menu titik tiga; Safari iPhone: tombol Bagikan). Ikon **Presensi Kelas**
-muncul seperti aplikasi biasa — sekali ketuk langsung ke layar presensi,
-tanpa mencari tautan lagi.
+menu titik tiga; Safari iPhone: tombol Bagikan). Ikon aplikasi muncul
+seperti aplikasi biasa — sekali ketuk langsung masuk, tanpa mencari tautan
+lagi.
 
 ### Kenapa aksesnya "Siapa saja"? Apakah data saya aman?
 
@@ -74,7 +84,7 @@ Bila ada versi baru, ganti isi `Code.gs` (dan `Index.html` bila diminta) di
 editor Apps Script salinan Bapak/Ibu, lalu buat deployment baru atau
 perbarui deployment yang ada (**Terapkan → Kelola deployment → ikon pensil
 → Versi: Baru → Terapkan**) agar URL `/exec` yang sama memakai kode
-terbaru. Data presensi tidak hilang.
+terbaru. Data di Spreadsheet tidak hilang.
 
 ---
 
@@ -102,7 +112,13 @@ menghubungkan URL API salinannya sendiri di layar hubungkan.
    otomatis.
 
 Untuk aplikasi berikutnya, buat proyek Pages baru per aplikasi dengan root
-directory folder `frontend/` aplikasi tersebut.
+directory folder `frontend/` aplikasi tersebut. Root directory yang sudah
+disiapkan:
+
+| Aplikasi | Root directory | Nama project disarankan |
+|---|---|---|
+| Presensi Kelas | `apps/01-presensi-kelas/frontend` | `presensi-kelas` |
+| Generator Sertifikat Massal | `apps/02-generator-sertifikat-massal/frontend` | `generator-sertifikat-massal` |
 
 ### Cara 2 — upload langsung (tanpa Git)
 
@@ -158,8 +174,9 @@ hubungkan ulang URL-nya.
 
 ### Data contoh / PIN bawaan masih tampil
 
-Itu normal pada salinan baru. Ganti PIN di Pengaturan, coba presensi data
-contoh, lalu hapus data contoh di tab Siswa sebelum memasukkan data asli.
+Itu normal pada salinan baru. Ganti PIN di tab pengaturan aplikasi, coba
+data contohnya, lalu hapus data contoh (Presensi Kelas: tab Siswa;
+Generator Sertifikat Massal: tab Penerima) sebelum memasukkan data asli.
 
 Bila masih gagal, catat nama aplikasi, versi, langkah terakhir, dan pesan
 errornya. Jangan mengirim PIN atau tautan Spreadsheet pribadi saat meminta

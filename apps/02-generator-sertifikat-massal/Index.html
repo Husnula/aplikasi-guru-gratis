@@ -1,0 +1,1236 @@
+<!doctype html>
+<!-- Generator Sertifikat Massal - frontend statis Cloudflare Pages / UI cadangan Apps Script. Versi: 1.0.0 -->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator Sertifikat Massal — Aplikasi Guru Gratis</title>
+  <meta name="description" content="Buat sertifikat kegiatan, lomba, atau pelatihan untuk banyak penerima sekaligus. Data tersimpan di Google Spreadsheet milik Bapak/Ibu sendiri.">
+  <meta name="theme-color" content="#16365c">
+  <!-- UI cadangan Apps Script; tampilan utama ada di frontend/ Cloudflare Pages. -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{--bg:#f4f6f9;--surface:#fff;--ink:#1a2433;--muted:#5b6b7f;--navy:#16365c;--navy-hover:#102a47;--blue:#1d4ed8;--blue-bg:#e8effc;--green:#15803d;--green-bg:#e8f6ee;--amber:#b45309;--amber-bg:#fdf3e0;--red:#b91c1c;--red-bg:#fdecec;--line:#d9e1ec;--line-soft:#e6ecf3;--border:1px solid var(--line);--shadow:0 1px 3px rgba(16,42,67,.08),0 4px 14px rgba(16,42,67,.05);--radius:12px}
+    *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Inter,"Plus Jakarta Sans",system-ui,-apple-system,BlinkMacSystemFont,Roboto,sans-serif;line-height:1.55;overflow-x:hidden}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+    .wrap{width:min(960px,calc(100% - 32px));margin:0 auto;padding:20px 0 130px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .series{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--navy);min-width:0;flex:1 1 auto}
+    .series-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .series .mark{flex:0 0 auto;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--navy);color:#fff;font-weight:800}
+    .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+    .icon.sm{width:17px;height:17px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border:var(--border);border-radius:10px;background:var(--surface);color:var(--navy);font-weight:650;text-decoration:none;transition:background .15s}
+    .button:hover{background:var(--blue-bg)}.button.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+    .button.primary:hover{background:var(--navy-hover)}.button.danger{color:var(--red);border-color:#f0c4c4}
+    .button.danger:hover{background:var(--red-bg)}.button.small{min-height:44px;padding:8px 14px;font-size:14px}
+    .button:disabled{opacity:.55;cursor:not-allowed}
+    .card{background:var(--surface);border:var(--border);border-radius:14px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+    .card h2{margin:0 0 6px;font-size:20px;color:var(--navy)}.card h3{margin:0 0 8px;font-size:16px;color:var(--navy)}
+    .muted{color:var(--muted)}.small-text{font-size:14px}
+    .hero{border-top:4px solid var(--navy)}.hero h1{margin:6px 0 8px;font-size:clamp(24px,5vw,32px);line-height:1.2;color:var(--navy)}
+    .eyebrow{display:inline-block;background:var(--blue-bg);color:var(--navy);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#e9eef5;border-radius:12px;padding:6px;margin-bottom:16px}
+    .tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:650;padding:8px 4px}
+    .tab.active{background:var(--navy);color:#fff}
+    .notice{border-radius:12px;padding:14px 16px;margin-bottom:16px;border:var(--border);background:var(--amber-bg);color:#7c4a03}
+    .notice.info{background:var(--blue-bg);color:var(--navy)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .field{display:grid;gap:6px}.field label{font-weight:650;font-size:14px}
+    .input,select.input,textarea.input{width:100%;min-height:50px;border:var(--border);border-radius:10px;padding:10px 13px;background:#fff;color:var(--ink)}
+    textarea.input{min-height:110px;resize:vertical}
+    .input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+    .checkline{display:flex;align-items:center;gap:10px;min-height:50px;font-weight:650}
+    .checkline input{width:22px;height:22px;accent-color:var(--navy)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.toolbar .button{flex:1 1 auto}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+    .stat{background:var(--surface);border:var(--border);border-top:4px solid var(--navy);border-radius:12px;box-shadow:var(--shadow);padding:16px}
+    .stat .num{font-size:30px;font-weight:800;color:var(--navy);line-height:1.1}.stat .lbl{color:var(--muted);font-size:14px}
+    .stat.green{border-top-color:var(--green)}.stat.amber{border-top-color:var(--amber)}
+    .bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 44px;align-items:center;gap:10px;margin:10px 0}
+    .bar-track{height:18px;background:var(--line-soft);border-radius:999px;overflow:hidden}
+    .bar-fill{height:100%;background:var(--navy);border-radius:999px;min-width:4px}
+    .recipient{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+    .recipient:last-child{border-bottom:0}
+    .recipient .no{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;background:var(--blue-bg);color:var(--navy);border-radius:10px;font-weight:800}
+    .recipient .main{flex:1 1 auto;min-width:0}.recipient .name{font-weight:700;overflow-wrap:anywhere}
+    .chip{display:inline-block;background:var(--green-bg);color:var(--green);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+    .recipient .actions{display:flex;gap:6px;flex:0 0 auto}
+    .icon-btn{width:44px;height:44px;display:grid;place-items:center;border:var(--border);border-radius:10px;background:#fff;color:var(--navy)}
+    .icon-btn:hover{background:var(--blue-bg)}.icon-btn.danger{color:var(--red)}
+    .empty{text-align:center;color:var(--muted);padding:28px 12px}
+    .design-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+    .design-option{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;min-height:64px}
+    .design-option.active{border-color:var(--navy);background:var(--blue-bg)}
+    .swatch{display:block;height:14px;border-radius:6px;margin-bottom:8px}
+    .swatch.navy{background:linear-gradient(90deg,#16365c 70%,#d4af37)}.swatch.hijau{background:linear-gradient(90deg,#14532d 70%,#d4af37)}.swatch.marun{background:linear-gradient(90deg,#6d1220 70%,#d4af37)}
+    .connect-wrap{width:min(560px,calc(100% - 32px));margin:0 auto;padding:28px 0 60px}
+    .connect-card{background:var(--surface);border:var(--border);border-top:4px solid var(--navy);border-radius:16px;box-shadow:var(--shadow);padding:28px}
+    .connect-card h1{margin:10px 0 8px;font-size:clamp(26px,6vw,34px);line-height:1.15;color:var(--navy)}
+    .connect-card .field{margin-top:16px}.connect-actions{display:grid;gap:10px;margin-top:20px}
+    .connect-actions .button{width:100%;min-height:52px}
+    .connect-error{display:none;background:var(--red-bg);color:var(--red);border-radius:10px;padding:12px 14px;margin-top:16px}
+    .connect-error.show{display:block}
+    .sticky-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;width:min(928px,calc(100% - 32px));display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:var(--border);border-radius:14px;box-shadow:0 8px 28px rgba(16,42,67,.16);padding:12px 14px;z-index:40}
+    .sticky-bar .button{min-height:52px}
+    footer{text-align:center;color:var(--muted);font-size:14px;padding:8px 0 20px}footer a{color:var(--navy);font-weight:700}
+    .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:176px;background:var(--navy);color:#fff;border-radius:12px;padding:13px 18px;box-shadow:0 10px 30px rgba(16,42,67,.3);opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:calc(100% - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}.toast.error{background:var(--red)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(16,42,67,.55);display:grid;place-items:center;padding:16px;z-index:90}
+    .modal{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px}
+    .modal.wide{width:min(760px,100%)}.modal h2{margin:0 0 10px;color:var(--navy);font-size:21px}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+    .table-scroll{overflow-x:auto;border:var(--border);border-radius:12px;margin-top:12px}
+    table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+    th{background:#eef2f8;color:var(--navy);font-size:14px}.warn{color:var(--amber);font-weight:650}
+    .row-check{width:22px;height:22px;accent-color:var(--navy)}
+    /* Sertifikat A4 landscape; ukuran huruf memakai cqw agar pratinjau dan cetak sama proporsinya */
+    .cert{container-type:inline-size;position:relative;width:100%;aspect-ratio:297/210;background:#fffdf7;color:#1a2433;overflow:hidden;border:1px solid var(--line);border-radius:6px;font-family:Georgia,"Times New Roman",serif}
+    .cert-inner{position:absolute;inset:3.2cqw;border:.55cqw solid var(--cert-main);outline:.16cqw solid var(--cert-gold);outline-offset:-1.5cqw;padding:4.5cqw 6cqw;text-align:center;display:flex;flex-direction:column;align-items:center}
+    .cert.navy{--cert-main:#16365c;--cert-gold:#d4af37}.cert.hijau{--cert-main:#14532d;--cert-gold:#d4af37}.cert.marun{--cert-main:#6d1220;--cert-gold:#c9a227}
+    .cert-corner{position:absolute;width:9cqw;height:9cqw;border-color:var(--cert-gold);border-style:solid}
+    .cert-corner.tl{top:1.2cqw;left:1.2cqw;border-width:.5cqw 0 0 .5cqw}.cert-corner.tr{top:1.2cqw;right:1.2cqw;border-width:.5cqw .5cqw 0 0}
+    .cert-corner.bl{bottom:1.2cqw;left:1.2cqw;border-width:0 0 .5cqw .5cqw}.cert-corner.br{bottom:1.2cqw;right:1.2cqw;border-width:0 .5cqw .5cqw 0}
+    .cert-school{font-size:2.5cqw;letter-spacing:.35cqw;text-transform:uppercase;color:var(--cert-main);font-weight:700}
+    .cert-title{font-size:6.2cqw;line-height:1.08;color:var(--cert-main);font-weight:800;margin-top:2.2cqw;text-transform:uppercase}
+    .cert-rule{width:26cqw;height:.45cqw;background:var(--cert-gold);border-radius:999px;margin:2.4cqw 0}
+    .cert-given{font-size:2.3cqw;color:#5b6b7f;font-style:italic}
+    .cert-name{font-size:5.4cqw;line-height:1.15;font-weight:800;color:#1a2433;margin-top:1cqw;max-width:92%}
+    .cert-body{font-size:2.55cqw;line-height:1.55;max-width:86%;margin-top:2cqw}
+    .cert-number{position:absolute;top:5.2cqw;right:6.5cqw;font-size:1.9cqw;color:#5b6b7f;font-family:"Segoe UI",sans-serif}
+    .cert-foot{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;font-family:"Segoe UI",sans-serif}
+    .cert-place{font-size:2.3cqw;text-align:left;color:#334155}
+    .cert-sign{text-align:center;min-width:30cqw;font-size:2.4cqw}
+    .cert-sign .space{height:8cqw}
+    .cert-sign .signer{font-weight:800;text-decoration:underline;text-underline-offset:.5cqw}
+    .cert-seal{width:11cqw;height:11cqw;border-radius:50%;background:radial-gradient(circle,var(--cert-main) 58%,var(--cert-gold) 59%);display:grid;place-items:center;color:#fff;font-size:2cqw;font-weight:800;font-family:"Segoe UI",sans-serif;text-align:center;padding:1cqw}
+    #printArea{display:none}
+    @media (max-width:700px){
+      .wrap{width:calc(100% - 24px);padding-top:14px}
+      .grid-2,.grid-3{grid-template-columns:1fr}
+      .stat-grid{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:12px}.stat .num{font-size:23px}
+      .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;border-radius:0;background:#fff;border-top:var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));margin:0;box-shadow:0 -4px 18px rgba(16,42,67,.08)}
+      .tab{flex-direction:column;gap:2px;min-height:60px;font-size:12.5px}
+      .sticky-bar{bottom:calc(84px + env(safe-area-inset-bottom));width:calc(100% - 24px)}
+      .toast{bottom:calc(168px + env(safe-area-inset-bottom))}
+      .series-name{display:none}
+      .design-picker{grid-template-columns:1fr 1fr 1fr;gap:8px}.design-option{padding:10px;font-size:14px}
+      .recipient{align-items:flex-start}.recipient .actions{flex-direction:column}
+      .bar-row{grid-template-columns:minmax(76px,110px) 1fr 38px}
+    }
+    @media print{
+      @page{size:A4 landscape;margin:0}
+      body{background:#fff}
+      .wrap,.connect-wrap,.toast,.modal-backdrop{display:none!important}
+      #printArea{display:block}
+      .cert{width:297mm;height:210mm;aspect-ratio:auto;border:0;border-radius:0;page-break-after:always;break-after:page}
+      .cert:last-child{page-break-after:auto;break-after:auto}
+      *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
+  </style>
+</head>
+<body>
+  <section class="connect-wrap hidden" id="connectScreen">
+    <div class="connect-card">
+      <span class="eyebrow">Aplikasi Guru Gratis</span>
+      <h1>Generator Sertifikat Massal</h1>
+      <p class="muted">Hubungkan aplikasi ini ke Spreadsheet acara Bapak/Ibu. Cukup sekali per perangkat: tempel URL deployment Apps Script (berakhiran <strong>/exec</strong>) dan PIN aplikasi. Tanpa login Google di HP.</p>
+      <form id="connectForm">
+        <div class="field">
+          <label for="connectApiUrl">URL deployment Apps Script</label>
+          <input class="input" id="connectApiUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </div>
+        <div class="field">
+          <label for="connectPin">PIN aplikasi</label>
+          <input class="input" id="connectPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN bawaan 1234, segera ganti setelah masuk" required>
+        </div>
+        <div class="connect-error" id="connectError" role="alert"></div>
+        <div class="connect-actions">
+          <button class="button primary" id="connectButton" type="submit"><span>Hubungkan</span></button>
+          <button class="button" id="demoButton" type="button"><span>Lihat Contoh Tampilan</span></button>
+        </div>
+      </form>
+      <p class="muted small-text">Belum punya URL-nya? Salin template Spreadsheet lalu deploy mengikuti panduan klik-per-klik di repo aplikasi ini. Satu salinan untuk satu acara.</p>
+    </div>
+  </section>
+
+  <main class="wrap hidden" id="appScreen">
+    <div class="topbar">
+      <div class="series"><span class="mark">AG</span><span class="series-name">Aplikasi Guru Gratis</span></div>
+      <button class="button small hidden" id="disconnectButton" type="button"><span>Ganti Koneksi</span></button>
+    </div>
+
+    <div class="notice hidden" id="pinNotice">PIN aplikasi masih bawaan <strong>1234</strong>. Segera ganti di tab <strong>Acara</strong> agar daftar penerima Bapak/Ibu aman.</div>
+    <div class="notice info hidden" id="demoNotice">Mode contoh tampilan: data di bawah ini fiktif dan perubahan tidak tersimpan ke mana pun.</div>
+
+    <nav class="tabs" aria-label="Menu utama">
+      <button class="tab" type="button" data-tab="dashboard"><span data-icon="chart"></span><span>Dashboard</span></button>
+      <button class="tab active" type="button" data-tab="buat"><span data-icon="award"></span><span>Buat Sertifikat</span></button>
+      <button class="tab" type="button" data-tab="penerima"><span data-icon="users"></span><span>Penerima</span></button>
+      <button class="tab" type="button" data-tab="acara"><span data-icon="settings"></span><span>Acara</span></button>
+    </nav>
+
+    <section id="panelDashboard" class="hidden">
+      <div class="card hero">
+        <span class="eyebrow">Generator Sertifikat Massal</span>
+        <h1 id="dashTitle">Sertifikat acara Bapak/Ibu</h1>
+        <p class="muted" id="dashSubtitle">Tap satu tombol, sertifikat semua penerima tercetak sekaligus dan siap disimpan sebagai PDF.</p>
+        <p class="small-text muted" id="connectionStatus">Memuat status koneksi...</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Total penerima</div></div>
+        <div class="stat green"><div class="num" id="statKategori">0</div><div class="lbl">Kategori / prestasi</div></div>
+        <div class="stat amber"><div class="num" id="statDesain">Navy</div><div class="lbl">Desain terpilih</div></div>
+      </div>
+      <div class="card">
+        <h2>Penerima per kategori</h2>
+        <p class="muted small-text">Kategori berasal dari kolom Kategori/Prestasi pada daftar penerima, misalnya Juara 1, Peserta, atau Panitia.</p>
+        <div id="categoryChart"></div>
+      </div>
+      <div class="card">
+        <h2>Penerima terbaru</h2>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <section id="panelBuat">
+      <div class="card">
+        <h2>Buat sertifikat</h2>
+        <p class="muted" id="buatContext">Memuat pengaturan acara...</p>
+        <h3 style="margin-top:18px">Pilih desain</h3>
+        <div class="design-picker" id="designPicker">
+          <button class="design-option" type="button" data-design="navy"><span class="swatch navy"></span><strong>Navy</strong><br><span class="muted small-text">Resmi sekolah</span></button>
+          <button class="design-option" type="button" data-design="hijau"><span class="swatch hijau"></span><strong>Hijau</strong><br><span class="muted small-text">Segar &amp; madrasah</span></button>
+          <button class="design-option" type="button" data-design="marun"><span class="swatch marun"></span><strong>Marun Emas</strong><br><span class="muted small-text">Lomba &amp; prestasi</span></button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="previewRecipient">Pratinjau penerima</label>
+            <select class="input" id="previewRecipient"></select>
+          </div>
+          <div class="field">
+            <label for="printFilter">Cetak untuk</label>
+            <select class="input" id="printFilter"></select>
+          </div>
+        </div>
+        <p class="muted small-text">Ukuran sertifikat A4 landscape. Saat mencetak, pilih tujuan <strong>Simpan sebagai PDF</strong> bila ingin berkas PDF, dan aktifkan <strong>Grafis latar belakang</strong> agar warna desain ikut tercetak.</p>
+      </div>
+      <div class="card">
+        <h2>Pratinjau langsung</h2>
+        <div id="certPreview"></div>
+      </div>
+    </section>
+
+    <section id="panelPenerima" class="hidden">
+      <div class="card">
+        <h2>Daftar penerima</h2>
+        <p class="muted">Import dari Excel/CSV, tempel daftar nama, atau tambah satu-satu. Kolom kategori/prestasi dan keterangan boleh kosong.</p>
+        <div class="toolbar">
+          <button class="button" type="button" id="downloadTemplateButton"><span data-icon="download"></span><span>Unduh Template Excel</span></button>
+          <button class="button" type="button" id="importButton"><span data-icon="upload"></span><span>Import Excel/CSV</span></button>
+          <input type="file" id="importFile" accept=".xlsx,.xls,.csv" class="hidden">
+          <button class="button" type="button" id="pasteButton"><span data-icon="clipboard"></span><span>Tempel Daftar Nama</span></button>
+          <button class="button primary" type="button" id="addRecipientButton"><span data-icon="plus"></span><span>Tambah Penerima</span></button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="searchRecipient">Cari penerima</label>
+            <input class="input" id="searchRecipient" type="search" placeholder="Ketik nama atau kategori...">
+          </div>
+          <div class="field">
+            <label for="filterKategori">Filter kategori</label>
+            <select class="input" id="filterKategori"></select>
+          </div>
+        </div>
+        <p class="muted small-text" id="recipientCount"></p>
+        <div id="recipientList"></div>
+      </div>
+      <div class="card hidden" id="demoCard">
+        <h2>Data contoh</h2>
+        <p class="muted">Daftar ini masih berisi penerima contoh fiktif. Hapus sebelum memakai data asli agar tidak ikut tercetak.</p>
+        <button class="button danger" type="button" id="clearDemoButton"><span data-icon="trash"></span><span>Hapus Data Contoh</span></button>
+      </div>
+    </section>
+
+    <section id="panelAcara" class="hidden">
+      <form class="card" id="settingsForm">
+        <h2>Pengaturan acara &amp; penandatangan</h2>
+        <p class="muted">Satu salinan Spreadsheet untuk satu acara. Teks isi bisa memakai placeholder <strong>{nama}</strong>, <strong>{kategori}</strong>, dan <strong>{kegiatan}</strong>.</p>
+        <div class="grid-2">
+          <div class="field"><label for="setSekolah">Nama sekolah / lembaga</label><input class="input" id="setSekolah" required maxlength="160"></div>
+          <div class="field"><label for="setJudul">Judul sertifikat</label><input class="input" id="setJudul" required maxlength="120" placeholder="Sertifikat Penghargaan"></div>
+          <div class="field"><label for="setKegiatan">Nama kegiatan</label><input class="input" id="setKegiatan" required maxlength="200"></div>
+          <div class="field"><label for="setTempatTanggal">Tempat, tanggal terbit</label><input class="input" id="setTempatTanggal" maxlength="120" placeholder="Jakarta, 20 Desember 2026"></div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label for="setTeksIsi">Teks isi sertifikat</label>
+          <textarea class="input" id="setTeksIsi" required maxlength="600"></textarea>
+        </div>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="field"><label for="setPenandatangan">Nama penandatangan</label><input class="input" id="setPenandatangan" maxlength="120"></div>
+          <div class="field"><label for="setJabatan">Jabatan penandatangan</label><input class="input" id="setJabatan" maxlength="120"></div>
+          <div class="field"><label for="setAwalanNomor">Awalan nomor sertifikat</label><input class="input" id="setAwalanNomor" maxlength="60" placeholder="SERT/2026/"></div>
+          <div class="field"><label for="setNomorMulai">Nomor urut mulai dari</label><input class="input" id="setNomorMulai" type="number" min="1" step="1"></div>
+        </div>
+        <label class="checkline"><input type="checkbox" id="setPakaiNomor"> Tampilkan nomor sertifikat otomatis berurutan</label>
+        <div class="grid-2">
+          <div class="field"><label for="setPinBaru">PIN baru (kosongkan bila tidak diganti)</label><input class="input" id="setPinBaru" type="password" autocomplete="new-password" placeholder="Minimal 4 karakter"></div>
+        </div>
+        <div class="toolbar">
+          <button class="button primary" type="submit" id="saveSettingsButton"><span data-icon="save"></span><span>Simpan Pengaturan</span></button>
+        </div>
+      </form>
+    </section>
+
+    <footer>
+      Generator Sertifikat Massal · Aplikasi Guru Gratis · <a href="https://pakhusnul.id" target="_blank" rel="noopener">pakhusnul.id</a>
+    </footer>
+  </main>
+
+  <div class="sticky-bar hidden" id="printBar">
+    <div><strong id="printCount">0 sertifikat</strong><br><span class="muted small-text">Satu halaman per penerima</span></div>
+    <button class="button primary" type="button" id="printAllButton"><span data-icon="printer"></span><span>Cetak / Simpan PDF</span></button>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div id="modalRoot"></div>
+  <div id="printArea" aria-hidden="true"></div>
+
+  <script>
+    'use strict';
+    /* Generator Sertifikat Massal v1.0.0 — frontend Cloudflare Pages + API Apps Script ber-PIN.
+       Berkas yang sama dipakai sebagai Index.html cadangan Apps Script (google.script.run). */
+    const STORAGE_API = 'sertifikatMassalApiUrl';
+    const STORAGE_PIN = 'sertifikatMassalPin';
+    const ICONS = {
+      chart: '<path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-9"/>',
+      award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+      upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+      clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      trash: '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+      save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+      printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+      edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'
+    };
+    function iconSvg(name, small) {
+      return '<svg class="icon' + (small ? ' sm' : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
+    }
+    document.querySelectorAll('[data-icon]').forEach(function(el) {
+      el.innerHTML = iconSvg(el.getAttribute('data-icon'));
+    });
+
+    const DEFAULT_SETTINGS = {
+      nama_sekolah: 'SD Contoh Nusantara',
+      judul_sertifikat: 'Sertifikat Penghargaan',
+      nama_kegiatan: 'Lomba Membaca Puisi Antar Kelas',
+      teks_isi: 'Diberikan kepada {nama} atas partisipasinya sebagai {kategori} dalam kegiatan {kegiatan}.',
+      tempat_tanggal: 'Jakarta, 20 Desember 2026',
+      nama_penandatangan: 'Bu Guru Contoh, S.Pd.',
+      jabatan_penandatangan: 'Kepala Sekolah',
+      desain: 'navy', pakai_nomor: true, awalan_nomor: 'SERT/2026/', nomor_mulai: 1
+    };
+    const DEMO_NAMES = [
+      ['Alya Prameswari', 'Juara 1'], ['Bima Aditya', 'Juara 2'], ['Citra Lestari', 'Juara 3'],
+      ['Dimas Prasetyo', 'Peserta'], ['Eka Nuraini', 'Peserta'], ['Fajar Ramadhan', 'Peserta'],
+      ['Gita Maharani', 'Peserta'], ['Hadi Saputra', 'Panitia']
+    ];
+
+    const state = {
+      settings: Object.assign({}, DEFAULT_SETTINGS),
+      recipients: [],
+      pinMasihBawaan: false,
+      adaDataContoh: false,
+      demoMode: false,
+      tab: 'buat'
+    };
+    const connection = { apiUrl: '', pin: '' };
+    const isAppsScript = Boolean(window.google && google.script && google.script.run);
+    const $ = function(id) { return document.getElementById(id); };
+
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    let toastTimer = null;
+    function toast(message, isError) {
+      const el = $('toast');
+      el.textContent = message;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.className = 'toast'; }, 4200);
+    }
+    function setBusy(button, busy, label) {
+      if (!button) return;
+      button.disabled = busy;
+      const span = button.querySelector('span:last-child') || button;
+      if (busy) { button.dataset.label = span.textContent; span.textContent = label || 'Memproses...'; }
+      else if (button.dataset.label) { span.textContent = button.dataset.label; }
+    }
+
+    /* ---------- Lapisan API: frontend fetch / Apps Script / mode contoh ---------- */
+    function normalizeApiUrl(url) { return String(url || '').trim(); }
+    function saveConnection() {
+      try {
+        localStorage.setItem(STORAGE_API, connection.apiUrl);
+        localStorage.setItem(STORAGE_PIN, connection.pin);
+      } catch (error) { /* localStorage bisa tidak tersedia; abaikan */ }
+    }
+    function loadConnection() {
+      try {
+        const params = new URLSearchParams(location.search);
+        connection.apiUrl = normalizeApiUrl(params.get('api') || localStorage.getItem(STORAGE_API) || '');
+        connection.pin = localStorage.getItem(STORAGE_PIN) || '';
+      } catch (error) { connection.apiUrl = ''; connection.pin = ''; }
+    }
+
+    function apiCall(action, payload) {
+      const input = payload || {};
+      if (state.demoMode) return Promise.resolve(demoHandle(action, input));
+      if (isAppsScript) return appsScriptCall(action, input);
+      return fetch(connection.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, pin: connection.pin, payload: input })
+      }).then(function(response) {
+        return response.text().then(function(text) {
+          let data = null;
+          try { data = JSON.parse(text); } catch (error) { /* bukan JSON */ }
+          if (!data) {
+            throw new Error('Alamat API tidak membalas dengan benar. Pastikan URL berakhiran /exec dan deployment aksesnya "Siapa saja".');
+          }
+          if (!data.ok) throw new Error(data.error || 'Terjadi kesalahan di server.');
+          return data.data;
+        });
+      }).catch(function(error) {
+        if (error instanceof TypeError) {
+          throw new Error('Tidak bisa menghubungi API. Periksa koneksi internet dan URL deployment, lalu coba lagi.');
+        }
+        throw error;
+      });
+    }
+
+    function appsScriptCall(action, input) {
+      return new Promise(function(resolve, reject) {
+        const run = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(function(error) {
+            reject(new Error(error && error.message ? error.message : 'Terjadi kesalahan di server.'));
+          });
+        const pin = connection.pin || input.pin || '';
+        switch (action) {
+          case 'bootstrap': run.getBootstrap(); break;
+          case 'listRecipients': run.listRecipients(); break;
+          case 'getDashboard': run.getDashboard(); break;
+          case 'addRecipientsBulk': run.addRecipientsBulk(input.text); break;
+          case 'importRecipients': run.importRecipients(input.rows, input.mode, pin); break;
+          case 'addRecipient': run.addRecipient(input); break;
+          case 'updateRecipient': run.updateRecipient(input.id, input); break;
+          case 'deleteRecipient': run.deleteRecipient(input.id, pin); break;
+          case 'saveSettings': run.saveSettings(input, pin); break;
+          case 'clearDemoData': run.clearDemoData(pin); break;
+          default: reject(new Error('Action tidak dikenal: ' + action));
+        }
+      });
+    }
+
+    /* Mode contoh: semua perubahan hanya di memori browser. */
+    let demoSeq = 100;
+    function demoHandle(action, input) {
+      const keyOf = function(r) { return (r.nama + '|' + r.kategori).toLowerCase(); };
+      if (action === 'bootstrap') {
+        return {
+          settings: Object.assign({}, state.settings), recipients: state.recipients.slice(),
+          pinMasihBawaan: false, adaDataContoh: false
+        };
+      }
+      if (action === 'getDashboard') return buildDashboardLocal();
+      if (action === 'listRecipients') return state.recipients.slice();
+      if (action === 'addRecipient') {
+        if (state.recipients.some(function(r) { return keyOf(r) === keyOf(input); })) {
+          throw new Error('Penerima dengan nama dan kategori yang sama sudah ada di daftar.');
+        }
+        const created = Object.assign({ id: 'demo-' + (++demoSeq), nomor: nextNumber() }, input);
+        state.recipients.push(created);
+        return { ok: true, recipient: created, recipients: state.recipients.slice() };
+      }
+      if (action === 'updateRecipient') {
+        const idx = state.recipients.findIndex(function(r) { return r.id === input.id; });
+        if (idx < 0) throw new Error('Penerima tidak ditemukan.');
+        state.recipients[idx] = Object.assign({}, state.recipients[idx], input);
+        return { ok: true, recipients: state.recipients.slice() };
+      }
+      if (action === 'deleteRecipient') {
+        state.recipients = state.recipients.filter(function(r) { return r.id !== input.id; });
+        return { ok: true, recipients: state.recipients.slice() };
+      }
+      if (action === 'addRecipientsBulk') {
+        let added = 0, skipped = 0;
+        parseRecipientLines(input.text).forEach(function(entry) {
+          if (state.recipients.some(function(r) { return keyOf(r) === keyOf(entry); })) { skipped++; return; }
+          state.recipients.push(Object.assign({ id: 'demo-' + (++demoSeq), nomor: nextNumber() }, entry));
+          added++;
+        });
+        return { ok: true, ditambahkan: added, dilewati: skipped, recipients: state.recipients.slice() };
+      }
+      if (action === 'importRecipients') {
+        let added = 0, skipped = 0, deleted = 0;
+        if (input.mode === 'ganti') {
+          const keep = {};
+          input.rows.forEach(function(r) { keep[keyOf(r)] = true; });
+          const before = state.recipients.length;
+          state.recipients = state.recipients.filter(function(r) { return keep[keyOf(r)]; });
+          deleted = before - state.recipients.length;
+        }
+        input.rows.forEach(function(row) {
+          if (state.recipients.some(function(r) { return keyOf(r) === keyOf(row); })) { skipped++; return; }
+          state.recipients.push({
+            id: 'demo-' + (++demoSeq), nomor: row.nomor || nextNumber(),
+            nama: row.nama, kategori: row.kategori || '', keterangan: row.keterangan || ''
+          });
+          added++;
+        });
+        return { ok: true, ditambahkan: added, diperbarui: 0, dilewati: skipped, duplikatDiBerkas: 0, dihapus: deleted, recipients: state.recipients.slice() };
+      }
+      if (action === 'saveSettings') {
+        Object.keys(DEFAULT_SETTINGS).forEach(function(k) {
+          if (input[k] !== undefined) state.settings[k] = input[k];
+        });
+        return { ok: true, settings: Object.assign({}, state.settings), pinMasihBawaan: false };
+      }
+      if (action === 'clearDemoData') return { ok: true, dihapus: 0, recipients: state.recipients.slice() };
+      throw new Error('Action tidak dikenal: ' + action);
+    }
+    function nextNumber() {
+      return state.recipients.reduce(function(max, r) { return Math.max(max, r.nomor || 0); }, 0) + 1;
+    }
+    function buildDashboardLocal() {
+      const map = {};
+      state.recipients.forEach(function(r) {
+        const k = r.kategori || 'Tanpa kategori';
+        map[k] = (map[k] || 0) + 1;
+      });
+      const perKategori = Object.keys(map)
+        .map(function(k) { return { kategori: k, jumlah: map[k] }; })
+        .sort(function(a, b) { return b.jumlah - a.jumlah; });
+      return {
+        totalPenerima: state.recipients.length, totalKategori: perKategori.length,
+        namaKegiatan: state.settings.nama_kegiatan, judulSertifikat: state.settings.judul_sertifikat,
+        desain: state.settings.desain, perKategori: perKategori,
+        penerimaTerbaru: state.recipients.slice(-5).reverse()
+      };
+    }
+
+    /* ------------------------------ Render ------------------------------ */
+    function designLabel(desain) {
+      return { navy: 'Navy', hijau: 'Hijau', marun: 'Marun Emas' }[desain] || 'Navy';
+    }
+    function categories() {
+      const seen = [];
+      state.recipients.forEach(function(r) {
+        const k = r.kategori || 'Tanpa kategori';
+        if (seen.indexOf(k) === -1) seen.push(k);
+      });
+      return seen.sort();
+    }
+    function certNumber(index) {
+      const s = state.settings;
+      if (!s.pakai_nomor) return '';
+      const num = (Number(s.nomor_mulai) || 1) + index;
+      return 'Nomor: ' + (s.awalan_nomor || '') + String(num).padStart(3, '0');
+    }
+    function certBody(recipient) {
+      const s = state.settings;
+      return String(s.teks_isi || '')
+        .replace(/\{nama\}/g, recipient.nama)
+        .replace(/\{kategori\}/g, recipient.kategori || 'peserta')
+        .replace(/\{kegiatan\}/g, s.nama_kegiatan || '');
+    }
+    function buildCert(recipient, index) {
+      const s = state.settings;
+      const desain = ['navy', 'hijau', 'marun'].indexOf(s.desain) >= 0 ? s.desain : 'navy';
+      return '<div class="cert ' + desain + '">' +
+        '<div class="cert-inner">' +
+          '<span class="cert-corner tl"></span><span class="cert-corner tr"></span>' +
+          '<span class="cert-corner bl"></span><span class="cert-corner br"></span>' +
+          (certNumber(index) ? '<div class="cert-number">' + esc(certNumber(index)) + '</div>' : '') +
+          '<div class="cert-school">' + esc(s.nama_sekolah) + '</div>' +
+          '<div class="cert-title">' + esc(s.judul_sertifikat) + '</div>' +
+          '<div class="cert-rule"></div>' +
+          '<div class="cert-given">Diberikan kepada</div>' +
+          '<div class="cert-name">' + esc(recipient.nama) + '</div>' +
+          '<div class="cert-body">' + esc(certBody(recipient)) + '</div>' +
+          '<div class="cert-foot">' +
+            '<div class="cert-place">' + esc(s.tempat_tanggal) + '</div>' +
+            '<div class="cert-seal">AG</div>' +
+            '<div class="cert-sign"><div>' + esc(s.jabatan_penandatangan) + '</div>' +
+            '<div class="space"></div><div class="signer">' + esc(s.nama_penandatangan) + '</div></div>' +
+          '</div>' +
+        '</div></div>';
+    }
+
+    function filteredRecipients() {
+      const q = $('searchRecipient').value.trim().toLowerCase();
+      const kategori = $('filterKategori').value;
+      return state.recipients.filter(function(r) {
+        const k = r.kategori || 'Tanpa kategori';
+        if (kategori && k !== kategori) return false;
+        if (q && (r.nama + ' ' + r.kategori + ' ' + r.keterangan).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function printSelection() {
+      const kategori = $('printFilter').value;
+      if (!kategori) return state.recipients.slice();
+      return state.recipients.filter(function(r) {
+        return (r.kategori || 'Tanpa kategori') === kategori;
+      });
+    }
+
+    function renderAll() {
+      $('pinNotice').classList.toggle('hidden', !state.pinMasihBawaan || state.demoMode);
+      $('demoNotice').classList.toggle('hidden', !state.demoMode);
+      $('demoCard').classList.toggle('hidden', !state.adaDataContoh || state.demoMode);
+      renderDashboardLocal();
+      renderBuat();
+      renderPenerima();
+      fillSettingsForm();
+    }
+    function renderDashboardLocal() {
+      const d = buildDashboardLocal();
+      $('dashTitle').textContent = d.judulSertifikat + ' — ' + d.namaKegiatan;
+      $('statTotal').textContent = d.totalPenerima;
+      $('statKategori').textContent = d.totalKategori;
+      $('statDesain').textContent = designLabel(d.desain);
+      $('connectionStatus').textContent = state.demoMode
+        ? 'Mode contoh tampilan (data fiktif).'
+        : (isAppsScript ? 'Terhubung ke Spreadsheet salinan ini.' : 'Terhubung ke Spreadsheet Bapak/Ibu melalui API ber-PIN.');
+      const max = d.perKategori.reduce(function(m, x) { return Math.max(m, x.jumlah); }, 0);
+      $('categoryChart').innerHTML = d.perKategori.length
+        ? d.perKategori.map(function(x) {
+            const pct = max ? Math.round(x.jumlah / max * 100) : 0;
+            return '<div class="bar-row"><span>' + esc(x.kategori) + '</span>' +
+              '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + pct + '%"></span></span>' +
+              '<strong>' + x.jumlah + '</strong></div>';
+          }).join('')
+        : '<div class="empty">Belum ada penerima. Tambahkan lewat tab Penerima.</div>';
+      $('recentList').innerHTML = d.penerimaTerbaru.length
+        ? d.penerimaTerbaru.map(recipientRowHtml).join('')
+        : '<div class="empty">Belum ada penerima.</div>';
+      bindRecipientActions($('recentList'));
+    }
+    function recipientRowHtml(r) {
+      return '<div class="recipient"><span class="no">' + esc(r.nomor) + '</span>' +
+        '<div class="main"><div class="name">' + esc(r.nama) + '</div>' +
+        (r.kategori ? '<span class="chip">' + esc(r.kategori) + '</span> ' : '') +
+        (r.keterangan ? '<span class="muted small-text">' + esc(r.keterangan) + '</span>' : '') +
+        '</div><div class="actions">' +
+        '<button class="icon-btn" type="button" data-print-one="' + esc(r.id) + '" aria-label="Cetak sertifikat ' + esc(r.nama) + '">' + iconSvg('printer', true) + '</button>' +
+        '<button class="icon-btn" type="button" data-edit="' + esc(r.id) + '" aria-label="Ubah ' + esc(r.nama) + '">' + iconSvg('edit', true) + '</button>' +
+        '<button class="icon-btn danger" type="button" data-delete="' + esc(r.id) + '" aria-label="Hapus ' + esc(r.nama) + '">' + iconSvg('trash', true) + '</button>' +
+        '</div></div>';
+    }
+    function bindRecipientActions(root) {
+      root.querySelectorAll('[data-print-one]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const r = state.recipients.find(function(x) { return x.id === btn.dataset.printOne; });
+          if (r) printCertificates([r]);
+        });
+      });
+      root.querySelectorAll('[data-edit]').forEach(function(btn) {
+        btn.addEventListener('click', function() { openRecipientModal(btn.dataset.edit); });
+      });
+      root.querySelectorAll('[data-delete]').forEach(function(btn) {
+        btn.addEventListener('click', function() { confirmDeleteRecipient(btn.dataset.delete); });
+      });
+    }
+    function renderBuat() {
+      const s = state.settings;
+      $('buatContext').textContent = s.judul_sertifikat + ' untuk kegiatan "' + s.nama_kegiatan +
+        '" · ' + state.recipients.length + ' penerima · desain ' + designLabel(s.desain) + '.';
+      document.querySelectorAll('#designPicker .design-option').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.design === s.desain);
+      });
+      const previewSelect = $('previewRecipient');
+      const currentPreview = previewSelect.value;
+      previewSelect.innerHTML = state.recipients.length
+        ? state.recipients.map(function(r) {
+            return '<option value="' + esc(r.id) + '">' + esc(r.nomor + '. ' + r.nama) + '</option>';
+          }).join('')
+        : '<option value="">Belum ada penerima</option>';
+      if (state.recipients.some(function(r) { return r.id === currentPreview; })) {
+        previewSelect.value = currentPreview;
+      }
+      const printSelect = $('printFilter');
+      const currentPrint = printSelect.value;
+      printSelect.innerHTML = '<option value="">Semua penerima (' + state.recipients.length + ')</option>' +
+        categories().map(function(k) {
+          const count = state.recipients.filter(function(r) {
+            return (r.kategori || 'Tanpa kategori') === k;
+          }).length;
+          return '<option value="' + esc(k) + '">Kategori ' + esc(k) + ' (' + count + ')</option>';
+        }).join('');
+      if ([].some.call(printSelect.options, function(o) { return o.value === currentPrint; })) {
+        printSelect.value = currentPrint;
+      }
+      renderPreview();
+      const selection = printSelection();
+      $('printCount').textContent = selection.length + ' sertifikat';
+      $('printAllButton').disabled = !selection.length;
+      $('printBar').classList.toggle('hidden', state.tab !== 'buat');
+    }
+    function renderPreview() {
+      const id = $('previewRecipient').value;
+      const idx = state.recipients.findIndex(function(r) { return r.id === id; });
+      const recipient = idx >= 0 ? state.recipients[idx] : state.recipients[0];
+      $('certPreview').innerHTML = recipient
+        ? buildCert(recipient, state.recipients.indexOf(recipient))
+        : '<div class="empty">Belum ada penerima. Tambahkan nama lewat tab Penerima, pratinjau sertifikat akan muncul di sini.</div>';
+    }
+    function renderPenerima() {
+      const filter = $('filterKategori');
+      const current = filter.value;
+      filter.innerHTML = '<option value="">Semua kategori</option>' + categories().map(function(k) {
+        return '<option value="' + esc(k) + '">' + esc(k) + '</option>';
+      }).join('');
+      if ([].some.call(filter.options, function(o) { return o.value === current; })) filter.value = current;
+      const list = filteredRecipients();
+      $('recipientCount').textContent = 'Menampilkan ' + list.length + ' dari ' +
+        state.recipients.length + ' penerima.';
+      $('recipientList').innerHTML = list.length
+        ? list.map(recipientRowHtml).join('')
+        : '<div class="empty">Tidak ada penerima yang cocok. Import Excel/CSV, tempel daftar nama, atau tambah manual.</div>';
+      bindRecipientActions($('recipientList'));
+    }
+    function fillSettingsForm() {
+      const s = state.settings;
+      $('setSekolah').value = s.nama_sekolah || '';
+      $('setJudul').value = s.judul_sertifikat || '';
+      $('setKegiatan').value = s.nama_kegiatan || '';
+      $('setTempatTanggal').value = s.tempat_tanggal || '';
+      $('setTeksIsi').value = s.teks_isi || '';
+      $('setPenandatangan').value = s.nama_penandatangan || '';
+      $('setJabatan').value = s.jabatan_penandatangan || '';
+      $('setAwalanNomor').value = s.awalan_nomor || '';
+      $('setNomorMulai').value = s.nomor_mulai || 1;
+      $('setPakaiNomor').checked = Boolean(s.pakai_nomor);
+    }
+    function printCertificates(list) {
+      if (!list.length) { toast('Belum ada penerima untuk dicetak.', true); return; }
+      $('printArea').innerHTML = list.map(function(r) {
+        return buildCert(r, state.recipients.indexOf(r));
+      }).join('');
+      toast('Menyiapkan ' + list.length + ' sertifikat. Pilih Simpan sebagai PDF atau printer Bapak/Ibu.');
+      setTimeout(function() { window.print(); }, 250);
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      $('panelDashboard').classList.toggle('hidden', tab !== 'dashboard');
+      $('panelBuat').classList.toggle('hidden', tab !== 'buat');
+      $('panelPenerima').classList.toggle('hidden', tab !== 'penerima');
+      $('panelAcara').classList.toggle('hidden', tab !== 'acara');
+      $('printBar').classList.toggle('hidden', tab !== 'buat');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* --------------------------- Modal kustom --------------------------- */
+    function openModal(html, wide) {
+      $('modalRoot').innerHTML = '<div class="modal-backdrop" id="modalBackdrop">' +
+        '<div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div></div>';
+      $('modalBackdrop').addEventListener('click', function(event) {
+        if (event.target === $('modalBackdrop')) closeModal();
+      });
+    }
+    function closeModal() { $('modalRoot').innerHTML = ''; }
+
+    function askPin(title, message) {
+      if (state.demoMode) return Promise.resolve('demo');
+      if (!isAppsScript && connection.pin) return Promise.resolve(connection.pin);
+      if (connection.pin) return Promise.resolve(connection.pin);
+      return new Promise(function(resolve) {
+        openModal('<h2>' + esc(title) + '</h2><p class="muted">' + esc(message) + '</p>' +
+          '<div class="field"><label for="modalPin">PIN aplikasi</label>' +
+          '<input class="input" id="modalPin" type="password" inputmode="numeric" autocomplete="current-password"></div>' +
+          '<div class="modal-actions"><button class="button" type="button" id="modalCancel">Batal</button>' +
+          '<button class="button primary" type="button" id="modalOk">Lanjutkan</button></div>');
+        $('modalPin').focus();
+        $('modalCancel').addEventListener('click', function() { closeModal(); resolve(''); });
+        $('modalOk').addEventListener('click', function() {
+          const pin = $('modalPin').value.trim();
+          closeModal();
+          if (pin) connection.pin = pin;
+          resolve(pin);
+        });
+      });
+    }
+    function confirmModal(title, message, confirmLabel) {
+      return new Promise(function(resolve) {
+        openModal('<h2>' + esc(title) + '</h2><p class="muted">' + esc(message) + '</p>' +
+          '<div class="modal-actions"><button class="button" type="button" id="modalCancel">Batal</button>' +
+          '<button class="button danger" type="button" id="modalOk">' + esc(confirmLabel || 'Ya, lanjutkan') + '</button></div>');
+        $('modalCancel').addEventListener('click', function() { closeModal(); resolve(false); });
+        $('modalOk').addEventListener('click', function() { closeModal(); resolve(true); });
+      });
+    }
+
+    function openRecipientModal(id) {
+      const existing = id ? state.recipients.find(function(r) { return r.id === id; }) : null;
+      openModal('<h2>' + (existing ? 'Ubah penerima' : 'Tambah penerima') + '</h2>' +
+        '<form id="recipientForm"><div class="grid-2">' +
+        '<div class="field"><label for="recNama">Nama penerima</label><input class="input" id="recNama" required maxlength="120" value="' + esc(existing ? existing.nama : '') + '"></div>' +
+        '<div class="field"><label for="recKategori">Kategori / prestasi (opsional)</label><input class="input" id="recKategori" maxlength="80" placeholder="Juara 1 / Peserta / Panitia" value="' + esc(existing ? existing.kategori : '') + '"></div>' +
+        '<div class="field"><label for="recNomor">Nomor urut (opsional)</label><input class="input" id="recNomor" type="number" min="1" step="1" value="' + esc(existing ? existing.nomor : '') + '"></div>' +
+        '<div class="field"><label for="recKeterangan">Keterangan (opsional)</label><input class="input" id="recKeterangan" maxlength="300" value="' + esc(existing ? existing.keterangan : '') + '"></div>' +
+        '</div><div class="modal-actions"><button class="button" type="button" id="modalCancel">Batal</button>' +
+        '<button class="button primary" type="submit" id="recSave">Simpan</button></div></form>');
+      $('modalCancel').addEventListener('click', closeModal);
+      $('recNama').focus();
+      $('recipientForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const payload = {
+          id: existing ? existing.id : '',
+          nama: $('recNama').value.trim(),
+          kategori: $('recKategori').value.trim(),
+          keterangan: $('recKeterangan').value.trim(),
+          nomor: $('recNomor').value ? Number($('recNomor').value) : 0
+        };
+        setBusy($('recSave'), true);
+        apiCall(existing ? 'updateRecipient' : 'addRecipient', payload)
+          .then(function(result) {
+            state.recipients = result.recipients;
+            closeModal(); renderAll();
+            toast(existing ? 'Penerima diperbarui.' : 'Penerima ditambahkan.');
+          })
+          .catch(function(error) { setBusy($('recSave'), false); toast(error.message, true); });
+      });
+    }
+
+    function confirmDeleteRecipient(id) {
+      const recipient = state.recipients.find(function(r) { return r.id === id; });
+      if (!recipient) return;
+      confirmModal('Hapus penerima?',
+        'Sertifikat untuk "' + recipient.nama + '" tidak akan ikut tercetak. Tindakan ini membutuhkan PIN.',
+        'Ya, hapus')
+        .then(function(ok) {
+          if (!ok) return null;
+          return askPin('Masukkan PIN', 'PIN dibutuhkan untuk menghapus penerima.');
+        })
+        .then(function(pin) {
+          if (pin === null || pin === '') return null;
+          return apiCall('deleteRecipient', { id: id, pin: pin });
+        })
+        .then(function(result) {
+          if (!result) return;
+          state.recipients = result.recipients;
+          renderAll(); toast('Penerima dihapus.');
+        })
+        .catch(function(error) { toast(error.message, true); });
+    }
+
+    function parseRecipientLines(text) {
+      return String(text || '').split(/\r?\n/)
+        .map(function(line) { return line.trim(); })
+        .filter(Boolean)
+        .map(function(line) {
+          let nomor = 0, rest = line;
+          const numbered = rest.match(/^(\d{1,4})\s*[.)]\s+(.*)$/);
+          if (numbered) { nomor = Number(numbered[1]) || 0; rest = numbered[2].trim(); }
+          const parts = rest.split(/\t|\|/).map(function(p) { return p.trim(); });
+          return {
+            nomor: nomor, nama: (parts[0] || '').slice(0, 120),
+            kategori: (parts[1] || '').slice(0, 80),
+            keterangan: parts.slice(2).join(' | ').slice(0, 300)
+          };
+        })
+        .filter(function(entry) { return entry.nama; });
+    }
+
+    function openPasteModal() {
+      openModal('<h2>Tempel daftar nama</h2>' +
+        '<p class="muted">Satu nama per baris. Boleh ditambah kategori setelah tanda |, misalnya:<br>' +
+        '<strong>Alya Prameswari | Juara 1</strong><br><strong>Bima Aditya | Peserta</strong></p>' +
+        '<div class="field"><label for="pasteText">Daftar nama penerima</label>' +
+        '<textarea class="input" id="pasteText" placeholder="Nama penerima | kategori"></textarea></div>' +
+        '<div class="modal-actions"><button class="button" type="button" id="modalCancel">Batal</button>' +
+        '<button class="button primary" type="button" id="pasteSave">Tambahkan</button></div>');
+      $('modalCancel').addEventListener('click', closeModal);
+      $('pasteText').focus();
+      $('pasteSave').addEventListener('click', function() {
+        setBusy($('pasteSave'), true);
+        apiCall('addRecipientsBulk', { text: $('pasteText').value })
+          .then(function(result) {
+            state.recipients = result.recipients;
+            closeModal(); renderAll();
+            toast(result.ditambahkan + ' penerima ditambahkan' +
+              (result.dilewati ? ', ' + result.dilewati + ' dilewati karena sudah ada.' : '.'));
+          })
+          .catch(function(error) { setBusy($('pasteSave'), false); toast(error.message, true); });
+      });
+    }
+
+    /* --------------------------- Import Excel/CSV --------------------------- */
+    function downloadTemplate() {
+      const rows = [
+        ['Nomor', 'Nama', 'Kategori', 'Keterangan'],
+        [1, 'Alya Prameswari', 'Juara 1', ''],
+        [2, 'Bima Aditya', 'Peserta', '']
+      ];
+      if (window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 10 }, { wch: 34 }, { wch: 20 }, { wch: 30 }];
+        XLSX.utils.book_append_sheet(wb, ws, 'Data Penerima');
+        const petunjuk = XLSX.utils.aoa_to_sheet([
+          ['Petunjuk mengisi template penerima sertifikat'],
+          ['1. Isi kolom Nama dengan nama penerima sertifikat.'],
+          ['2. Kolom Kategori boleh diisi prestasi/peran, misalnya Juara 1, Peserta, Panitia. Boleh dikosongkan.'],
+          ['3. Kolom Nomor dan Keterangan boleh dikosongkan.'],
+          ['4. Jangan meminta atau mengisi NISN/NIK.'],
+          ['5. Simpan berkas, lalu import dari aplikasi Generator Sertifikat Massal.']
+        ]);
+        petunjuk['!cols'] = [{ wch: 90 }];
+        XLSX.utils.book_append_sheet(wb, petunjuk, 'Petunjuk');
+        XLSX.writeFile(wb, 'template-import-penerima.xlsx');
+        toast('Template Excel terunduh.');
+      } else {
+        const csv = rows.map(function(r) { return r.join(';'); }).join('\n');
+        const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'template-import-penerima.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('Pustaka Excel belum termuat, template CSV terunduh sebagai cadangan.');
+      }
+    }
+
+    function parseCsvText(text) {
+      const lines = String(text).replace(/^\ufeff/, '').split(/\r?\n/).filter(function(l) { return l.trim(); });
+      if (!lines.length) return [];
+      const delimiter = lines[0].indexOf(';') >= 0 ? ';' : ',';
+      return lines.map(function(line) {
+        const cells = [];
+        let current = '', inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === delimiter && !inQuotes) {
+            cells.push(current.trim()); current = '';
+          } else current += ch;
+        }
+        cells.push(current.trim());
+        return cells;
+      });
+    }
+
+    function rowsToRecipients(matrix) {
+      if (!matrix.length) return [];
+      const header = matrix[0].map(function(c) { return String(c || '').trim().toLowerCase(); });
+      const findCol = function(names) {
+        for (let i = 0; i < header.length; i++) {
+          if (names.indexOf(header[i]) >= 0) return i;
+        }
+        return -1;
+      };
+      let colNomor = findCol(['nomor', 'no', 'no.', 'absen']);
+      let colNama = findCol(['nama', 'nama penerima', 'nama siswa', 'peserta']);
+      let colKategori = findCol(['kategori', 'prestasi', 'peran', 'sebagai']);
+      let colKeterangan = findCol(['keterangan', 'catatan']);
+      let startRow = 1;
+      if (colNama === -1) {
+        // Tanpa header: kolom pertama angka dianggap nomor.
+        const first = matrix[0];
+        if (first.length > 1 && /^\d+$/.test(String(first[0]).trim())) {
+          colNomor = 0; colNama = 1; colKategori = 2; colKeterangan = 3;
+        } else {
+          colNama = 0; colKategori = 1; colKeterangan = 2;
+        }
+        startRow = 0;
+      }
+      const entries = [];
+      for (let i = startRow; i < matrix.length; i++) {
+        const row = matrix[i];
+        const nama = String(row[colNama] == null ? '' : row[colNama]).trim();
+        if (!nama || /^(nama|nama penerima)$/i.test(nama)) continue;
+        entries.push({
+          nomor: colNomor >= 0 ? (parseInt(row[colNomor], 10) || 0) : 0,
+          nama: nama.slice(0, 120),
+          kategori: colKategori >= 0 ? String(row[colKategori] || '').trim().slice(0, 80) : '',
+          keterangan: colKeterangan >= 0 ? String(row[colKeterangan] || '').trim().slice(0, 300) : ''
+        });
+      }
+      return entries;
+    }
+
+    function openImportPreview(entries, fileName) {
+      if (!entries.length) {
+        toast('Tidak ada nama penerima yang terbaca dari berkas itu. Periksa kolom Nama.', true);
+        return;
+      }
+      const existingKeys = {};
+      state.recipients.forEach(function(r) {
+        existingKeys[(r.nama + '|' + r.kategori).toLowerCase()] = true;
+      });
+      const seen = {};
+      const rowsHtml = entries.map(function(entry, index) {
+        const key = (entry.nama + '|' + entry.kategori).toLowerCase();
+        const duplicateFile = Boolean(seen[key]);
+        seen[key] = true;
+        const already = Boolean(existingKeys[key]);
+        const note = duplicateFile ? '<span class="warn">Duplikat di berkas</span>'
+          : (already ? '<span class="warn">Sudah ada di daftar</span>' : '<span class="muted">Baru</span>');
+        return '<tr><td><input class="row-check" type="checkbox" data-import-row="' + index + '"' +
+          (duplicateFile ? '' : ' checked') + '></td>' +
+          '<td>' + esc(entry.nomor || '') + '</td><td>' + esc(entry.nama) + '</td>' +
+          '<td>' + esc(entry.kategori) + '</td><td>' + esc(entry.keterangan) + '</td>' +
+          '<td>' + note + '</td></tr>';
+      }).join('');
+      openModal('<h2>Pratinjau import</h2>' +
+        '<p class="muted">Berkas <strong>' + esc(fileName) + '</strong> berisi ' + entries.length +
+        ' baris penerima. Centang yang ingin dimasukkan, lalu pilih cara memasukkannya.</p>' +
+        '<div class="field"><label for="importMode">Cara memasukkan</label>' +
+        '<select class="input" id="importMode">' +
+        '<option value="tambah">Tambahkan ke daftar (yang sudah ada dilewati)</option>' +
+        '<option value="ganti">Ganti seluruh daftar (membutuhkan PIN)</option></select></div>' +
+        '<div class="table-scroll"><table><thead><tr><th></th><th>Nomor</th><th>Nama</th>' +
+        '<th>Kategori</th><th>Keterangan</th><th>Status</th></tr></thead><tbody>' + rowsHtml +
+        '</tbody></table></div>' +
+        '<div class="modal-actions"><button class="button" type="button" id="modalCancel">Batal</button>' +
+        '<button class="button primary" type="button" id="importSave">Import Penerima</button></div>', true);
+      $('modalCancel').addEventListener('click', closeModal);
+      $('importSave').addEventListener('click', function() {
+        const selected = [];
+        document.querySelectorAll('[data-import-row]').forEach(function(box) {
+          if (box.checked) selected.push(entries[Number(box.dataset.importRow)]);
+        });
+        if (!selected.length) { toast('Centang minimal satu penerima untuk diimport.', true); return; }
+        const mode = $('importMode').value;
+        const proceed = function(pin) {
+          setBusy($('importSave'), true, 'Mengimport...');
+          apiCall('importRecipients', { rows: selected, mode: mode, pin: pin })
+            .then(function(result) {
+              state.recipients = result.recipients;
+              closeModal(); renderAll();
+              toast(result.ditambahkan + ' ditambahkan, ' + result.dilewati + ' dilewati' +
+                (result.dihapus ? ', ' + result.dihapus + ' dihapus.' : '.'));
+            })
+            .catch(function(error) { setBusy($('importSave'), false); toast(error.message, true); });
+        };
+        if (mode === 'ganti') {
+          confirmModal('Ganti seluruh daftar?',
+            'Penerima yang tidak ada di berkas ini akan dihapus dari daftar. Lanjutkan?', 'Ya, ganti')
+            .then(function(ok) { if (ok) return askPin('Masukkan PIN', 'PIN dibutuhkan untuk mengganti seluruh daftar.'); })
+            .then(function(pin) { if (pin) proceed(pin); });
+        } else {
+          proceed(connection.pin);
+        }
+      });
+    }
+
+    function handleImportFile(file) {
+      const name = file.name || 'berkas';
+      const isCsv = /\.csv$/i.test(name);
+      const reader = new FileReader();
+      reader.onerror = function() { toast('Berkas tidak bisa dibaca. Coba berkas lain.', true); };
+      if (isCsv) {
+        reader.onload = function() {
+          openImportPreview(rowsToRecipients(parseCsvText(String(reader.result || ''))), name);
+        };
+        reader.readAsText(file);
+      } else {
+        if (!window.XLSX) {
+          toast('Pustaka Excel belum termuat (perlu internet). Gunakan berkas CSV atau tempel daftar nama.', true);
+          return;
+        }
+        reader.onload = function() {
+          try {
+            const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            openImportPreview(rowsToRecipients(matrix), name);
+          } catch (error) {
+            toast('Berkas Excel tidak bisa dibaca. Pastikan formatnya .xlsx atau .xls.', true);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    }
+
+    /* ------------------------------ Kejadian ------------------------------ */
+    document.querySelectorAll('.tab').forEach(function(btn) {
+      btn.addEventListener('click', function() { switchTab(btn.dataset.tab); });
+    });
+    document.querySelectorAll('#designPicker .design-option').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        state.settings.desain = btn.dataset.design;
+        renderBuat(); renderDashboardLocal();
+        toast('Desain ' + designLabel(btn.dataset.design) + ' dipilih. Simpan di tab Acara agar permanen.');
+      });
+    });
+    $('previewRecipient').addEventListener('change', renderPreview);
+    $('printFilter').addEventListener('change', renderBuat);
+    $('printAllButton').addEventListener('click', function() { printCertificates(printSelection()); });
+    $('searchRecipient').addEventListener('input', renderPenerima);
+    $('filterKategori').addEventListener('change', renderPenerima);
+    $('addRecipientButton').addEventListener('click', function() { openRecipientModal(''); });
+    $('pasteButton').addEventListener('click', openPasteModal);
+    $('downloadTemplateButton').addEventListener('click', downloadTemplate);
+    $('importButton').addEventListener('click', function() { $('importFile').click(); });
+    $('importFile').addEventListener('change', function(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (file) handleImportFile(file);
+    });
+    $('clearDemoButton').addEventListener('click', function() {
+      confirmModal('Hapus data contoh?',
+        'Penerima contoh fiktif akan dihapus dari daftar. Data asli Bapak/Ibu tidak ikut terhapus.',
+        'Ya, hapus contoh')
+        .then(function(ok) { if (ok) return askPin('Masukkan PIN', 'PIN dibutuhkan untuk menghapus data contoh.'); })
+        .then(function(pin) {
+          if (!pin) return null;
+          return apiCall('clearDemoData', { pin: pin });
+        })
+        .then(function(result) {
+          if (!result) return;
+          state.recipients = result.recipients;
+          state.adaDataContoh = false;
+          renderAll(); toast('Data contoh dihapus.');
+        })
+        .catch(function(error) { toast(error.message, true); });
+    });
+    $('settingsForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const payload = {
+        nama_sekolah: $('setSekolah').value.trim(),
+        judul_sertifikat: $('setJudul').value.trim(),
+        nama_kegiatan: $('setKegiatan').value.trim(),
+        tempat_tanggal: $('setTempatTanggal').value.trim(),
+        teks_isi: $('setTeksIsi').value.trim(),
+        nama_penandatangan: $('setPenandatangan').value.trim(),
+        jabatan_penandatangan: $('setJabatan').value.trim(),
+        awalan_nomor: $('setAwalanNomor').value.trim(),
+        nomor_mulai: Number($('setNomorMulai').value) || 1,
+        pakai_nomor: $('setPakaiNomor').checked,
+        desain: state.settings.desain,
+        pin_baru: $('setPinBaru').value.trim()
+      };
+      askPin('Masukkan PIN', 'PIN dibutuhkan untuk menyimpan pengaturan acara.')
+        .then(function(pin) {
+          if (!pin) return null;
+          payload.pin = pin;
+          setBusy($('saveSettingsButton'), true, 'Menyimpan...');
+          return apiCall('saveSettings', payload);
+        })
+        .then(function(result) {
+          setBusy($('saveSettingsButton'), false);
+          if (!result) return;
+          state.settings = result.settings;
+          state.pinMasihBawaan = Boolean(result.pinMasihBawaan);
+          if (payload.pin_baru) {
+            connection.pin = payload.pin_baru;
+            if (!isAppsScript && !state.demoMode) saveConnection();
+          }
+          $('setPinBaru').value = '';
+          renderAll();
+          toast('Pengaturan acara tersimpan.');
+          switchTab('buat');
+        })
+        .catch(function(error) {
+          setBusy($('saveSettingsButton'), false);
+          toast(error.message, true);
+        });
+    });
+    $('disconnectButton').addEventListener('click', function() {
+      state.demoMode = false;
+      $('appScreen').classList.add('hidden');
+      $('printBar').classList.add('hidden');
+      $('connectScreen').classList.remove('hidden');
+      $('connectApiUrl').value = connection.apiUrl;
+      $('connectPin').value = '';
+    });
+
+    function enterApp() {
+      $('connectScreen').classList.add('hidden');
+      $('appScreen').classList.remove('hidden');
+      $('disconnectButton').classList.toggle('hidden', isAppsScript);
+      renderAll();
+      switchTab('buat');
+    }
+    function applyBootstrap(data) {
+      state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
+      state.recipients = data.recipients || [];
+      state.pinMasihBawaan = Boolean(data.pinMasihBawaan);
+      state.adaDataContoh = Boolean(data.adaDataContoh);
+    }
+    function startDemo() {
+      state.demoMode = true;
+      state.settings = Object.assign({}, DEFAULT_SETTINGS);
+      state.recipients = DEMO_NAMES.map(function(pair, index) {
+        return { id: 'demo-' + (index + 1), nomor: index + 1, nama: pair[0], kategori: pair[1], keterangan: '' };
+      });
+      state.pinMasihBawaan = false;
+      state.adaDataContoh = false;
+      enterApp();
+    }
+    $('demoButton').addEventListener('click', startDemo);
+    $('connectForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      connection.apiUrl = normalizeApiUrl($('connectApiUrl').value);
+      connection.pin = $('connectPin').value.trim();
+      if (!/^https:\/\/script\.google\.com\//.test(connection.apiUrl)) {
+        $('connectError').textContent = 'URL harus alamat deployment Apps Script yang diawali https://script.google.com/ dan berakhiran /exec.';
+        $('connectError').classList.add('show');
+        return;
+      }
+      $('connectError').classList.remove('show');
+      setBusy($('connectButton'), true, 'Menghubungkan...');
+      apiCall('bootstrap', {})
+        .then(function(data) {
+          saveConnection();
+          applyBootstrap(data);
+          setBusy($('connectButton'), false);
+          enterApp();
+          toast('Terhubung. Selamat membuat sertifikat, Bapak/Ibu.');
+        })
+        .catch(function(error) {
+          setBusy($('connectButton'), false);
+          $('connectError').textContent = error.message;
+          $('connectError').classList.add('show');
+        });
+    });
+
+    /* ------------------------------ Mulai ------------------------------ */
+    loadConnection();
+    if (isAppsScript) {
+      apiCall('bootstrap', {})
+        .then(function(data) { applyBootstrap(data); enterApp(); })
+        .catch(function(error) {
+          $('connectScreen').classList.remove('hidden');
+          $('connectError').textContent = error.message;
+          $('connectError').classList.add('show');
+        });
+    } else if (connection.apiUrl && connection.pin) {
+      apiCall('bootstrap', {})
+        .then(function(data) { applyBootstrap(data); enterApp(); })
+        .catch(function() {
+          $('connectScreen').classList.remove('hidden');
+          $('connectApiUrl').value = connection.apiUrl;
+        });
+    } else {
+      $('connectScreen').classList.remove('hidden');
+      $('connectApiUrl').value = connection.apiUrl;
+    }
+  </script>
+</body>
+</html>
