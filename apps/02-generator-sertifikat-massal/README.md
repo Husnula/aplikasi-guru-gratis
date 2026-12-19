@@ -52,8 +52,8 @@ template terpisah agar daftar penerima tidak tercampur.
 
 ## Cara memakai (guru)
 
-1. Salin template Spreadsheet aplikasi ini ke Google Drive Bapak/Ibu
-   (tautan salin ada di katalog setelah template diterbitkan penerbit).
+1. [Salin template Spreadsheet aplikasi ini](https://docs.google.com/spreadsheets/d/1o7s-ezpPJlwbVse6Ef2YrSi3g8Zd05jpq3Xzdw6gbZk/copy) ke Google Drive
+   Bapak/Ibu (klik tautan, lalu **Buat salinan**).
 2. Deploy API dari salinan tersebut sekali saja mengikuti
    [panduan deploy](../../docs/panduan-deploy.md): Ekstensi → Apps Script →
    Terapkan → Deployment baru → Aplikasi web → Jalankan sebagai **Saya** →

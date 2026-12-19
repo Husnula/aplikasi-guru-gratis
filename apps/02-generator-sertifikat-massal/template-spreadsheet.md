@@ -1,8 +1,15 @@
 # Template Spreadsheet — Generator Sertifikat Massal
 
-Status: **Belum tersedia** — template induk belum dibuat penerbit.
-Terakhir diuji: **Belum diuji** dari akun Google lain.
-Tautan salin: _(diisi penerbit setelah template dibuat)_
+Status: **Diterbitkan** 19 Desember 2026 — menunggu uji salin dari akun
+Google lain sebelum dibagikan besar-besaran ke grup WA.
+Terakhir diuji: 19 Desember 2026, setup oleh penerbit.
+Tautan salin: https://docs.google.com/spreadsheets/d/1o7s-ezpPJlwbVse6Ef2YrSi3g8Zd05jpq3Xzdw6gbZk/copy
+
+Catatan pengujian: penerbit memasang kode, menjalankan `setupDatabase()`
+(sheet `MULAI DI SINI`, `PENERIMA`, `PENGATURAN` terbentuk dengan
+8 penerima contoh), dan mengatur berbagi Viewer siapa saja yang punya
+link. Uji salin + deploy API + hubungkan frontend dari akun Google lain
+dan HP belum dilakukan.
 
 ## Panduan penerbit membuat template induk
 
@@ -38,5 +45,5 @@ tes utak-atik; pengujian dilakukan di salinan.
    `https://docs.google.com/spreadsheets/d/<ID_TEMPLATE>/copy`.
 9. Gerbang terakhir: uji tautan salin + deploy API + hubungkan frontend
    dari **akun Google lain** dan HP dengan banyak akun Google tertaut,
-   sampai selesai tanpa bantuan penerbit. Baru setelah itu status katalog
-   boleh diubah menjadi Tersedia dan tautan salin dipasang.
+   sampai selesai tanpa bantuan penerbit. Baru setelah itu aplikasi
+   dibagikan besar-besaran ke grup WA.

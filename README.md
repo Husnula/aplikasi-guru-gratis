@@ -44,7 +44,7 @@ Perintah pertama mengunduh seluruh repo; folder tiap aplikasi ikut terbawa di da
 | No | Aplikasi | Kategori | Status |
 |---|---|---|---|
 | 1 | [Presensi Kelas](apps/01-presensi-kelas/) | Guru | Tersedia — [Salin Spreadsheet](https://docs.google.com/spreadsheets/d/1xRXAMNVBGvhTw9mpTtajtj5sebQi3EoHWCWWJEZwntI/copy) |
-| 2 | [Generator Sertifikat Massal](apps/02-generator-sertifikat-massal/) | Guru | Segera — kode tersedia, [frontend](https://generator-sertifikat-massal.pages.dev/) sudah tayang, template Spreadsheet belum diterbitkan |
+| 2 | [Generator Sertifikat Massal](apps/02-generator-sertifikat-massal/) | Guru | Tersedia — [Salin Spreadsheet](https://docs.google.com/spreadsheets/d/1o7s-ezpPJlwbVse6Ef2YrSi3g8Zd05jpq3Xzdw6gbZk/copy) |
 | 3 | Buku Tamu & Izin Siswa | Sekolah | Segera |
 | 4 | Inventaris & Peminjaman Alat | Sekolah | Segera |
 | 5 | Jurnal Mengajar Harian | Guru | Segera |
